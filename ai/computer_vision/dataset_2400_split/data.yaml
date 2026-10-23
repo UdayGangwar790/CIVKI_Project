@@ -1,0 +1,12 @@
+path: /workspace/Cvki/CVKI-NEW/AI_Civic_Complaint_System/ai/computer_vision/dataset_2400_split
+
+train: train/images
+val: val/images
+test: test/images
+
+nc: 3
+
+names:
+  0: open_damaged_manhole
+  1: damaged_missing_road_sign
+  2: road_waterlogging
