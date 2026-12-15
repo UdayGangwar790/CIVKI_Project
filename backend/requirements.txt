@@ -1,16 +1,4 @@
-fastapi
-uvicorn
-pydantic
-pydantic-settings
-python-multipart
-Pillow
-motor
-python-dotenv
-ultralytics
-torch
-bcrypt
-pyjwt
-scikit-learn
-transformers
-pandas
-openpyxl
+-r requirements-core.txt
+ultralytics==8.4.188
+torch==2.14.1
+transformers==5.20.2

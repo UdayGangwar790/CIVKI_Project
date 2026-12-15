@@ -20,8 +20,8 @@ class ExtractedEntity(BaseModel):
 
 
 class NLPAnalysisRequest(BaseModel):
-    title: str = ""
-    description: str = ""
+    title: str = Field(default="", max_length=250)
+    description: str = Field(default="", max_length=5000)
     language: Optional[Language] = None
     issue_class: Optional[str] = None
     location_context: Optional[dict[str, Any]] = None

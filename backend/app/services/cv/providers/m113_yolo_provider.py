@@ -9,6 +9,8 @@ Isolates all Ultralytics/YOLO/Torch dependencies within this module boundary.
 All outputs are strictly converted to StandardDetectionResult.
 """
 
+from __future__ import annotations
+
 from datetime import datetime, timezone
 import hashlib
 from io import BytesIO
@@ -16,10 +18,11 @@ import logging
 from pathlib import Path
 from threading import Lock
 import time
-from typing import Any, Optional
+from typing import Any, Optional, TYPE_CHECKING
 
 from PIL import Image
-from ultralytics import YOLO
+if TYPE_CHECKING:
+    from ultralytics import YOLO
 
 from app.core.config import settings
 from app.services.cv.base_provider import (
@@ -36,6 +39,7 @@ from app.services.cv.base_provider import (
 from app.services.cv.model_registry import (
     ModelEvaluationMetadata,
     ModelIntegrityError,
+    M1_13_REFERENCE,
     SplitEvaluationMetrics,
     resolve_safe_model_reference,
 )
@@ -73,7 +77,7 @@ class M113YOLOProvider(CVInferenceProvider):
         self._weights_reference = (
             weights_reference
             if weights_reference is not None
-            else "ai/computer_vision/training/runs/yolov8n_m1_13/weights/best.pt"
+            else M1_13_REFERENCE
         )
         self._verify_sha_on_load = verify_sha_on_load
         self._confidence_threshold = confidence_threshold
@@ -175,6 +179,8 @@ class M113YOLOProvider(CVInferenceProvider):
                         )
 
                 # 3. Instantiate native YOLO model
+                from ultralytics import YOLO
+
                 yolo_instance = YOLO(str(resolved_path))
 
                 # 4. Validate native class contract
@@ -182,12 +188,8 @@ class M113YOLOProvider(CVInferenceProvider):
                     raise ValueError("Loaded model does not contain a valid 'names' dictionary attribute.")
 
                 native_classes = {int(k): str(v) for k, v in yolo_instance.names.items()}
-                for class_id, expected_name in M1_13_EXPECTED_CLASSES.items():
-                    if native_classes.get(class_id) != expected_name:
-                        raise ValueError(
-                            f"M1.13 class mapping mismatch for ID {class_id}: "
-                            f"expected '{expected_name}', got '{native_classes.get(class_id)}'"
-                        )
+                if native_classes != M1_13_EXPECTED_CLASSES:
+                    raise ValueError("M1.13 checkpoint class mapping differs from the frozen contract.")
 
                 self._model = yolo_instance
                 self._class_names = native_classes

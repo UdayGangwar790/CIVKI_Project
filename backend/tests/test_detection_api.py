@@ -10,15 +10,15 @@ from unittest.mock import patch
 
 from app.main import app
 from app.core.config import settings
-from app.services.computer_vision import cv_model_service
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
+TEST_IMAGES = PROJECT_ROOT / "ai/computer_vision/computer_vision/dataset/images/test"
 REPRESENTATIVE_IMAGES = {
-    "manhole": PROJECT_ROOT / "ai/computer_vision/dataset/images/test/manhole_img-14.jpg",
-    "road_sign": PROJECT_ROOT / "ai/computer_vision/dataset/images/test/roadsign_IMG_8666_jpg.rf.e79ba09cf8bbb4ca1d2e1e223e5244be.jpg",
-    "waterlogging": PROJECT_ROOT / "ai/computer_vision/dataset/images/test/waterlogging_waterloggingt-103-_jpg.rf.10009ec111cdef89d0e5a8fae80e493c.jpg",
-    "negative_candidate": PROJECT_ROOT / "ai/computer_vision/dataset/images/test/roadsign_IMG_8100_jpg.rf.efaa0d300ce6c59199fb9f6203b98715.jpg",
+    "manhole": TEST_IMAGES / "manhole_img-14.jpg",
+    "road_sign": TEST_IMAGES / "roadsign_IMG_8666_jpg.rf.e79ba09cf8bbb4ca1d2e1e223e5244be.jpg",
+    "waterlogging": TEST_IMAGES / "waterlogging_waterloggingt-103-_jpg.rf.10009ec111cdef89d0e5a8fae80e493c.jpg",
+    "negative_candidate": TEST_IMAGES / "roadsign_IMG_8100_jpg.rf.efaa0d300ce6c59199fb9f6203b98715.jpg",
 }
 
 
@@ -119,15 +119,11 @@ class TestDetectionAPI(unittest.TestCase):
         self.assertIn("Unsupported image format", response.json()["detail"])
 
     def test_model_unavailable(self):
-        original_state = cv_model_service._is_loaded
-        try:
-            cv_model_service._is_loaded = False
+        with patch.object(settings, "CV_ENABLED", False):
             response = self.client.post(
                 "/api/v1/detection/predict",
                 files={"file": ("sample.png", image_bytes(), "image/png")},
             )
-        finally:
-            cv_model_service._is_loaded = original_state
         self.assertEqual(response.status_code, 503)
         self.assertEqual(response.json()["detail"], "Detection model is unavailable.")
 

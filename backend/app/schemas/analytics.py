@@ -40,6 +40,7 @@ class ResolutionMetrics(BaseModel):
 class OperationalAnalyticsResponse(BaseModel):
     summary: AnalyticsSummary
     issue_distribution: list[DistributionItem] = Field(default_factory=list)
+    severity_distribution: list[DistributionItem] = Field(default_factory=list)
     priority_distribution: list[DistributionItem] = Field(default_factory=list)
     status_distribution: list[DistributionItem] = Field(default_factory=list)
     time_series: list[TimeSeriesItem] = Field(default_factory=list)

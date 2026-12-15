@@ -53,7 +53,8 @@ def generate_government_guidance(request: GovernmentGuidanceRequest) -> Governme
     language = request.language or "en"
     location_summary = _format_location(request.location)
 
-    authority = request.authority
+    # Road ownership evidence does not establish waste or drainage responsibility.
+    authority = None if definition and definition.subcategories else request.authority
     auth_status = authority.authority_status if authority else "not_verified"
 
     official_portal_url: str | None = None

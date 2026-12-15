@@ -2,7 +2,9 @@ from fastapi import APIRouter, status
 from fastapi.responses import JSONResponse
 
 from app.core.database import is_mongo_healthy
-from app.services.computer_vision import cv_model_service
+from app.core.config import settings
+from app.services.cv.runtime import cv_runtime_service
+from starlette.concurrency import run_in_threadpool
 
 router = APIRouter()
 
@@ -42,14 +44,14 @@ async def readiness_check():
     Returns safe diagnostic information only without exposing credentials or internal details.
     """
     database_ready = await is_mongo_healthy()
-    model_ready = cv_model_service.is_loaded
-    ready = database_ready and model_ready
+    model_ready = settings.CV_ENABLED and await run_in_threadpool(lambda: cv_runtime_service.is_loaded)
+    ready = database_ready and (model_ready or not settings.CV_ENABLED)
     response = {
         "status": "ready" if ready else "not_ready",
         "service": "CVKI backend",
         "dependencies": {
             "database": "available" if database_ready else "unavailable",
-            "model": "available" if model_ready else "unavailable",
+            "model": "disabled" if not settings.CV_ENABLED else "available" if model_ready else "unavailable",
         },
     }
     return JSONResponse(

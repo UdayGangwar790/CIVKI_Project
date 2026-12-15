@@ -7,7 +7,9 @@ from typing import Optional
 
 from motor.motor_asyncio import AsyncIOMotorDatabase
 from pymongo.errors import ConnectionFailure, DuplicateKeyError, PyMongoError, ServerSelectionTimeoutError
+from starlette.concurrency import run_in_threadpool
 
+from app.core.config import settings
 from app.core.database import COMPLAINT_CASES_COLLECTION, get_database
 from app.schemas.authority import AuthorityResult
 from app.schemas.complaint import ComplaintLocation
@@ -21,7 +23,7 @@ from app.schemas.complaint_case import (
     ComplaintHistoryResponse,
     FollowUp,
 )
-from app.services.complaint import ISSUE_DEFINITIONS, UnsupportedIssueError
+from app.services.complaint import get_issue_definition
 from app.services.authority import resolve_authority_for_location
 
 logger = logging.getLogger("cvki.complaint_case")
@@ -30,6 +32,8 @@ STATUS_DESCRIPTIONS = {
     "draft": "The complaint draft exists but has not been created as a CVKI case.",
     "submitted_to_cvki": "The complaint has been created inside the CVKI application.",
     "under_review": "The CVKI case is marked for internal review; no government submission is implied.",
+    "assigned": "The CVKI case has an internal reviewer assigned.",
+    "in_progress": "The CVKI case is being handled internally.",
     "resolved": "The CVKI case is marked resolved internally; no government action is implied.",
     "closed": "The CVKI case is closed internally; no government action is implied.",
 }
@@ -50,7 +54,7 @@ class ComplaintCaseDatabaseError(RuntimeError):
 class ComplaintCaseRepository:
     """Abstract interface for complaint case repository."""
 
-    async def save(self, case: ComplaintCase) -> ComplaintCase:
+    async def save(self, case: ComplaintCase, photo: bytes | None = None) -> ComplaintCase:
         raise NotImplementedError
 
     async def get(self, reference_id: str) -> ComplaintCase:
@@ -104,7 +108,7 @@ class MongoComplaintCaseRepository(ComplaintCaseRepository):
             raise ComplaintCaseDatabaseError("MongoDB persistence is unavailable.")
         return db[self._collection_name]
 
-    async def save(self, case: ComplaintCase) -> ComplaintCase:
+    async def save(self, case: ComplaintCase, photo: bytes | None = None) -> ComplaintCase:
         collection = self._get_collection()
 
         created_at = (
@@ -140,6 +144,7 @@ class MongoComplaintCaseRepository(ComplaintCaseRepository):
             "authority": case.authority.model_dump(mode="python"),
             "complaint": case.complaint.model_dump(mode="python"),
             "evidence": list(case.evidence),
+            "has_photo": case.has_photo,
             "follow_up": case.follow_up.model_dump(mode="python"),
             "nlp_analysis": case.nlp_analysis.model_dump(mode="python") if case.nlp_analysis else None,
             "duplicate_analysis": case.duplicate_analysis.model_dump(mode="python") if case.duplicate_analysis else None,
@@ -149,6 +154,8 @@ class MongoComplaintCaseRepository(ComplaintCaseRepository):
             "resolution_evidence_recorded_at": case.resolution_evidence_recorded_at,
             "assignment": case.assignment.model_dump(mode="python") if case.assignment else None,
         }
+        if photo is not None:
+            doc["photo_blob"] = photo
 
         try:
             await collection.insert_one(doc)
@@ -168,7 +175,7 @@ class MongoComplaintCaseRepository(ComplaintCaseRepository):
     async def get(self, reference_id: str) -> ComplaintCase:
         collection = self._get_collection()
         try:
-            doc = await collection.find_one({"reference_id": reference_id})
+            doc = await collection.find_one({"reference_id": reference_id}, {"photo_blob": 0})
         except (ConnectionFailure, ServerSelectionTimeoutError, PyMongoError) as exc:
             logger.error("Database error retrieving case %s: %s", reference_id, exc.__class__.__name__)
             raise ComplaintCaseDatabaseError(
@@ -185,6 +192,18 @@ class MongoComplaintCaseRepository(ComplaintCaseRepository):
             doc["updated_at"] = doc["updated_at"].replace(tzinfo=timezone.utc)
 
         return ComplaintCase.model_validate(doc)
+
+    async def get_photo(self, reference_id: str, user_id: str | None) -> bytes:
+        query = {"reference_id": reference_id, "has_photo": True}
+        if user_id is not None:
+            query["$or"] = [{"user_id": user_id}, {"assignment.assigned_to_user_id": user_id}]
+        try:
+            doc = await self._get_collection().find_one(query, {"photo_blob": 1})
+        except PyMongoError as exc:
+            raise ComplaintCaseDatabaseError("Photo storage is unavailable.") from exc
+        if not doc or not isinstance(doc.get("photo_blob"), bytes):
+            raise ComplaintCaseNotFoundError(reference_id)
+        return doc["photo_blob"]
 
     async def list_by_user(
         self,
@@ -485,15 +504,18 @@ def _follow_up(
 async def create_case(
     request: ComplaintCaseCreateRequest,
     user_id: Optional[str] = None,
+    photo: bytes | None = None,
 ) -> ComplaintCase:
-    definition = ISSUE_DEFINITIONS.get(request.issue.class_name)
-    if definition is None:
-        raise UnsupportedIssueError("Unsupported civic issue class.")
+    definition = get_issue_definition(request.issue.class_name, request.issue.subcategory, request.issue.source)
     if request.issue.label != definition.label or request.issue.severity != definition.severity:
         raise ValueError("Issue label or severity does not match the supported CVKI issue class.")
 
     now = datetime.now(timezone.utc)
     loc = request.location or ComplaintLocation()
+    if request.issue.source == "manual" and (
+        loc.latitude is None or loc.longitude is None or (loc.latitude, loc.longitude) == (0, 0)
+    ):
+        raise ValueError("Choose a valid issue location before submitting a manual report.")
     authority = resolve_authority_for_location(loc)
     follow_up = _follow_up(
         authority=authority,
@@ -505,13 +527,14 @@ async def create_case(
     )
 
     # M3.6 NLP Complaint Intelligence
-    nlp_analysis = request.nlp_analysis
-    if nlp_analysis is None:
+    nlp_analysis = None
+    if settings.NLP_ENABLED:
         try:
             from app.schemas.nlp import NLPAnalysisRequest
             from app.services.nlp import analyze_complaint_text
 
-            nlp_analysis = analyze_complaint_text(
+            nlp_analysis = await run_in_threadpool(
+                analyze_complaint_text,
                 NLPAnalysisRequest(
                     title=request.complaint.title,
                     description=request.complaint.description,
@@ -523,8 +546,8 @@ async def create_case(
             logger.warning("Failed to generate NLP analysis during case creation: %s", exc)
 
     # M3.7 Duplicate Complaint Detection
-    duplicate_analysis = request.duplicate_analysis
-    if duplicate_analysis is None:
+    duplicate_analysis = None
+    if user_id:
         try:
             from app.schemas.duplicate import DuplicateCheckRequest
             from app.services.duplicate import check_complaint_duplicate
@@ -560,7 +583,7 @@ async def create_case(
         priority_analysis = calculate_priority_score(
             PriorityScoreRequest(
                 issue_category=request.issue.class_name,
-                cv_confidence=request.issue.confidence,
+                cv_confidence=request.issue.confidence if request.issue.source == "vision" else 0,
                 nlp_analysis=nlp_analysis,
                 duplicate_analysis=duplicate_analysis,
                 location_context=loc,
@@ -582,13 +605,14 @@ async def create_case(
         authority=authority,
         complaint=request.complaint,
         evidence=list(request.evidence),
+        has_photo=photo is not None,
         follow_up=follow_up,
         nlp_analysis=nlp_analysis,
         duplicate_analysis=duplicate_analysis,
         priority_analysis=priority_analysis,
         recurrence_analysis=recurrence_analysis,
     )
-    saved = case_repository.save(case)
+    saved = case_repository.save(case, photo=photo) if photo is not None else case_repository.save(case)
     if inspect.isawaitable(saved):
         case_saved = await saved
     else:
@@ -611,6 +635,10 @@ async def create_case(
             logger.warning("Failed to trigger automatic notification for case %s: %s", case_saved.reference_id, exc)
 
     return case_saved
+
+
+async def get_case_photo(reference_id: str, user_id: str | None) -> bytes:
+    return await case_repository.get_photo(reference_id, user_id)
 
 
 async def get_user_cases(

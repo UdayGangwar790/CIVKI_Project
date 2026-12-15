@@ -1,7 +1,7 @@
 import { apiFetch } from './apiFetch';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL
-  || `http://${typeof window === 'undefined' ? 'localhost' : window.location.hostname}:8000`;
+  ?? (import.meta.env.PROD ? '' : `http://${typeof window === 'undefined' ? 'localhost' : window.location.hostname}:8000`);
 
 const messagesByStatus = {
   400: 'The image could not be read. Choose a valid JPG, PNG, or WEBP image.',

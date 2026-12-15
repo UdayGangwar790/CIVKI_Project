@@ -1,4 +1,4 @@
-﻿from __future__ import annotations
+from __future__ import annotations
 
 import json
 import math
@@ -29,6 +29,17 @@ def _haversine_m(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
     )
 
     return 2 * radius_m * math.asin(math.sqrt(a))
+
+
+def _point_to_segment_m(latitude: float, longitude: float, start: list, end: list) -> float:
+    scale = math.cos(math.radians(latitude))
+    ax, ay = (start[0] - longitude) * scale, start[1] - latitude
+    dx, dy = (end[0] - start[0]) * scale, end[1] - start[1]
+    length_squared = dx * dx + dy * dy
+    fraction = max(0.0, min(1.0, -(ax * dx + ay * dy) / length_squared)) if length_squared else 0.0
+    nearest_latitude = start[1] + fraction * (end[1] - start[1])
+    nearest_longitude = start[0] + fraction * (end[0] - start[0])
+    return _haversine_m(latitude, longitude, nearest_latitude, nearest_longitude)
 
 
 class LocalGISRoadProvider:
@@ -86,18 +97,11 @@ class LocalGISRoadProvider:
         for feature in self.features:
             properties = feature["properties"]
 
-            for coordinate in feature["coordinates"]:
-                if len(coordinate) < 2:
+            coordinates = feature["coordinates"]
+            for start, end in zip(coordinates, coordinates[1:]):
+                if len(start) < 2 or len(end) < 2:
                     continue
-
-                lon, lat = coordinate[0], coordinate[1]
-
-                distance_m = _haversine_m(
-                    latitude,
-                    longitude,
-                    lat,
-                    lon,
-                )
+                distance_m = _point_to_segment_m(latitude, longitude, start, end)
 
                 if best is None or distance_m < best["distance_m"]:
                     best = {

@@ -35,6 +35,7 @@ def create_access_token(
     email: str,
     expires_delta: Optional[timedelta] = None,
     role: str = "citizen",
+    session_version: int = 0,
 ) -> str:
     """
     Creates a signed JWT access token encoding user_id as 'sub', email, and role.
@@ -50,6 +51,7 @@ def create_access_token(
         "sub": str(user_id),
         "email": str(email),
         "role": str(role),
+        "session_version": session_version,
         "iat": now,
         "exp": expire,
     }

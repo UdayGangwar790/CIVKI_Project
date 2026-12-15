@@ -1,5 +1,5 @@
 import { useEffect, useState, useRef } from 'react';
-import { BrowserRouter as Router, Routes, Route, Link, useLocation } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Link, NavLink, Navigate, useNavigate, useParams } from 'react-router-dom';
 import {
   AlertCircle,
   ArrowRight,
@@ -34,6 +34,14 @@ import {
 } from 'lucide-react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
+import {
+  AboutPage, ArchitecturePage, FeaturesPage, HelpPage, LandingPage,
+  PageIntro, PrivacyPage, TechnologyPage,
+} from './pages/PublicPages';
+import { ProfileInputs, ProfilePage } from './pages/ProfilePage';
+import DirectoryPage from './pages/DirectoryPage';
+import LocationPicker from './components/LocationPicker';
+import { addOsmTiles } from './services/mapTiles';
 import { GeospatialContextPanel } from './components/GeospatialContextPanel';
 import { EvidenceProvenancePanel } from './components/EvidenceProvenancePanel';
 import { KnowledgeGraphPanel } from './components/KnowledgeGraphPanel';
@@ -58,9 +66,12 @@ import {
   updateAuthorityCaseStatus,
   fetchAuthorityCaseIntelligence,
 } from './services/authorityApi';
-import { generateComplaintDraft, ComplaintApiError } from './services/complaintApi';
+import { generateComplaintDraft, ComplaintApiError, issueCategories } from './services/complaintApi';
 import {
   createCvkiCase,
+  createCvkiCaseWithPhoto,
+  getCasePhotoUrl,
+  getMyReportMap,
   getCvkiCaseStatus,
   getCvkiCase,
   getMyCvkiCases,
@@ -70,6 +81,7 @@ import {
 } from './services/complaintCaseApi';
 import {
   registerCitizen,
+  readProfile,
   loginCitizen,
   getCurrentUser,
   setAuthSession,
@@ -170,7 +182,7 @@ function validateFile(file) {
   return null;
 }
 
-function AuthModal({ initialMode, onClose, onSuccess }) {
+function AuthModal({ initialMode, onClose, onSuccess, inline = false }) {
   const [tab, setTab] = useState(initialMode || 'login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -185,15 +197,16 @@ function AuthModal({ initialMode, onClose, onSuccess }) {
       setError('Please provide a valid email address.');
       return;
     }
-    if (!password || password.length < 8) {
+    if (tab === 'register' && password.length < 8) {
       setError('Password must be at least 8 characters long.');
       return;
     }
 
+    const profile = tab === 'register' ? readProfile(e.currentTarget) : {};
     setLoading(true);
     try {
       if (tab === 'register') {
-        const response = await registerCitizen({ email, password });
+        const response = await registerCitizen({ email, password, ...profile });
         setAuthSession(response.user);
         onSuccess(response.user);
       } else {
@@ -209,9 +222,9 @@ function AuthModal({ initialMode, onClose, onSuccess }) {
     }
   }
 
-  return (
-    <div className="modal-backdrop" onClick={onClose} role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
-      <div className="modal-card auth-modal" onClick={(e) => e.stopPropagation()}>
+  const content = (
+    <>
+        {!inline && (
         <div className="modal-header">
           <div className="auth-tabs" role="tablist">
             <button
@@ -237,6 +250,7 @@ function AuthModal({ initialMode, onClose, onSuccess }) {
             <X size={18} />
           </button>
         </div>
+        )}
 
         <form onSubmit={handleSubmit} className="auth-form">
           <h3 id="auth-modal-title">
@@ -247,6 +261,7 @@ function AuthModal({ initialMode, onClose, onSuccess }) {
               ? 'Register securely to save and track your civic complaints.'
               : 'Sign in to access your complaint cases and track status.'}
           </p>
+          {tab === 'register' && <ProfileInputs required />}
 
           <label className="form-label" htmlFor="auth-email">
             Email address
@@ -255,6 +270,7 @@ function AuthModal({ initialMode, onClose, onSuccess }) {
               type="email"
               className="form-input"
               value={email}
+              autoComplete="email"
               onChange={(e) => setEmail(e.target.value)}
               placeholder="citizen@example.com"
               required
@@ -269,6 +285,7 @@ function AuthModal({ initialMode, onClose, onSuccess }) {
               type="password"
               className="form-input"
               value={password}
+              autoComplete={tab === 'register' ? 'new-password' : 'current-password'}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Minimum 8 characters"
               required
@@ -289,10 +306,15 @@ function AuthModal({ initialMode, onClose, onSuccess }) {
           </div>
 
           <p className="auth-disclaimer">
-            Passwords are encrypted with bcrypt. Your personal identifiers are never shared publicly.
+            CVKI stores passwords as bcrypt hashes.
           </p>
         </form>
-      </div>
+    </>
+  );
+  if (inline) return <div className="civic-auth-inline">{content}</div>;
+  return (
+    <div className="modal-backdrop" onClick={onClose} role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
+      <div className="modal-card auth-modal" onClick={(event) => event.stopPropagation()}>{content}</div>
     </div>
   );
 }
@@ -609,6 +631,7 @@ function CaseDetailModal({ referenceId, onClose }) {
             <div className="detail-section">
               <h4>Complaint Information</h4>
               <p className="detail-title"><strong>Title:</strong> {caseData.complaint?.title || 'Civic Issue'}</p>
+              {caseData.has_photo && <img className="civic-evidence-photo" src={getCasePhotoUrl(caseData.reference_id)} alt="Photo provided with the civic report" />}
               <div className="detail-description-box">
                 {caseData.complaint?.description || 'No description provided.'}
               </div>
@@ -619,7 +642,8 @@ function CaseDetailModal({ referenceId, onClose }) {
               <div className="detail-grid">
                 <p><span>Issue:</span> <strong>{caseData.issue?.label || caseData.issue?.class_name}</strong></p>
                 <p><span>Severity:</span> <strong>{caseData.issue?.severity || 'Standard'}</strong></p>
-                {caseData.issue?.confidence && (
+                {caseData.issue?.subcategory && <p><span>Subcategory:</span> <strong>{caseData.issue.subcategory}</strong></p>}
+                {caseData.issue?.source !== 'manual' && Number.isFinite(caseData.issue?.confidence) && (
                   <p><span>Vision Confidence:</span> <strong>{Math.round(caseData.issue.confidence * 100)}%</strong></p>
                 )}
                 <p><span>Created Date:</span> <strong>{formatDate(caseData.created_at)}</strong></p>
@@ -746,8 +770,10 @@ function CaseDetailModal({ referenceId, onClose }) {
               <div className="detail-section nlp-section">
                 <h4>NLP Complaint Intelligence</h4>
                 <div className="detail-grid">
-                  <p><span>Detected Language:</span> <strong>{caseData.nlp_analysis.detected_language?.toUpperCase()} ({Math.round(caseData.nlp_analysis.confidence * 100)}%)</strong></p>
-                  <p><span>NLP Issue Category:</span> <strong>{caseData.nlp_analysis.issue_category?.replaceAll('_', ' ')}</strong></p>
+                  <p><span>Report language:</span> <strong>{caseData.nlp_analysis.detected_language?.toUpperCase()}</strong></p>
+                  {caseData.nlp_analysis.nlp_status === 'fine_tuned' ? (
+                    <p><span>Suggested category:</span> <strong>{caseData.nlp_analysis.issue_category?.replaceAll('_', ' ')}</strong></p>
+                  ) : <p><span>Text analysis:</span> <strong>{caseData.nlp_analysis.nlp_status?.replaceAll('_', ' ')}</strong></p>}
                 </div>
                 {caseData.nlp_analysis.severity_signals?.length > 0 && (
                   <div className="signals-tag-row" style={{ marginTop: '6px' }}>
@@ -933,12 +959,16 @@ function DetectionWorkspace({ currentUser, onOpenAuth }) {
   const [location, setLocation] = useState(null);
   const [locationState, setLocationState] = useState('idle');
   const [locationError, setLocationError] = useState('');
+  const [showLocationPicker, setShowLocationPicker] = useState(false);
+  const locationLookup = useRef(0);
   const [authority, setAuthority] = useState(null);
   const [authorityError, setAuthorityError] = useState('');
   const [complaint, setComplaint] = useState(null);
   const [complaintText, setComplaintText] = useState('');
   const [complaintTitle, setComplaintTitle] = useState('');
   const [complaintLanguage, setComplaintLanguage] = useState('en');
+  const [category, setCategory] = useState('');
+  const [subcategory, setSubcategory] = useState('');
   const [isGeneratingComplaint, setIsGeneratingComplaint] = useState(false);
   const [complaintError, setComplaintError] = useState('');
   const [copyStatus, setCopyStatus] = useState('');
@@ -949,6 +979,25 @@ function DetectionWorkspace({ currentUser, onOpenAuth }) {
   const [liveIntelligence, setLiveIntelligence] = useState(null);
   const [isLoadingIntelligence, setIsLoadingIntelligence] = useState(false);
   const [intelligenceWarning, setIntelligenceWarning] = useState('');
+  const selectedIssue = issueCategories.find((issue) => issue.id === category);
+  const strongestDetection = result?.detections.reduce((best, current) => (
+    !best || current.confidence > best.confidence ? current : best
+  ), null);
+
+  function reportLocation() {
+    if (!location) return null;
+    const { address, coordinates } = location;
+    return {
+      road: address?.road,
+      area: address?.area,
+      city: address?.city,
+      district: address?.district,
+      state: address?.state,
+      latitude: coordinates.latitude,
+      longitude: coordinates.longitude,
+      accuracy_m: coordinates.accuracy_meters,
+    };
+  }
 
   useEffect(() => () => {
     if (previewUrl) URL.revokeObjectURL(previewUrl);
@@ -1087,10 +1136,10 @@ function DetectionWorkspace({ currentUser, onOpenAuth }) {
   }
 
   async function handleGenerateComplaint() {
-    if (!result || result.total_detections === 0) return;
-    const detection = result.detections.reduce((best, current) => (
-      current.confidence > best.confidence ? current : best
-    ));
+    if (!category && !strongestDetection) return;
+    const detection = category
+      ? { class_name: category, confidence: 0, source: 'manual' }
+      : { class_name: strongestDetection.class_name, confidence: strongestDetection.confidence, source: 'vision' };
     setIsGeneratingComplaint(true);
     setComplaintError('');
     setCopyStatus('');
@@ -1102,23 +1151,16 @@ function DetectionWorkspace({ currentUser, onOpenAuth }) {
     setLiveIntelligence(null);
     setIntelligenceWarning('');
     try {
-      const locationPayload = location?.address ? {
-        road: location.address.road,
-        area: location.address.area,
-        city: location.address.city,
-        district: location.address.district,
-        state: location.address.state,
-        latitude: location.coordinates.latitude,
-        longitude: location.coordinates.longitude,
-      } : null;
+      const locationPayload = reportLocation();
       const payload = await generateComplaintDraft({
-        detection: { class_name: detection.class_name, confidence: detection.confidence },
+        detection,
+        subcategory: subcategory || null,
         location: locationPayload,
         authority: authority?.authority || null,
         language: complaintLanguage,
-        imageAttached: Boolean(selectedFile),
+        imageAttached: false,
       });
-      setComplaint(payload);
+      setComplaint({ ...payload, detection, subcategory: subcategory || null, locationPayload });
       setComplaintTitle(payload.title);
       setComplaintText(payload.description);
       setCvkiCase(null);
@@ -1141,7 +1183,7 @@ function DetectionWorkspace({ currentUser, onOpenAuth }) {
   }
 
   async function handleCreateCase() {
-    if (!complaint || !result) return;
+    if (!complaint || cvkiCase || isCreatingCase) return;
 
     if (!currentUser) {
       setCaseError('Please sign in or register to create and track your CVKI case.');
@@ -1149,35 +1191,31 @@ function DetectionWorkspace({ currentUser, onOpenAuth }) {
       return;
     }
 
-    const detection = result.detections.reduce((best, current) => (
-      current.confidence > best.confidence ? current : best
-    ));
+    if (!complaint.locationPayload) {
+      setCaseError('Add the issue location, then update the draft before submitting.');
+      return;
+    }
+    if (complaint.locationPayload.latitude !== location?.coordinates.latitude || complaint.locationPayload.longitude !== location?.coordinates.longitude) {
+      setCaseError('The issue location changed. Update the draft before submitting.');
+      return;
+    }
+    if (!complaintTitle.trim() || !complaintText.trim()) {
+      setCaseError('Enter a title and description for your report.');
+      return;
+    }
     setIsCreatingCase(true);
     setCaseError('');
     try {
-      const locationPayload = location?.address ? {
-        road: location.address.road,
-        area: location.address.area,
-        city: location.address.city,
-        district: location.address.district,
-        state: location.address.state,
-        latitude: location.coordinates.latitude,
-        longitude: location.coordinates.longitude,
-      } : null;
-      const created = await createCvkiCase({
-        issue: { class_name: detection.class_name, label: complaint.issue_label, severity: complaint.severity, confidence: detection.confidence },
-        location: locationPayload,
-        authority: authority?.authority || null,
-        complaint: { language: complaint.language, title: complaintTitle, description: complaintText },
-        evidence: complaint.evidence,
-        nlp_analysis: liveIntelligence?.nlp || null,
-        duplicate_analysis: liveIntelligence?.dup || null,
-        priority_analysis: liveIntelligence?.prio || null,
-      });
+      const payload = {
+        issue: { ...complaint.detection, subcategory: complaint.subcategory, label: complaint.issue_label, severity: complaint.severity },
+        location: complaint.locationPayload,
+        complaint: { language: complaint.language, title: complaintTitle.trim(), description: complaintText.trim() },
+      };
+      const created = selectedFile ? await createCvkiCaseWithPhoto(payload, selectedFile) : await createCvkiCase(payload);
       setCvkiCase(created);
       setCaseStatus(null);
     } catch (caughtError) {
-      if (caughtError instanceof ComplaintCaseApiError && caughtError.message.includes('Authentication')) {
+      if (caughtError instanceof ComplaintCaseApiError && caughtError.status === 401) {
         setCaseError('Your session has expired. Please sign in again.');
         onOpenAuth('login');
       } else {
@@ -1198,46 +1236,61 @@ function DetectionWorkspace({ currentUser, onOpenAuth }) {
     }
   }
 
-  async function handleUseLocation() {
+  async function lookupLocation(coordinates, requestId) {
+    setLocation({ coordinates, address: null });
+    try {
+      const address = await reverseGeocode(coordinates);
+      if (requestId !== locationLookup.current) return;
+      setLocation({ coordinates, address });
+      setLocationState('ready');
+      try {
+        const result = await resolveAuthority({ coordinates, address });
+        if (requestId === locationLookup.current) setAuthority(result);
+      } catch (caughtError) {
+        if (requestId === locationLookup.current) setAuthorityError(caughtError.message || 'Authority information is temporarily unavailable.');
+      }
+    } catch (caughtError) {
+      if (requestId !== locationLookup.current) return;
+      setLocationState('partial');
+      setLocationError(caughtError.message || 'Coordinates available, but road information could not be resolved.');
+    }
+  }
+
+  function beginLocationLookup() {
+    const requestId = ++locationLookup.current;
     setLocationState('loading');
     setLocationError('');
     setAuthority(null);
     setAuthorityError('');
+    return requestId;
+  }
+
+  async function handleUseLocation() {
+    const requestId = beginLocationLookup();
     try {
       const position = await getCurrentLocation();
       const coordinates = normalizePosition(position);
-      setLocation({ coordinates, address: null });
-      try {
-        const address = await reverseGeocode(coordinates);
-        setLocation({ coordinates, address });
-        try {
-          setAuthority(await resolveAuthority({ coordinates, address }));
-        } catch (caughtError) {
-          setAuthorityError(caughtError.message || 'Authority information is temporarily unavailable.');
-        }
-        setLocationState('ready');
-      } catch (caughtError) {
-        setLocationState('partial');
-        setLocationError(caughtError.message || 'Coordinates available, but road information could not be resolved.');
-      }
+      if (requestId === locationLookup.current) await lookupLocation(coordinates, requestId);
     } catch (caughtError) {
-      setLocation(null);
-      setLocationState('error');
+      if (requestId !== locationLookup.current) return;
+      setLocationState(location ? 'partial' : 'error');
       setLocationError(locationErrorMessage(caughtError));
     }
+  }
+
+  function handleMapLocation(coordinates) {
+    lookupLocation(coordinates, beginLocationLookup());
   }
 
   return (
     <section className="workspace" aria-labelledby="workspace-title">
       <div className="workspace-intro">
         <div>
-          <p className="eyebrow"><ScanSearch size={16} /> Civic image inspection</p>
-          <h2 id="workspace-title">See the issue clearly.</h2>
+          <h1 id="workspace-title">Report a civic issue</h1>
           <p className="intro-copy">
-            Upload a street image and let the M1.13 vision model identify visible civic problems.
+            Add the location and select a category. You can attach a photo and run AI analysis for supported issues.
           </p>
         </div>
-        <div className="model-chip"><span /> M1.13 YOLOv8n ready</div>
       </div>
 
       <div className="workspace-grid">
@@ -1253,7 +1306,7 @@ function DetectionWorkspace({ currentUser, onOpenAuth }) {
             <label className="file-drop" htmlFor="image-upload">
               <FileImage size={30} strokeWidth={1.5} />
               <strong>{selectedFile ? 'Choose a different image' : 'Select an image'}</strong>
-              <span>{selectedFile ? selectedFile.name : 'Your image stays in this session'}</span>
+              <span>{selectedFile ? selectedFile.name : 'Select an optional report photo'}</span>
               <input
                 id="image-upload"
                 type="file"
@@ -1286,7 +1339,7 @@ function DetectionWorkspace({ currentUser, onOpenAuth }) {
               </div>
             )}
           </div>
-          <div className="privacy-note"><CheckCircle2 size={16} /> No images are stored by this workspace.</div>
+          <div className="privacy-note"><Shield size={16} /> Submitted report photos are visible to you and authorized reviewers.</div>
           <div className="panel location-panel">
             <div className="panel-heading">
               <div className="icon-box"><LocateFixed size={18} /></div>
@@ -1299,6 +1352,23 @@ function DetectionWorkspace({ currentUser, onOpenAuth }) {
               {locationState === 'loading' ? <LoaderCircle className="spin" size={17} /> : <LocateFixed size={17} />}
               {locationState === 'loading' ? 'Finding your location' : location ? 'Refresh current location' : 'Use My Current Location'}
             </button>
+            <button className="text-button" type="button" onClick={() => setShowLocationPicker((show) => !show)} aria-expanded={showLocationPicker}>
+              <MapPin size={15} /> {showLocationPicker ? 'Hide map' : 'Choose location on map'}
+            </button>
+            {showLocationPicker && (
+              <>
+                <LocationPicker coordinates={location?.coordinates} onSelect={handleMapLocation} />
+                <form className="civic-report-fields" onSubmit={(event) => {
+                  event.preventDefault();
+                  const values = new FormData(event.currentTarget);
+                  handleMapLocation({ latitude: Number(values.get('latitude')), longitude: Number(values.get('longitude')) });
+                }}>
+                  <label className="form-label">Latitude<input className="form-input" name="latitude" type="number" step="any" min="-90" max="90" required /></label>
+                  <label className="form-label">Longitude<input className="form-input" name="longitude" type="number" step="any" min="-180" max="180" required /></label>
+                  <button className="secondary-button" type="submit">Use these coordinates</button>
+                </form>
+              </>
+            )}
             {location && (
               <div className="location-details">
                 <p><span>Road</span><strong>{location.address?.road || 'Unavailable'}</strong></p>
@@ -1312,7 +1382,7 @@ function DetectionWorkspace({ currentUser, onOpenAuth }) {
                 <p><span>Resolution</span><strong>{location.address?.resolution_status || 'Unresolved'}</strong></p>
                 {!location.address?.road && <div className="location-inline-message">{location.address?.message || 'Coordinates available, but road information could not be resolved.'}</div>}
                 <p><span>Coordinates</span><strong>{location.coordinates.latitude.toFixed(5)}, {location.coordinates.longitude.toFixed(5)}</strong></p>
-                <p><span>Accuracy</span><strong>±{Math.round(location.coordinates.accuracy_meters)} m</strong></p>
+                {Number.isFinite(location.coordinates.accuracy_meters) && <p><span>Accuracy</span><strong>±{Math.round(location.coordinates.accuracy_meters)} m</strong></p>}
               </div>
             )}
             {locationError && <div className="message error-message" role="alert"><AlertCircle size={17} /><span>{locationError}</span></div>}
@@ -1468,11 +1538,44 @@ function DetectionWorkspace({ currentUser, onOpenAuth }) {
                   ))}
                 </div>
               )}
-              {result.total_detections > 0 && (
+            </>
+          ) : (
+            <div className="result-empty">
+              <div className="empty-icon"><ScanSearch size={28} /></div>
+              <h4>Image analysis is optional</h4>
+              <p>Run analysis to see an annotated image or choose a reporting category below.</p>
+            </div>
+          )}
                 <div className="complaint-panel">
                   <div className="complaint-heading">
                     <div><p className="eyebrow">Citizen draft</p><h3>Prepare a complaint</h3></div>
                     <span className="draft-only-badge">Draft only</span>
+                  </div>
+                  <div className="civic-report-fields">
+                    <label className="form-label">Issue category
+                      <select className="form-input" value={category} disabled={isGeneratingComplaint || isCreatingCase} onChange={(event) => {
+                        setCategory(event.target.value);
+                        setSubcategory('');
+                        setComplaint(null);
+                      }}>
+                        <option value="">{strongestDetection ? `Use AI suggestion – ${formatClassName(strongestDetection.class_name)}` : 'Select a category'}</option>
+                        {issueCategories.map((issue) => <option value={issue.id} key={issue.id}>{issue.name}</option>)}
+                      </select>
+                    </label>
+                    {selectedIssue?.subcategories && (
+                      <>
+                        <label className="form-label">Subcategory
+                          <select className="form-input" value={subcategory} disabled={isGeneratingComplaint || isCreatingCase} onChange={(event) => {
+                            setSubcategory(event.target.value);
+                            setComplaint(null);
+                          }}>
+                            <option value="">Select a subcategory</option>
+                            {selectedIssue.subcategories.map((item) => <option key={item}>{item}</option>)}
+                          </select>
+                        </label>
+                        <p>AI detection for this category is pending. You can submit a manual report.</p>
+                      </>
+                    )}
                   </div>
                   <div className="complaint-controls">
                     <label htmlFor="complaint-language">Language</label>
@@ -1481,26 +1584,26 @@ function DetectionWorkspace({ currentUser, onOpenAuth }) {
                       <option value="hi">Hindi</option>
                       <option value="hinglish">Hinglish</option>
                     </select>
-                    <button className="secondary-button" type="button" onClick={handleGenerateComplaint} disabled={isGeneratingComplaint}>
+                    <button className="secondary-button" type="button" onClick={handleGenerateComplaint} disabled={isGeneratingComplaint || isCreatingCase || locationState === 'loading' || (!category && !strongestDetection) || (Boolean(selectedIssue?.subcategories) && !subcategory)}>
                       {isGeneratingComplaint ? <LoaderCircle className="spin" size={16} /> : <FileImage size={16} />}
-                      {complaint ? 'Regenerate' : 'Generate Complaint'}
+                      {complaint ? 'Update draft' : 'Prepare report draft'}
                     </button>
                   </div>
                   {complaint && (
                     <>
                       <div className="complaint-meta"><span>{complaint.issue_label}</span><span>{complaint.severity} priority</span><span>{complaint.authority_status.replaceAll('_', ' ')}</span></div>
-                      <input className="complaint-title-input" value={complaintTitle} onChange={(event) => setComplaintTitle(event.target.value)} aria-label="Editable complaint title" />
-                      <textarea className="complaint-text" value={complaintText} onChange={(event) => setComplaintText(event.target.value)} aria-label="Editable complaint draft" />
+                      <input className="complaint-title-input" value={complaintTitle} maxLength={250} onChange={(event) => setComplaintTitle(event.target.value)} aria-label="Editable complaint title" />
+                      <textarea className="complaint-text" value={complaintText} maxLength={5000} onChange={(event) => setComplaintText(event.target.value)} aria-label="Editable complaint draft" />
                       <div className="complaint-actions">
                         <button className="secondary-button" type="button" onClick={handleCopyComplaint}>
                           <CheckCircle2 size={16} /> {copyStatus || 'Copy Complaint'}
                         </button>
-                        <button className="secondary-button case-create-button" type="button" onClick={handleCreateCase} disabled={isCreatingCase}>
+                        <button className="secondary-button case-create-button" type="button" onClick={handleCreateCase} disabled={isCreatingCase || Boolean(cvkiCase)}>
                           {isCreatingCase ? <LoaderCircle className="spin" size={16} /> : <CheckCircle2 size={16} />}
-                          {isCreatingCase ? 'Creating CVKI Case' : 'Create CVKI Case'}
+                          {isCreatingCase ? 'Submitting report' : cvkiCase ? 'Report submitted' : 'Submit CVKI report'}
                         </button>
                       </div>
-                      <span className="draft-note">M2.9 creates an editable draft only. M3.2/M3.3 stores an authenticated citizen case; it does not submit to government systems.</span>
+                      <span className="draft-note">For an official grievance, file separately using the government portal guidance.</span>
 
                       {isLoadingIntelligence && (
                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '11px', color: 'var(--muted)', marginTop: '8px' }}>
@@ -1562,7 +1665,7 @@ function DetectionWorkspace({ currentUser, onOpenAuth }) {
                               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
                                 <strong style={{ fontSize: '11px', color: 'var(--forest)' }}>NLP Text Intelligence:</strong>
                                 <span style={{ fontSize: '11px', color: 'var(--muted)', background: '#f1f5f9', padding: '2px 6px', borderRadius: '4px' }}>
-                                  Language: {liveIntelligence.nlp.detected_language?.toUpperCase()} ({Math.round(liveIntelligence.nlp.confidence * 100)}%)
+                                  Text analysis: {liveIntelligence.nlp.nlp_status?.replaceAll('_', ' ')}
                                 </span>
                               </div>
                               {(liveIntelligence.nlp.severity_signals?.length > 0 || liveIntelligence.nlp.risk_signals?.length > 0) && (
@@ -1609,7 +1712,7 @@ function DetectionWorkspace({ currentUser, onOpenAuth }) {
                           </p>
                           {complaint.guidance.official_portal_url && (
                             <p className="guidance-portal">
-                              <span>Official Portal:</span>
+                              <span>Official website</span>
                               <a
                                 href={complaint.guidance.official_portal_url}
                                 target="_blank"
@@ -1620,6 +1723,7 @@ function DetectionWorkspace({ currentUser, onOpenAuth }) {
                               </a>
                             </p>
                           )}
+                          <Link className="civic-text-link" to={`/directory?${new URLSearchParams({ state: complaint.location?.state || '', city: complaint.location?.city || '' })}`}>Browse official grievance portals <ArrowRight size={15} /></Link>
                           <div className="guidance-steps-box">
                             <strong>Step-by-Step Instructions ({complaint.guidance.language?.toUpperCase()}):</strong>
                             <ol className="guidance-steps-ordered">
@@ -1655,6 +1759,7 @@ function DetectionWorkspace({ currentUser, onOpenAuth }) {
                           <p><span>External Government Submission</span><strong>Government Submission: Not Submitted</strong></p>
                           <p><span>Follow-up</span><strong>{cvkiCase.follow_up?.guidance || 'Track status in My Complaints'}</strong></p>
                           <button className="text-button" type="button" onClick={handleViewCaseStatus}>View Case Status</button>
+                          <Link className="civic-text-link" to={`/reports/${cvkiCase.reference_id}`}>Open saved report <ArrowRight size={15} /></Link>
                           {caseStatus && (
                             <div className="case-status-result">
                               <strong>{caseStatus.status.replaceAll('_', ' ')}</strong>
@@ -1668,22 +1773,13 @@ function DetectionWorkspace({ currentUser, onOpenAuth }) {
                   {complaintError && <div className="message error-message" role="alert"><AlertCircle size={17} /><span>{complaintError}</span></div>}
                   {caseError && <div className="message error-message" role="alert"><AlertCircle size={17} /><span>{caseError}</span></div>}
                 </div>
-              )}
-            </>
-          ) : (
-            <div className="result-empty">
-              <div className="empty-icon"><ScanSearch size={28} /></div>
-              <h4>Your annotated image will appear here</h4>
-              <p>Select an image, then run analysis to see model-detected civic issues.</p>
-            </div>
-          )}
         </div>
       </div>
     </section>
   );
 }
 
-function MyComplaintsView({ currentUser, onOpenAuth, onLogout }) {
+function MyComplaintsView({ currentUser, onOpenAuth, onLogout, dashboard = false }) {
   const [cases, setCases] = useState([]);
   const [page, setPage] = useState(1);
   const [total, setTotal] = useState(0);
@@ -1748,7 +1844,7 @@ function MyComplaintsView({ currentUser, onOpenAuth, onLogout }) {
     return (
       <div className="simple-page unauthorized-page">
         <p className="eyebrow"><User size={16} /> Citizen Authentication Required</p>
-        <h2>My Complaints</h2>
+        <h2>{dashboard ? 'Your dashboard' : 'My Reports'}</h2>
         <p className="intro-copy">
           Please sign in to view your CVKI complaint history and track your reported cases.
         </p>
@@ -1768,9 +1864,8 @@ function MyComplaintsView({ currentUser, onOpenAuth, onLogout }) {
     <div className="history-page">
       <div className="history-header">
         <div>
-          <p className="eyebrow"><User size={15} /> Authenticated Citizen Dashboard</p>
-          <h2>My Complaints</h2>
-          <p className="user-indicator">Logged in as: <strong>{currentUser.email}</strong></p>
+          <h2>{dashboard ? 'Your dashboard' : 'My Reports'}</h2>
+          <p className="user-indicator">{currentUser.full_name || currentUser.email}</p>
         </div>
         <div className="history-header-actions">
           <button
@@ -1795,6 +1890,15 @@ function MyComplaintsView({ currentUser, onOpenAuth, onLogout }) {
         </div>
       </div>
 
+      {dashboard && (
+        <div className="civic-dashboard-summary">
+          <div><strong>{loading ? '…' : error ? 'Unavailable' : total}</strong><span>Reports submitted</span></div>
+          <Link className="civic-button civic-button-primary" to="/report">Report an issue</Link>
+          <Link className="civic-button civic-button-light" to="/my-complaints">My Reports</Link>
+          <Link className="civic-button civic-button-light" to="/map">View report locations</Link>
+          <Link className="civic-button civic-button-light" to="/profile">Manage profile</Link>
+        </div>
+      )}
       {error && (
         <div className="message error-message" role="alert">
           <AlertCircle size={18} />
@@ -1815,8 +1919,8 @@ function MyComplaintsView({ currentUser, onOpenAuth, onLogout }) {
           <div className="empty-icon"><ScanSearch size={28} /></div>
           <h3>You have not created any CVKI cases yet.</h3>
           <p>When you inspect a street problem and create a case, it will appear here for you to track.</p>
-          <Link to="/" className="primary-button empty-action">
-            <ScanSearch size={16} /> Inspect Street Issue
+          <Link to="/report" className="primary-button empty-action">
+            <ScanSearch size={16} /> Report an issue
           </Link>
         </div>
       ) : cases.length > 0 ? (
@@ -2301,7 +2405,7 @@ function AdminCaseDetailModal({ referenceId, onClose, onAssignmentChanged }) {
                   </div>
                   <div className="detail-row">
                     <span className="detail-key">CV Confidence:</span>
-                    <span className="detail-val">{(caseData.issue.confidence * 100).toFixed(1)}%</span>
+                    <span className="detail-val">{caseData.issue.source === 'manual' ? 'Citizen-selected category' : `${(caseData.issue.confidence * 100).toFixed(1)}%`}</span>
                   </div>
                   <div className="detail-row">
                     <span className="detail-key">Reported Severity:</span>
@@ -2316,6 +2420,7 @@ function AdminCaseDetailModal({ referenceId, onClose, onAssignmentChanged }) {
                 <div className="admin-section-box">
                   <h4>Citizen Complaint</h4>
                   <p className="complaint-title-text">{caseData.complaint.title}</p>
+                  {caseData.has_photo && <img className="civic-evidence-photo" src={getCasePhotoUrl(caseData.reference_id)} alt="Photo provided with the civic report" />}
                   <p className="complaint-desc-text">{caseData.complaint.description}</p>
                   <div className="detail-row">
                     <span className="detail-key">Language:</span>
@@ -2542,10 +2647,7 @@ function AdminMapView({ onInspectCase, fetchCases = fetchMapCases }) {
     if (!mapContainerRef.current) return;
     if (!mapObjRef.current) {
       const map = L.map(mapContainerRef.current).setView([20.5937, 78.9629], 5);
-      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        maxZoom: 19,
-        attribution: '&copy; OpenStreetMap contributors',
-      }).addTo(map);
+      addOsmTiles(map);
       const markersLayer = L.layerGroup().addTo(map);
       mapObjRef.current = map;
       markersLayerRef.current = markersLayer;
@@ -2730,6 +2832,8 @@ function AdminMapView({ onInspectCase, fetchCases = fetchMapCases }) {
             <option value="open_damaged_manhole">Open Manhole</option>
             <option value="damaged_missing_road_sign">Road Sign</option>
             <option value="road_waterlogging">Waterlogging</option>
+            <option value="garbage_overflow">Garbage overflow / dumping</option>
+            <option value="open_blocked_drain">Open / blocked drains</option>
             <option value="other_civic_issue">Other</option>
           </select>
 
@@ -2793,6 +2897,24 @@ function AdminMapView({ onInspectCase, fetchCases = fetchMapCases }) {
   );
 }
 
+function AnalyticsBars({ title, items = [], displayPercentage = true }) {
+  return (
+    <div className="chart-card">
+      <h4>{title}</h4>
+      {items.length ? (
+        <div className="chart-bars-list">
+          {items.map(({ key, label, count, percentage }) => (
+            <div className="chart-bar-item" key={key}>
+              <div className="chart-bar-header"><span>{label}</span><span>{count}{displayPercentage && ` (${percentage.toFixed(1)}%)`}</span></div>
+              <div className="chart-bar-track" aria-hidden="true"><div className="chart-bar-fill" style={{ width: `${percentage}%` }} /></div>
+            </div>
+          ))}
+        </div>
+      ) : <p className="text-muted">No reports in this view.</p>}
+    </div>
+  );
+}
+
 function AdminAnalyticsView() {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -2844,18 +2966,15 @@ function AdminAnalyticsView() {
     );
   }
 
-  const total = data.total_cases || 1;
-  const pCounts = data.priority_distribution || {};
-  const issueCounts = data.issue_distribution || {};
-  const statusCounts = data.status_distribution || {};
-  const dupCounts = data.duplicate_distribution || {};
+  const summary = data.summary;
+  const trendMax = Math.max(1, ...data.time_series.map((point) => point.count));
 
   return (
     <div className="analytics-view-container">
       <div className="analytics-header-actions">
         <div>
-          <h3>Operational Analytics &amp; Insights (M4.7)</h3>
-          <p className="section-desc">Ground-truth metrics computed directly via MongoDB aggregation pipelines.</p>
+          <h3>Report analytics</h3>
+          <p className="section-desc">Counts are calculated from saved CVKI cases.</p>
         </div>
         <button
           type="button"
@@ -2867,137 +2986,27 @@ function AdminAnalyticsView() {
         </button>
       </div>
 
-      <div className="disclaimer-banner">
-        <AlertCircle size={16} />
-        <span>Strict Ground-Truth Guarantee: Analytics reflect verified cases in the database. No fabricated statistics or synthetic projections.</span>
-      </div>
-
       <div className="stats-kpi-grid">
-        <div className="kpi-card">
-          <span className="kpi-label">Total Cases</span>
-          <span className="kpi-value">{data.total_cases}</span>
-          <span className="kpi-subtext">All submitted reports</span>
-        </div>
-        <div className="kpi-card kpi-resolved">
-          <span className="kpi-label">Resolved Cases</span>
-          <span className="kpi-value text-emerald">{data.resolved_cases}</span>
-          <span className="kpi-subtext">Resolved or closed</span>
-        </div>
-        <div className="kpi-card">
-          <span className="kpi-label">Resolution Rate</span>
-          <span className="kpi-value text-accent">{data.resolution_rate_percent?.toFixed(1) || '0.0'}%</span>
-          <span className="kpi-subtext">Turnaround efficiency</span>
-        </div>
-        <div className="kpi-card">
-          <span className="kpi-label">Avg Priority Score</span>
-          <span className="kpi-value">{data.average_priority_score?.toFixed(1) || '0.0'}/100</span>
-          <span className="kpi-subtext">M3.8 risk score average</span>
-        </div>
+        {[
+          ['Total reports', summary.total_cases],
+          ['Open reports', summary.open_cases],
+          ['Resolved reports', summary.resolved_cases],
+          ['Resolution rate', data.resolution_metrics.resolution_rate_pct.toFixed(1) + '%'],
+        ].map(([label, value]) => (
+          <div className="kpi-card" key={label}><span className="kpi-label">{label}</span><span className="kpi-value">{value}</span></div>
+        ))}
       </div>
 
       <div className="analytics-charts-grid">
-        <div className="chart-card">
-          <h4>Priority Distribution (M3.8 Triage)</h4>
-          <div className="chart-bars-list">
-            {['P1', 'P2', 'P3', 'P4'].map((pKey) => {
-              const count = pCounts[pKey] || 0;
-              const pct = total > 0 ? (count / total) * 100 : 0;
-              return (
-                <div key={pKey} className="chart-bar-item">
-                  <div className="chart-bar-header">
-                    <span>{pKey} ({pKey === 'P1' ? 'Critical' : pKey === 'P2' ? 'High' : pKey === 'P3' ? 'Medium' : 'Low'})</span>
-                    <span>{count} ({pct.toFixed(1)}%)</span>
-                  </div>
-                  <div className="chart-bar-track">
-                    <div
-                      className={`chart-bar-fill ${pKey.toLowerCase()}`}
-                      style={{ width: `${pct}%` }}
-                    />
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-
-        <div className="chart-card">
-          <h4>Issue Category Breakdown (CV Pipeline)</h4>
-          <div className="chart-bars-list">
-            {[
-              { key: 'open_damaged_manhole', label: 'Open Manholes' },
-              { key: 'damaged_missing_road_sign', label: 'Damaged Signs' },
-              { key: 'road_waterlogging', label: 'Waterlogging' },
-              { key: 'other_civic_issue', label: 'Other Civic' },
-            ].map((item) => {
-              const count = issueCounts[item.key] || 0;
-              const pct = total > 0 ? (count / total) * 100 : 0;
-              return (
-                <div key={item.key} className="chart-bar-item">
-                  <div className="chart-bar-header">
-                    <span>{item.label}</span>
-                    <span>{count} ({pct.toFixed(1)}%)</span>
-                  </div>
-                  <div className="chart-bar-track">
-                    <div className="chart-bar-fill" style={{ width: `${pct}%` }} />
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-
-        <div className="chart-card">
-          <h4>Lifecycle Status Distribution (M4.5)</h4>
-          <div className="chart-bars-list">
-            {[
-              { key: 'submitted_to_cvki', label: 'Submitted to CVKI' },
-              { key: 'under_review', label: 'Under Review' },
-              { key: 'assigned', label: 'Assigned' },
-              { key: 'in_progress', label: 'In Progress' },
-              { key: 'resolved', label: 'Resolved' },
-              { key: 'closed', label: 'Closed' },
-            ].map((st) => {
-              const count = statusCounts[st.key] || 0;
-              const pct = total > 0 ? (count / total) * 100 : 0;
-              return (
-                <div key={st.key} className="chart-bar-item">
-                  <div className="chart-bar-header">
-                    <span>{st.label}</span>
-                    <span>{count} ({pct.toFixed(1)}%)</span>
-                  </div>
-                  <div className="chart-bar-track">
-                    <div className="chart-bar-fill" style={{ width: `${pct}%` }} />
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-
-        <div className="chart-card">
-          <h4>Duplicate Intelligence (M3.7)</h4>
-          <div className="chart-bars-list">
-            {[
-              { key: 'unique', label: 'Unique Complaints' },
-              { key: 'duplicate', label: 'Confirmed Duplicates' },
-              { key: 'possible_duplicate', label: 'Possible Duplicates' },
-            ].map((d) => {
-              const count = dupCounts[d.key] || 0;
-              const pct = total > 0 ? (count / total) * 100 : 0;
-              return (
-                <div key={d.key} className="chart-bar-item">
-                  <div className="chart-bar-header">
-                    <span>{d.label}</span>
-                    <span>{count} ({pct.toFixed(1)}%)</span>
-                  </div>
-                  <div className="chart-bar-track">
-                    <div className="chart-bar-fill" style={{ width: `${pct}%` }} />
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
+        <AnalyticsBars title="Reports by category" items={data.issue_distribution} />
+        <AnalyticsBars title="Report severity" items={data.severity_distribution} />
+        <AnalyticsBars title="Priority distribution" items={data.priority_distribution} />
+        <AnalyticsBars title="Case status" items={data.status_distribution} />
+        <AnalyticsBars title="Reports by city" items={data.city_distribution} />
+        <AnalyticsBars title="Duplicate review" items={data.duplicate_distribution} />
+        <AnalyticsBars title="Report trend" items={data.time_series.slice(-14).map((point) => ({
+          key: point.date, label: point.date, count: point.count, percentage: point.count / trendMax * 100,
+        }))} displayPercentage={false} />
       </div>
 
       {(
@@ -3549,7 +3558,7 @@ function AdminDashboardView({ currentUser }) {
 
             {/* Issue Distribution */}
             <div className="admin-breakdown-card">
-              <h3>Issue Distribution (CV Detection)</h3>
+              <h3>Reports by category</h3>
               <div className="pill-metric-grid">
                 <div className="metric-pill issue">
                   <span className="pill-name">Manholes</span>
@@ -3563,6 +3572,7 @@ function AdminDashboardView({ currentUser }) {
                   <span className="pill-name">Waterlogging</span>
                   <span className="pill-count">{summary.issue_counts?.road_waterlogging || 0}</span>
                 </div>
+                {issueCategories.slice(3).map(({ id, name }) => <div key={id} className="metric-pill issue"><span className="pill-name">{name}</span><span className="pill-count">{summary.issue_counts?.[id] || 0}</span></div>)}
                 <div className="metric-pill issue">
                   <span className="pill-name">Other Civic</span>
                   <span className="pill-count">{summary.issue_counts?.other_civic_issue || 0}</span>
@@ -3665,6 +3675,8 @@ function AdminDashboardView({ currentUser }) {
                 <option value="open_damaged_manhole">Open Manhole</option>
                 <option value="damaged_missing_road_sign">Road Sign</option>
                 <option value="road_waterlogging">Waterlogging</option>
+                <option value="garbage_overflow">Garbage overflow / dumping</option>
+                <option value="open_blocked_drain">Open / blocked drains</option>
                 <option value="other_civic_issue">Other</option>
               </select>
             </div>
@@ -4174,21 +4186,49 @@ function AuthorityPortalView({ currentUser }) {
 }
 
 function NavLinks({ currentUser }) {
-  const location = useLocation();
   const role = currentUser?.role || 'citizen';
   return (
     <nav className="site-nav" aria-label="Primary navigation">
-      <Link to="/" className={location.pathname === '/' ? 'active' : ''}>Inspect</Link>
-      <Link to="/my-complaints" className={['/my-complaints', '/dashboard'].includes(location.pathname) ? 'active' : ''}>My Complaints</Link>
-      <Link to="/report" className={location.pathname === '/report' ? 'active' : ''}>Report</Link>
+      <NavLink to="/" end>Home</NavLink>
+      <NavLink to="/report">Report an issue</NavLink>
+      <NavLink to={currentUser ? '/dashboard' : '/my-complaints'}>{currentUser ? 'Dashboard' : 'My Reports'}</NavLink>
+      {currentUser && <NavLink to="/map">Map</NavLink>}
+      <NavLink to="/directory">Grievance directory</NavLink>
       {role === 'admin' && (
-        <Link to="/admin" className={location.pathname === '/admin' ? 'active' : ''}>Admin</Link>
+        <NavLink to="/admin">Admin</NavLink>
       )}
       {role === 'authority' && (
-        <Link to="/authority" className={location.pathname === '/authority' ? 'active' : ''}>Authority</Link>
+        <NavLink to="/authority">Authority</NavLink>
       )}
     </nav>
   );
+}
+
+function AccountPage({ currentUser, mode, onSuccess }) {
+  const navigate = useNavigate();
+  const isSignup = mode === 'register';
+  if (currentUser) return <Navigate to="/dashboard" replace />;
+  return (
+    <PageIntro title={isSignup ? 'Create an account' : 'Sign in'} description="Save civic reports and follow their status in CVKI.">
+      <AuthModal key={mode} initialMode={mode} inline onSuccess={onSuccess} onClose={() => navigate('/dashboard', { replace: true })} />
+      <Link className="civic-text-link civic-section" to={isSignup ? '/login' : '/signup'}>
+        {isSignup ? 'Already have an account? Sign in' : 'Create an account'}
+      </Link>
+    </PageIntro>
+  );
+}
+
+function ComplaintDetailsRoute() {
+  const { referenceId } = useParams();
+  const navigate = useNavigate();
+  return <CaseDetailModal referenceId={referenceId} onClose={() => navigate('/my-complaints')} />;
+}
+
+function CitizenMapPage() {
+  const navigate = useNavigate();
+  return <PageIntro title="My civic map" description="Explore locations from the reports you submitted.">
+    <AdminMapView fetchCases={getMyReportMap} onInspectCase={(referenceId) => navigate(`/reports/${referenceId}`)} />
+  </PageIntro>;
 }
 
 function App() {
@@ -4233,10 +4273,11 @@ function App() {
   return (
     <Router>
       <div className="app-shell">
+        <a className="civic-skip" href="#main-content">Skip to content</a>
         <header className="site-header">
           <Link to="/" className="brand">
             <span className="brand-mark">C</span>
-            <span>CVKI <small>field vision</small></span>
+            <span>CVKI <small>Civic reporting</small></span>
           </Link>
 
           <NavLinks currentUser={currentUser} />
@@ -4248,7 +4289,7 @@ function App() {
                   currentUser={currentUser}
                   onSelectCase={(ref) => setActiveModalReferenceId(ref)}
                 />
-                <span className="user-email-chip" title={currentUser.email}>
+                <Link to="/profile" className="user-email-chip" title={currentUser.email}>
                   <User size={13} />
                   <span className="user-email-text">
                     Logged in as: <strong>{currentUser.email}</strong>
@@ -4256,7 +4297,7 @@ function App() {
                       <span className={`role-chip role-chip-${currentUser.role}`}>[{currentUser.role}]</span>
                     )}
                   </span>
-                </span>
+                </Link>
                 <button
                   className="icon-button logout-header-btn"
                   type="button"
@@ -4269,29 +4310,31 @@ function App() {
               </div>
             ) : (
               <div className="auth-nav-buttons">
-                <button
-                  className="text-auth-button"
-                  type="button"
-                  onClick={() => handleOpenAuth('login')}
-                >
+                <Link className="text-auth-button" to="/login">
                   <LogIn size={14} /> Sign In
-                </button>
-                <button
-                  className="primary-button small-btn"
-                  type="button"
-                  onClick={() => handleOpenAuth('register')}
-                >
+                </Link>
+                <Link className="civic-button civic-button-primary" to="/signup">
                   <UserPlus size={14} /> Register
-                </button>
+                </Link>
               </div>
             )}
           </div>
         </header>
 
-        <main>
-          {!authReady ? <div className="role-access-state">Restoring secure session...</div> : <Routes>
+        <main id="main-content">
+          <Routes>
+            <Route path="/" element={<LandingPage currentUser={currentUser} />} />
+            <Route path="/about" element={<AboutPage />} />
+            <Route path="/features" element={<FeaturesPage />} />
+            <Route path="/technology" element={<TechnologyPage />} />
+            <Route path="/architecture" element={<ArchitecturePage />} />
+            <Route path="/help" element={<HelpPage />} />
+            <Route path="/privacy" element={<PrivacyPage />} />
+            <Route path="/directory" element={<DirectoryPage currentUser={currentUser} />} />
+            <Route path="/login" element={authReady && <AccountPage mode="login" currentUser={currentUser} onSuccess={handleAuthSuccess} />} />
+            <Route path="/signup" element={authReady && <AccountPage mode="register" currentUser={currentUser} onSuccess={handleAuthSuccess} />} />
             <Route
-              path="/"
+              path="/inspect"
               element={
                 <DetectionWorkspace
                   currentUser={currentUser}
@@ -4299,6 +4342,9 @@ function App() {
                 />
               }
             />
+            <Route path="/reports/:referenceId" element={authReady && (currentUser ? <ComplaintDetailsRoute /> : <Navigate to="/login" replace />)} />
+            <Route path="/map" element={authReady && (currentUser ? <CitizenMapPage /> : <Navigate to="/login" replace />)} />
+            <Route path="/profile" element={authReady && (currentUser ? <ProfilePage user={currentUser} onUpdated={setCurrentUser} onPasswordChanged={() => setCurrentUser(null)} /> : <Navigate to="/login" replace />)} />
             <Route
               path="/report"
               element={
@@ -4322,6 +4368,7 @@ function App() {
               path="/dashboard"
               element={
                 <MyComplaintsView
+                  dashboard
                   currentUser={currentUser}
                   onOpenAuth={handleOpenAuth}
                   onLogout={handleLogout}
@@ -4352,7 +4399,13 @@ function App() {
                 </RoleProtectedRoute>
               }
             />
-          </Routes>}
+            <Route path="/analytics" element={
+              <RoleProtectedRoute currentUser={currentUser} allowedRoles={['admin']} onOpenAuth={handleOpenAuth}>
+                <PageIntro title="Operational analytics" description="Report volume, trends, and issue distribution from CVKI case records."><AdminAnalyticsView /></PageIntro>
+              </RoleProtectedRoute>
+            } />
+            <Route path="*" element={<PageIntro title="Page not found" description="This address has no CVKI page."><Link className="civic-text-link" to="/">Go to the home page</Link></PageIntro>} />
+          </Routes>
           {authReady && authRestoreError && (
             <div className="error-banner" role="alert">
               <AlertCircle size={16} />
@@ -4361,9 +4414,13 @@ function App() {
           )}
         </main>
 
-        <footer className="site-footer">
+        <footer className="site-footer civic-footer">
           <span>CVKI / Civic Vision &amp; Knowledge Intelligence</span>
-          <span>M4 · Operations, Workflows, Maps, Analytics &amp; Security Active</span>
+          <nav aria-label="Footer navigation">
+            <Link to="/about">About</Link><Link to="/features">Features</Link>
+            <Link to="/technology">Technology</Link><Link to="/help">Help</Link>
+            <Link to="/privacy">Privacy</Link>
+          </nav>
         </footer>
 
         {isAuthModalOpen && (

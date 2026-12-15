@@ -1,7 +1,7 @@
 from fastapi import APIRouter, status
 from fastapi.responses import JSONResponse
 
-from app.services.computer_vision import cv_model_service
+from app.services.cv.runtime import cv_runtime_service
 
 router = APIRouter()
 
@@ -13,7 +13,9 @@ def get_model_status():
     Exposes safe model metadata (version, class mapping, readiness) without
     revealing internal server filesystem paths.
     """
-    model_status = cv_model_service.get_model_status()
+    model_status = cv_runtime_service.get_model_status()
+    if model_status.get("model_id") == "m1.13-yolov8n":
+        model_status["model_name"] = "yolov8n"
     
     if not model_status.get("loaded", False):
         return JSONResponse(

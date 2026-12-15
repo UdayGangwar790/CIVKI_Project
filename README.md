@@ -64,18 +64,19 @@ The platform operates through a 15-stage audited civic intelligence lifecycle:
 
 ## Computer Vision Model
 
-The M12 documentation identifies the frozen computer vision baseline as **YOLOv8n M1.13**.
+The frozen production computer vision baseline is **YOLOv8n M1.13**.
 
-- **Checkpoint:** `ai/computer_vision/training/runs/yolov8n_m1_13/weights/best.pt`
+- **Checkpoint:** `ai/computer_vision/computer_vision/training/runs/yolov8n_m1_13/weights/best.pt`
 - **SHA-256:** `602160d4851e0d79c34cb23b828bde474fc4c164eaf1a1c2a884cfb372f4bda3`
-- **Dataset:** `ai/computer_vision/dataset_m1_13`
-- **Dataset size:** 605 files
-- **Supported classes:** 13
+- **Dataset:** `ai/computer_vision/computer_vision/dataset_m1_13`
+- **Supported classes:** 3
 
 Classes:
-`garbage`, `pothole`, `street_light_issue`, `water_leakage`, `fallen_tree`, `damaged_signboard`, `broken_bench`, `open_damaged_manhole`, `illegal_parking`, `sewage_overflow`, `encroachment`, `unauthorized_posters`, `loose_cables`.
+0. `open_damaged_manhole`
+1. `damaged_missing_road_sign`
+2. `road_waterlogging`
 
-**Historical note:** Earlier project documentation described a three-class baseline: Open/Damaged Manhole, Damaged/Missing Road Sign, and Road Waterlogging. This represents an earlier project stage and should not be confused with the M1.13 baseline.
+Citizens can also file manual reports for garbage overflow or illegal dumping, and for open or blocked drains. AI detection for those two categories is pending independent validation.
 
 ## Epistemic Safety and Decision Boundaries
 
@@ -113,8 +114,8 @@ All recommendations require human review. Physical resolution requires formal fi
 
 ### Prerequisites
 
-- Python 3.13+
-- Node.js v18+
+- Python 3.14
+- Node.js 24
 - MongoDB 6.0+
 
 ### Backend Setup
@@ -127,14 +128,14 @@ python -m venv .venv
 
 pip install -r backend/requirements.txt
 
-uvicorn backend.app.main:app --host 0.0.0.0 --port 8000 --reload
+uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8000 --reload
 ```
 
 ### Frontend Setup
 
 ```bash
 cd frontend
-npm install
+npm ci
 npm run dev
 ```
 
@@ -150,12 +151,12 @@ python backend/tests/benchmark_m12_final.py
 
 ## Known Limitations
 
-- Fixed 13-class visual detection taxonomy.
+- The frozen vision checkpoint supports three classes.
 - No 3D depth estimation or volumetric pothole measurement.
 - Daytime bias in the dataset.
 - Rule-based NLP may not handle all contextual slang and dialect variations.
 - Government portal APIs may be unconfigured or unavailable.
-- Cloud deployment and multi-region clustering are not pre-packaged.
+- The free single-service deployment packages the web app and core API with AI disabled.
 
 For details, see `docs/m12_known_limitations.md`.
 
@@ -168,6 +169,7 @@ For details, see `docs/m12_known_limitations.md`.
 - Final System Architecture: `docs/m12_final_architecture.md`
 - API Reference: `docs/m12_api_reference.md`
 - Deployment Guide: `docs/m12_deployment.md`
+- Civic pilot deployment: `docs/civic-pilot-deployment.md`
 - User Guide: `docs/m12_user_guide.md`
 - Developer Guide: `docs/m12_developer_guide.md`
 - Known Limitations: `docs/m12_known_limitations.md`

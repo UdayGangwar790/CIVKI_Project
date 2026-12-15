@@ -42,7 +42,7 @@ class TestM113ProviderParity(unittest.TestCase):
 
         # 3. Locate representative images
         repo_root = get_project_root().resolve()
-        val_dir = repo_root / "ai" / "computer_vision" / "dataset_m1_13" / "images" / "val"
+        val_dir = repo_root / "ai" / "computer_vision" / "computer_vision" / "dataset_m1_13" / "images" / "val"
         cls.test_images: list[Path] = []
         if val_dir.exists():
             for prefix in ["manhole", "roadsign", "waterlog"]:

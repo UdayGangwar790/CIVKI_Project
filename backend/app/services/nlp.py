@@ -1,8 +1,9 @@
 ﻿import sys
-from functools import lru_cache
+from threading import Lock
 from pathlib import Path
 
 from app.schemas.nlp import NLPAnalysisRequest, NLPAnalysisResponse
+from app.core.config import settings
 
 
 # Make the project root importable when FastAPI is started from backend/.
@@ -11,13 +12,17 @@ PROJECT_ROOT = Path(__file__).resolve().parents[3]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from ai.nlp.service.complaint_intelligence import ComplaintIntelligence
+_intelligence = None
+_inference_lock = Lock()
 
-
-@lru_cache(maxsize=1)
-def _get_complaint_intelligence() -> ComplaintIntelligence:
+def _get_complaint_intelligence():
     """Load the fine-tuned model once per backend process."""
-    return ComplaintIntelligence()
+    global _intelligence
+    if _intelligence is None:
+        from ai.nlp.service.complaint_intelligence import ComplaintIntelligence
+
+        _intelligence = ComplaintIntelligence()
+    return _intelligence
 
 
 def analyze_complaint_text(
@@ -33,7 +38,8 @@ def analyze_complaint_text(
 
     language = request.language or "unknown"
 
-    if not text:
+    if not text or not settings.NLP_ENABLED:
+        nlp_status = "insufficient_input" if not text else "unavailable"
         return NLPAnalysisResponse(
             detected_language=language,
             issue_category="other_civic_issue",
@@ -44,11 +50,8 @@ def analyze_complaint_text(
             extracted_entities=[],
             normalized_summary="",
             confidence=0.0,
-            explanation=(
-                "No complaint text was provided. "
-                "The fine-tuned MuRIL model was not called."
-            ),
-            approach="insufficient_input",
+            explanation="No complaint text was provided." if not text else "MuRIL is unavailable on this deployment.",
+            approach=nlp_status,
             category_margin=0.0,
             severity=None,
             severity_confidence=None,
@@ -56,18 +59,21 @@ def analyze_complaint_text(
             risk=None,
             risk_confidence=None,
             risk_margin=None,
-            nlp_status="insufficient_input",
+            nlp_status=nlp_status,
             model=None,
         )
 
-    result = _get_complaint_intelligence().analyze(
-        text=text,
-        language=language,
-    )
+    with _inference_lock:
+        result = _get_complaint_intelligence().analyze(text=text, language=language)
 
     category = result["category"]
     severity = result["severity"]
     risk = result["risk"]
+    # Conservative advisory display limits pending calibration on held-out data.
+    uncertain = any(
+        result[f"{head}_confidence"] < 0.55 or result[f"{head}_margin"] < 0.12
+        for head in ("category", "severity", "risk")
+    )
 
     explanation = (
         "Fine-tuned MuRIL multitask classifier predictions: "
@@ -91,8 +97,8 @@ def analyze_complaint_text(
         issue_category=category,
         issue_confidence=result["category_confidence"],
         issue_keywords=[],
-        severity_signals=[f"model_prediction:severity={severity}"],
-        risk_signals=[f"model_prediction:risk={risk}"],
+        severity_signals=[] if uncertain else [f"model_prediction:severity={severity}"],
+        risk_signals=[] if uncertain else [f"model_prediction:risk={risk}"],
         extracted_entities=[],
         normalized_summary=" ".join(text.split()),
         confidence=result["category_confidence"],
@@ -105,6 +111,6 @@ def analyze_complaint_text(
         risk=risk,
         risk_confidence=result["risk_confidence"],
         risk_margin=result["risk_margin"],
-        nlp_status=result["nlp_status"],
+        nlp_status="uncertain" if uncertain else result["nlp_status"],
         model=result["model"],
     )

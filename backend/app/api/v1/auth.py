@@ -1,5 +1,3 @@
-from datetime import datetime, timezone
-
 from fastapi import APIRouter, Depends, HTTPException, Response, status
 
 from app.api.deps import AuthenticatedUser, get_current_user
@@ -9,6 +7,8 @@ from app.core.security import create_access_token
 from app.core.rate_limit import rate_limit_dependency
 from app.schemas.auth import (
     AuthResponse,
+    PasswordChangeRequest,
+    ProfileUpdateRequest,
     UserLoginRequest,
     UserRegisterRequest,
     UserResponse,
@@ -17,9 +17,13 @@ from app.services.user import (
     InvalidCredentialsError,
     UserAlreadyExistsError,
     UserInactiveError,
+    UserNotFoundError,
     UserRepositoryUnavailableError,
     authenticate_user,
+    change_user_password,
+    get_user_by_id,
     register_user,
+    update_user_profile,
 )
 
 router = APIRouter()
@@ -119,19 +123,12 @@ async def register(
             user_id=user["user_id"],
             email=user["email"],
             role=role,
+            session_version=user.get("session_version", 0),
         )
 
         _set_auth_cookies(response, token)
 
-        return AuthResponse(
-            user=UserResponse(
-                user_id=user["user_id"],
-                email=user["email"],
-                role=role,
-                created_at=user["created_at"],
-                is_active=user["is_active"],
-            )
-        )
+        return AuthResponse(user=UserResponse.model_validate(user))
 
     except UserAlreadyExistsError:
         raise HTTPException(
@@ -180,6 +177,7 @@ async def login(
             user_id=user["user_id"],
             email=user["email"],
             role=role,
+            session_version=user.get("session_version", 0),
         )
 
         # Audit login event.
@@ -202,15 +200,7 @@ async def login(
 
         _set_auth_cookies(response, token)
 
-        return AuthResponse(
-            user=UserResponse(
-                user_id=user["user_id"],
-                email=user["email"],
-                role=role,
-                created_at=user["created_at"],
-                is_active=user["is_active"],
-            )
-        )
+        return AuthResponse(user=UserResponse.model_validate(user))
 
     except InvalidCredentialsError:
 
@@ -289,10 +279,45 @@ async def get_me(
     current_user: AuthenticatedUser = Depends(get_current_user),
 ) -> UserResponse:
 
-    return UserResponse(
-        user_id=current_user.user_id,
-        email=current_user.email,
-        role=current_user.role,
-        created_at=datetime.now(timezone.utc),
-        is_active=current_user.is_active,
-    )
+    try:
+        user = await get_user_by_id(current_user.user_id)
+    except UserRepositoryUnavailableError as exc:
+        raise HTTPException(503, "Account service is temporarily unavailable.") from exc
+    if user is None or not user.get("is_active", True):
+        raise HTTPException(401, "Account is unavailable.")
+    return UserResponse.model_validate(user)
+
+
+@router.patch("/me", response_model=UserResponse)
+async def update_me(
+    fields: ProfileUpdateRequest,
+    current_user: AuthenticatedUser = Depends(get_current_user),
+) -> UserResponse:
+    try:
+        user = await update_user_profile(current_user.user_id, fields)
+    except UserNotFoundError as exc:
+        raise HTTPException(401, "Account is unavailable.") from exc
+    except UserRepositoryUnavailableError as exc:
+        raise HTTPException(503, "Account service is temporarily unavailable.") from exc
+    return UserResponse.model_validate(user)
+
+
+@router.post(
+    "/me/password",
+    status_code=204,
+    dependencies=[Depends(rate_limit_dependency(scope="password_change", limit=5, window_seconds=60))],
+)
+async def update_password(
+    request: PasswordChangeRequest,
+    response: Response,
+    current_user: AuthenticatedUser = Depends(get_current_user),
+) -> Response:
+    try:
+        await change_user_password(current_user.user_id, request.current_password, request.new_password)
+    except InvalidCredentialsError as exc:
+        raise HTTPException(400, str(exc)) from exc
+    except UserRepositoryUnavailableError as exc:
+        raise HTTPException(503, "Account service is temporarily unavailable.") from exc
+    _clear_auth_cookies(response)
+    response.status_code = 204
+    return response

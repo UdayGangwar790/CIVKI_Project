@@ -1,4 +1,6 @@
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Response, UploadFile, status
+from pydantic import ValidationError
+from starlette.concurrency import run_in_threadpool
 
 from app.api.deps import AuthenticatedUser, get_current_user
 from app.schemas.complaint import ComplaintDraftRequest, ComplaintDraftResponse
@@ -9,6 +11,8 @@ from app.schemas.complaint_case import (
     ComplaintHistoryResponse,
 )
 from app.schemas.provenance import CaseProvenanceResponse
+from app.schemas.map_case import MapCasesResponse
+from app.services.map_case import get_map_cases
 from app.services.provenance_engine import provenance_engine
 from app.services.complaint import UnsupportedIssueError, generate_complaint
 from app.services.authority import (
@@ -22,6 +26,7 @@ from app.services.complaint_case import (
     ComplaintCaseNotFoundError,
     create_case,
     get_case,
+    get_case_photo,
     get_case_status,
     get_user_cases,
 )
@@ -44,6 +49,7 @@ from app.schemas.case_status import CaseStatusUpdateRequest, CaseStatusUpdateRes
 from app.services.case_status import transition_case_status
 from app.core.config import settings
 from app.core.rate_limit import rate_limit_dependency
+from app.services.report_photo import InvalidReportPhoto, normalize_report_photo
 
 router = APIRouter()
 
@@ -123,9 +129,61 @@ async def create_complaint_case(
     request: ComplaintCaseCreateRequest,
     current_user: AuthenticatedUser = Depends(get_current_user),
 ) -> ComplaintCase:
+    return await _persist_complaint_case(request, current_user)
+
+
+@router.post(
+    "/cases/with-photo",
+    response_model=ComplaintCase,
+    dependencies=[Depends(rate_limit_dependency(
+        scope="complaint_creation",
+        limit=settings.COMPLAINT_RATE_LIMIT_REQUESTS,
+        window_seconds=settings.COMPLAINT_RATE_LIMIT_WINDOW_SECONDS,
+    ))],
+)
+async def create_complaint_case_with_photo(
+    report: str = Form(..., max_length=32_000),
+    photo: UploadFile = File(...),
+    current_user: AuthenticatedUser = Depends(get_current_user),
+) -> ComplaintCase:
+    try:
+        request = ComplaintCaseCreateRequest.model_validate_json(report)
+    except ValidationError as exc:
+        raise HTTPException(422, "Review the report fields and try again.") from exc
+    content = await photo.read(settings.MAX_IMAGE_UPLOAD_BYTES + 1)
+    if len(content) > settings.MAX_IMAGE_UPLOAD_BYTES:
+        raise HTTPException(413, "The evidence photo exceeds the upload limit.")
+    try:
+        image = await run_in_threadpool(normalize_report_photo, content)
+    except InvalidReportPhoto as exc:
+        raise HTTPException(422, str(exc)) from exc
+    return await _persist_complaint_case(request, current_user, image)
+
+
+@router.get("/cases/{reference_id}/photo", response_class=Response)
+async def read_case_photo(
+    reference_id: str,
+    current_user: AuthenticatedUser = Depends(get_current_user),
+) -> Response:
+    viewer_id = None if current_user.role == "admin" else current_user.user_id
+    try:
+        content = await get_case_photo(reference_id, viewer_id)
+    except ComplaintCaseNotFoundError as exc:
+        raise HTTPException(404, "Photo is unavailable.") from exc
+    except ComplaintCaseDatabaseError as exc:
+        raise HTTPException(503, "Photo storage is temporarily unavailable.") from exc
+    return Response(content, media_type="image/jpeg", headers={"Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff"})
+
+
+async def _persist_complaint_case(
+    request: ComplaintCaseCreateRequest,
+    current_user: AuthenticatedUser,
+    photo: bytes | None = None,
+) -> ComplaintCase:
     try:
         # user_id is strictly derived from the authenticated JWT, never accepted from request body
-        new_case = await create_case(request, user_id=current_user.user_id)
+        photo_kwargs = {"photo": photo} if photo is not None else {}
+        new_case = await create_case(request, user_id=current_user.user_id, **photo_kwargs)
         try:
             from app.services.audit import AuditService
             await AuditService.record_event(
@@ -177,6 +235,27 @@ async def get_my_complaint_cases(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="Database service is unavailable.",
         )
+
+
+@router.get(
+    "/cases/map", response_model=MapCasesResponse,
+    dependencies=[Depends(rate_limit_dependency(scope="citizen_map", limit=30, window_seconds=60))],
+)
+async def get_my_report_map(
+    issue: str | None = Query(default=None, max_length=80),
+    priority: str | None = Query(default=None, max_length=10),
+    status_filter: str | None = Query(default=None, alias="status", max_length=40),
+    created_from: str | None = Query(default=None, max_length=50),
+    limit: int = Query(default=300, ge=1, le=500),
+    current_user: AuthenticatedUser = Depends(get_current_user),
+) -> MapCasesResponse:
+    try:
+        return await get_map_cases(
+            actor_user_id=current_user.user_id, actor_role=current_user.role, own_reports=True,
+            issue=issue, priority=priority, status=status_filter, created_from=created_from, limit=limit,
+        )
+    except ComplaintCaseDatabaseError as exc:
+        raise HTTPException(503, "The report map is temporarily unavailable.") from exc
 
 
 @router.get("/cases/{reference_id}", response_model=ComplaintCase, summary="Get an internal CVKI complaint case")

@@ -155,6 +155,18 @@ async def get_operational_analytics(
             label = str(key).replace("_", " ").title()
             issue_distribution.append(DistributionItem(key=key, label=label, count=cnt, percentage=pct))
 
+        severity_rows = await cases_col.aggregate([
+            {"$match": match_query},
+            {"$group": {"_id": "$issue.severity", "count": {"$sum": 1}}},
+        ]).to_list(length=10)
+        severity_counts = {row["_id"]: int(row["count"]) for row in severity_rows}
+        severity_distribution = [
+            DistributionItem(
+                key=level, label=level.title(), count=severity_counts.get(level, 0),
+                percentage=round(severity_counts.get(level, 0) / total_cases * 100, 1) if total_cases else 0,
+            )
+            for level in ("high", "medium", "low")
+        ]
         # 3. Priority distribution pipeline
         prio_cursor = cases_col.aggregate([
             {"$match": match_query},
@@ -345,6 +357,7 @@ async def get_operational_analytics(
                 average_priority_score=avg_priority_score,
             ),
             issue_distribution=issue_distribution,
+            severity_distribution=severity_distribution,
             priority_distribution=priority_distribution,
             status_distribution=status_distribution,
             time_series=time_series,
@@ -389,6 +402,12 @@ def generate_analytics_csv(analytics: OperationalAnalyticsResponse) -> str:
     writer.writerow(["Issue Key", "Label", "Count", "Percentage"])
     for item in analytics.issue_distribution:
         writer.writerow([safe_cell(item.key), safe_cell(item.label), item.count, f"{item.percentage}%"])
+    writer.writerow([])
+
+    writer.writerow(["=== SEVERITY DISTRIBUTION ==="])
+    writer.writerow(["Severity", "Count", "Percentage"])
+    for item in analytics.severity_distribution:
+        writer.writerow([safe_cell(item.key), item.count, f"{item.percentage}%"])
     writer.writerow([])
 
     writer.writerow(["=== PRIORITY DISTRIBUTION ==="])

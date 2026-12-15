@@ -127,6 +127,8 @@ class CVInferenceService:
         Resolves and initializes the active inference provider based on ModelRegistry state.
         Ensures model weights are resident in memory.
         """
+        if not settings.CV_ENABLED:
+            raise ModelUnavailableError("Computer vision is disabled on this deployment.")
         with self._lock:
             if self._active_provider is not None and self._active_provider.is_loaded:
                 return self._active_provider
@@ -147,7 +149,10 @@ class CVInferenceService:
 
             # 3. Initialize provider if not already loaded
             if not provider.is_loaded:
-                success = provider.initialize()
+                try:
+                    success = provider.initialize()
+                except Exception as exc:
+                    raise ModelUnavailableError("The approved detection model failed to initialize.") from exc
                 if not success or not provider.is_loaded:
                     raise ModelUnavailableError(f"Failed to initialize provider '{provider_id}'.")
 

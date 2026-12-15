@@ -1,20 +1,21 @@
-import base64
+import asyncio
 from io import BytesIO
 import logging
 import warnings
 
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile, status
 from PIL import Image, UnidentifiedImageError
+from starlette.concurrency import run_in_threadpool
 
 from app.core.config import settings
 from app.core.rate_limit import rate_limit_dependency
 from app.schemas.detection import DetectionResponse
-from app.services.computer_vision import ModelUnavailableError, cv_model_service
-from app.services.cv.runtime import cv_runtime_service
+from app.services.cv.runtime import ModelUnavailableError, cv_runtime_service
 
 router = APIRouter()
 logger = logging.getLogger("cvki.api.detection")
 _SUPPORTED_IMAGE_FORMATS = {"JPEG", "PNG", "WEBP"}
+_inference_slot = asyncio.Semaphore(1)
 
 
 @router.post(
@@ -31,7 +32,7 @@ _SUPPORTED_IMAGE_FORMATS = {"JPEG", "PNG", "WEBP"}
 )
 async def predict_image(file: UploadFile = File(...)) -> DetectionResponse:
     """Validate one image upload and run inference using the model-agnostic CV runtime."""
-    if not cv_runtime_service.is_loaded and not cv_model_service.is_loaded:
+    if not settings.CV_ENABLED:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="Detection model is unavailable.",
@@ -49,6 +50,11 @@ async def predict_image(file: UploadFile = File(...)) -> DetectionResponse:
             detail="The uploaded image exceeds the maximum allowed size.",
         )
 
+    async with _inference_slot:
+        return await run_in_threadpool(_analyze_image, content)
+
+
+def _analyze_image(content: bytes) -> DetectionResponse:
     try:
         with warnings.catch_warnings():
             warnings.simplefilter("error", Image.DecompressionBombWarning)
@@ -65,13 +71,8 @@ async def predict_image(file: UploadFile = File(...)) -> DetectionResponse:
                     )
                 verified_image.verify()
             with Image.open(BytesIO(content)) as image:
-                image = image.convert("RGB")
-                detections = cv_model_service.predict(image)
-                annotated_image = cv_model_service.annotate_image(image, detections)
-                output = BytesIO()
-                annotated_image.save(output, format="PNG")
-                annotated_data_url = (
-                    "data:image/png;base64," + base64.b64encode(output.getvalue()).decode("ascii")
+                result, annotated_data_url = cv_runtime_service.predict_image(
+                    image.convert("RGB"), confidence_override=settings.YOLO_CONFIDENCE_THRESHOLD,
                 )
     except HTTPException:
         raise
@@ -99,8 +100,8 @@ async def predict_image(file: UploadFile = File(...)) -> DetectionResponse:
 
     return DetectionResponse(
         success=True,
-        model_version=settings.YOLO_MODEL_VERSION,
-        total_detections=len(detections),
-        detections=detections,
+        model_version=result.model_version,
+        total_detections=result.total_detections,
+        detections=[item.model_dump() for item in result.detections],
         annotated_image=annotated_data_url,
     )

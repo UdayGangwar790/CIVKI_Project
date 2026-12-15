@@ -5,11 +5,12 @@ import uuid
 
 from motor.motor_asyncio import AsyncIOMotorDatabase
 from pymongo.errors import PyMongoError, DuplicateKeyError
+from starlette.concurrency import run_in_threadpool
 
 from app.core.database import USERS_COLLECTION, get_database
 from app.core.security import hash_password, verify_password
 from app.models.roles import UserRole, validate_role
-from app.schemas.auth import UserLoginRequest, UserRegisterRequest
+from app.schemas.auth import ProfileFields, UserLoginRequest, UserRegisterRequest
 
 logger = logging.getLogger("cvki.user")
 
@@ -56,6 +57,7 @@ class MongoUserRepository:
         email: str,
         password_hash: str,
         role: Union[str, UserRole] = UserRole.CITIZEN,
+        profile: ProfileFields | None = None,
     ) -> dict:
         validated_role = validate_role(role)
         collection = self._get_collection()
@@ -70,7 +72,10 @@ class MongoUserRepository:
             "created_at": now,
             "updated_at": now,
             "is_active": True,
+            "session_version": 0,
         }
+        if profile is not None:
+            doc.update(profile.model_dump(exclude_none=True))
 
         try:
             await collection.insert_one(doc)
@@ -120,6 +125,29 @@ class MongoUserRepository:
             raise UserRepositoryUnavailableError("User persistence is unavailable.") from exc
         return result
 
+    async def update_profile(self, user_id: str, fields: ProfileFields) -> dict | None:
+        payload = fields.model_dump(exclude_unset=True)
+        payload["updated_at"] = datetime.now(timezone.utc)
+        try:
+            return await self._get_collection().find_one_and_update(
+                {"user_id": user_id, "is_active": {"$ne": False}},
+                {"$set": payload},
+                return_document=True,
+            )
+        except PyMongoError as exc:
+            raise UserRepositoryUnavailableError("User persistence is unavailable.") from exc
+
+    async def replace_password(self, user_id: str, previous_hash: str, new_hash: str) -> bool:
+        try:
+            result = await self._get_collection().update_one(
+                {"user_id": user_id, "password_hash": previous_hash, "is_active": {"$ne": False}},
+                {"$set": {"password_hash": new_hash, "updated_at": datetime.now(timezone.utc)},
+                 "$inc": {"session_version": 1}},
+            )
+        except PyMongoError as exc:
+            raise UserRepositoryUnavailableError("User persistence is unavailable.") from exc
+        return bool(result.modified_count)
+
 
 user_repository = MongoUserRepository()
 
@@ -140,11 +168,14 @@ async def register_user(request: UserRegisterRequest) -> dict:
     if existing is not None:
         raise UserAlreadyExistsError("An account with this email already exists.")
 
-    hashed = hash_password(request.password)
+    hashed = await run_in_threadpool(hash_password, request.password)
+    profile = ProfileFields.model_validate(request.model_dump())
+    profile_kwargs = {"profile": profile} if profile.model_dump(exclude_none=True) else {}
     user_doc = await user_repository.create_user(
         normalized_email,
         hashed,
         role=UserRole.CITIZEN,
+        **profile_kwargs,
     )
 
     # Return copy without password_hash
@@ -165,7 +196,7 @@ async def authenticate_user(request: UserLoginRequest) -> dict:
     if user is None:
         raise InvalidCredentialsError("Invalid email or password.")
 
-    if not verify_password(request.password, user.get("password_hash", "")):
+    if not await run_in_threadpool(verify_password, request.password, user.get("password_hash", "")):
         raise InvalidCredentialsError("Invalid email or password.")
 
     if not user.get("is_active", True):
@@ -176,6 +207,23 @@ async def authenticate_user(request: UserLoginRequest) -> dict:
     safe_user.pop("_id", None)
     safe_user["role"] = safe_user.get("role") or UserRole.CITIZEN.value
     return safe_user
+
+
+async def update_user_profile(user_id: str, fields: ProfileFields) -> dict:
+    user = await user_repository.update_profile(user_id, fields)
+    if user is None:
+        raise UserNotFoundError("Account is unavailable.")
+    return user
+
+
+async def change_user_password(user_id: str, current_password: str, new_password: str) -> None:
+    user = await user_repository.get_by_id(user_id)
+    old_hash = user.get("password_hash", "") if user else ""
+    if not await run_in_threadpool(verify_password, current_password, old_hash):
+        raise InvalidCredentialsError("Current password is incorrect.")
+    new_hash = await run_in_threadpool(hash_password, new_password)
+    if not await user_repository.replace_password(user_id, old_hash, new_hash):
+        raise InvalidCredentialsError("The password changed during this request. Sign in again.")
 
 
 async def get_user_by_id(user_id: str) -> Optional[dict]:

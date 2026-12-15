@@ -8,7 +8,9 @@ from uuid import uuid4
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
+from fastapi.security.utils import get_authorization_scheme_param
 
 from app.api.health import router as health_router
 from app.api.v1.admin import router as admin_router
@@ -27,6 +29,7 @@ from app.api.v1.knowledge_graph import router as knowledge_graph_router
 from app.api.v1.government_integration import router as government_integration_router
 from app.api.v1.multimodal import router as multimodal_router
 from app.api.v1.decision_support import router as decision_support_router
+from app.api.v1.departments import router as departments_router
 from app.api.v1.field_inspection import router as field_inspection_router
 
 from app.core.config import settings
@@ -34,7 +37,8 @@ from app.core.csrf import verify_csrf_token
 from app.core.database import close_mongo_connection, connect_to_mongo
 from app.core.request_limits import RequestBodySizeLimitMiddleware
 from app.core.request_context import RequestContext, current_request_context
-from app.services.computer_vision import cv_model_service
+from app.services.cv.runtime import cv_runtime_service
+from starlette.concurrency import run_in_threadpool
 from app.services import authority_bootstrap
 
 
@@ -57,11 +61,11 @@ async def lifespan(app: FastAPI):
     """
     logger.info("Initializing CVKI backend services...")
 
-    load_success = cv_model_service.load_model()
+    load_success = settings.CV_ENABLED and await run_in_threadpool(lambda: cv_runtime_service.is_loaded)
 
     if load_success:
         logger.info("YOLO model initialized and ready for requests.")
-    else:
+    elif settings.CV_ENABLED:
         logger.warning(
             "YOLO model failed to load during startup. "
             "Model status endpoint will report 503 Service Unavailable."
@@ -79,10 +83,12 @@ async def lifespan(app: FastAPI):
             "Complaint case endpoints will report 503 Service Unavailable."
         )
 
-    yield
-
-    logger.info("Shutting down CVKI backend services...")
-    await close_mongo_connection()
+    try:
+        yield
+    finally:
+        logger.info("Shutting down CVKI backend services...")
+        cv_runtime_service.shutdown()
+        await close_mongo_connection()
 
 
 app = FastAPI(
@@ -242,13 +248,14 @@ async def protect_cookie_authenticated_requests(
             auth_token = request.cookies.get(
                 settings.AUTH_COOKIE_NAME
             )
+            scheme, credential = get_authorization_scheme_param(request.headers.get("Authorization"))
 
             # Only apply cookie-based CSRF protection when
             # authentication is actually being performed
             # through the HttpOnly auth cookie.
             if (
                 auth_token
-                and not request.headers.get("Authorization")
+                and not (scheme.lower() == "bearer" and credential)
             ):
                 # Browser Origin
                 origin = request.headers.get(
@@ -285,8 +292,8 @@ async def protect_cookie_authenticated_requests(
                     bool(csrf_cookie)
                     and bool(csrf_header)
                     and hmac.compare_digest(
-                        csrf_cookie,
-                        csrf_header,
+                        csrf_cookie.encode(),
+                        csrf_header.encode(),
                     )
                     and verify_csrf_token(
                         auth_token,
@@ -335,6 +342,11 @@ async def protect_cookie_authenticated_requests(
 
         response.headers["X-Request-ID"] = request_id
         response.headers["X-Correlation-ID"] = correlation_id
+        response.headers.setdefault("X-Content-Type-Options", "nosniff")
+        response.headers.setdefault("X-Frame-Options", "DENY")
+        response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+        if settings.ENVIRONMENT == "production":
+            response.headers.setdefault("Strict-Transport-Security", "max-age=31536000")
 
         logger.info(
             "HTTP request completed "
@@ -505,19 +517,35 @@ app.include_router(
     prefix=f"{settings.API_V1_STR}/inspection",
     tags=["field-inspection"],
 )
+app.include_router(departments_router, prefix=f"{settings.API_V1_STR}/departments", tags=["departments"])
 
 
 # =============================================================
 # Root endpoint
 # =============================================================
 
-@app.get("/")
-def read_root():
-    return {
-        "message": (
-            "Welcome to CVKI Backend API. "
-            "Visit /docs for documentation."
-        ),
-        "service": "CVKI backend",
-        "version": "0.2.0",
-    }
+if settings.FRONTEND_DIST_PATH is not None:
+    frontend_directory = settings.FRONTEND_DIST_PATH.resolve()
+    frontend_index = frontend_directory / "index.html"
+    if not frontend_index.is_file():
+        raise RuntimeError("The configured CVKI frontend build is missing.")
+    app.mount("/assets", StaticFiles(directory=frontend_directory / "assets"), name="frontend-assets")
+
+    @app.get("/{path:path}", include_in_schema=False)
+    def serve_frontend(path: str):
+        if path == "api" or path.startswith("api/"):
+            return JSONResponse({"detail": "Not Found"}, status_code=404)
+        candidate = (frontend_directory / path).resolve()
+        if not candidate.is_relative_to(frontend_directory):
+            return JSONResponse({"detail": "Not Found"}, status_code=404)
+        if candidate.is_file():
+            return FileResponse(candidate)
+        return FileResponse(frontend_index, headers={"Cache-Control": "no-cache"})
+else:
+    @app.get("/")
+    def read_root():
+        return {
+            "message": "Welcome to CVKI Backend API. Visit /docs for documentation.",
+            "service": "CVKI backend",
+            "version": "0.2.0",
+        }

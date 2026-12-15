@@ -386,12 +386,12 @@ class ResilientGeocodingService:
                     raw_payload=raw_res.raw_payload,
                 )
 
-            logger.info(
-                "Local GIS road fallback matched %s (%s) at %.2fm.",
-                local_gis_match.get("road_id"),
-                local_gis_match.get("road_name"),
-                local_gis_match.get("distance_m", 0.0),
-            )
+                logger.info(
+                    "Local GIS road fallback matched %s (%s) at %.2fm.",
+                    local_gis_match.get("road_id"),
+                    local_gis_match.get("road_name"),
+                    local_gis_match.get("distance_m", 0.0),
+                )
         has_road = bool(raw_res.road)
 
         match_quality = evaluate_location_match_quality(

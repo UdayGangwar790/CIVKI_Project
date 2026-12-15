@@ -82,6 +82,8 @@ async def get_dashboard_summary(db: object = _DEFAULT_DB) -> DashboardSummaryRes
             "open_damaged_manhole": 0,
             "damaged_missing_road_sign": 0,
             "road_waterlogging": 0,
+            "garbage_overflow": 0,
+            "open_blocked_drain": 0,
             "other_civic_issue": 0,
         }
         issue_agg = await cases_col.aggregate([

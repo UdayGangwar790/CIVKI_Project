@@ -8,7 +8,7 @@ from app.schemas.complaint import (
 
 
 class UnsupportedIssueError(ValueError):
-    """The complaint generator received a class outside the M1.13 mapping."""
+    """The report uses a category or subcategory outside the civic taxonomy."""
 
 
 @dataclass(frozen=True)
@@ -19,6 +19,7 @@ class IssueDefinition:
     request_en: str
     request_hi: str
     request_hinglish: str
+    subcategories: tuple[str, ...] = ()
 
 
 ISSUE_DEFINITIONS = {
@@ -46,7 +47,36 @@ ISSUE_DEFINITIONS = {
         request_hi="कृपया स्थान का निरीक्षण करके उचित सुधारात्मक कार्रवाई करें।",
         request_hinglish="Kripya location inspect karke zaroori corrective action liya jaye.",
     ),
+    "garbage_overflow": IssueDefinition(
+        label="Garbage Overflow / Illegal Dumping",
+        severity="medium",
+        severity_reason="Accumulated waste warrants sanitation review.",
+        request_en="Please inspect the site and arrange appropriate waste removal.",
+        request_hi="कृपया स्थल का निरीक्षण करके कचरा हटाने की व्यवस्था करें।",
+        request_hinglish="Kripya jagah inspect karke kachra hatane ki vyavastha karein.",
+        subcategories=("Overflowing dustbin", "Roadside garbage", "Illegal dumping"),
+    ),
+    "open_blocked_drain": IssueDefinition(
+        label="Open / Blocked Drain",
+        severity="high",
+        severity_reason="An open or obstructed drain can present a risk to pedestrians and affect drainage.",
+        request_en="Please inspect the drain and repair, cover, or clear it as appropriate.",
+        request_hi="कृपया नाले का निरीक्षण करके आवश्यक सफाई या मरम्मत करें।",
+        request_hinglish="Kripya naale ki jaanch karke zaroori safai ya marammat karein.",
+        subcategories=("Open drain", "Blocked channel", "Damaged drain cover", "Drainage overflow"),
+    ),
 }
+
+
+def get_issue_definition(category: str, subcategory: str | None, source: str = "manual") -> IssueDefinition:
+    definition = ISSUE_DEFINITIONS.get(category)
+    if definition is None:
+        raise UnsupportedIssueError("Unsupported civic issue category.")
+    if subcategory is not None and subcategory not in definition.subcategories:
+        raise UnsupportedIssueError("Subcategory does not match the selected civic issue.")
+    if definition.subcategories and source == "vision":
+        raise UnsupportedIssueError("This category currently supports manual reports only.")
+    return definition
 
 
 def _location_text(location: ComplaintLocation, language: str) -> str:
@@ -80,9 +110,7 @@ def _authority_content(request: ComplaintDraftRequest) -> tuple[str, list[str]]:
 
 
 def generate_complaint(request: ComplaintDraftRequest) -> ComplaintDraftResponse:
-    definition = ISSUE_DEFINITIONS.get(request.detection.class_name)
-    if definition is None:
-        raise UnsupportedIssueError("Unsupported civic issue class.")
+    definition = get_issue_definition(request.detection.class_name, request.subcategory, request.detection.source)
 
     language = request.language
     location = request.location or ComplaintLocation()
@@ -93,7 +121,19 @@ def generate_complaint(request: ComplaintDraftRequest) -> ComplaintDraftResponse
         suggested_authority = request.authority.maintenance_authority or request.authority.road_owner
 
     confidence_percent = round(request.detection.confidence * 100)
-    if language == "hi":
+    if request.detection.source == "manual":
+        label = f"{definition.label} ({request.subcategory})" if request.subcategory else definition.label
+        if language == "hi":
+            title = f"{label} की शिकायत"
+            description = f"समस्या: {label}\n\nस्थान: {location_text}\n\nअनुरोध: {definition.request_hi}"
+        elif language == "hinglish":
+            title = f"{label} ki report"
+            description = f"Issue: {label}\n\nJagah: {location_text}\n\nRequest: {definition.request_hinglish}"
+        else:
+            title = f"{label} Report"
+            description = f"Issue: {label}\n\nLocation: {location_text}\n\nRequest: {definition.request_en}"
+        evidence = []
+    elif language == "hi":
         title = f"{definition.label} की शिकायत"
         description = (
             f"विषय: {definition.label}\n\n"

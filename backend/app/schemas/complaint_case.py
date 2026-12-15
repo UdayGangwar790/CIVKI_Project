@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import Any, Literal, Optional
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 from app.schemas.authority import AuthorityResult
 from app.schemas.complaint import ComplaintLocation, Language
@@ -15,6 +15,8 @@ class CaseIssue(BaseModel):
     label: str
     severity: Literal["low", "medium", "high"]
     confidence: float = Field(ge=0.0, le=1.0)
+    source: Literal["vision", "manual"] = "vision"
+    subcategory: str | None = Field(default=None, max_length=80)
 
 
 class CaseComplaint(BaseModel):
@@ -54,10 +56,18 @@ class ComplaintCaseCreateRequest(BaseModel):
     location: ComplaintLocation | None = None
     authority: AuthorityResult | None = None
     complaint: CaseComplaint
-    evidence: list[str] = Field(default_factory=list)
+    evidence: list[str] = Field(default_factory=list, max_length=30)
     nlp_analysis: Optional[NLPAnalysisResponse] = None
     duplicate_analysis: Optional[DuplicateCheckResponse] = None
     priority_analysis: Optional[PriorityScoreResponse] = None
+
+    @field_validator("complaint")
+    @classmethod
+    def validate_text(cls, complaint: CaseComplaint) -> CaseComplaint:
+        title, description = complaint.title.strip(), complaint.description.strip()
+        if not 1 <= len(title) <= 250 or not 1 <= len(description) <= 5000:
+            raise ValueError("Enter a title of up to 250 characters and a description of up to 5000 characters.")
+        return complaint.model_copy(update={"title": title, "description": description})
 
 
 class ComplaintCase(BaseModel):
@@ -71,6 +81,7 @@ class ComplaintCase(BaseModel):
     authority: AuthorityResult
     complaint: CaseComplaint
     evidence: list[str] = Field(default_factory=list)
+    has_photo: bool = False
     follow_up: FollowUp
     nlp_analysis: Optional[NLPAnalysisResponse] = None
     duplicate_analysis: Optional[DuplicateCheckResponse] = None

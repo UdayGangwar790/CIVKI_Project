@@ -54,19 +54,22 @@ async def get_map_cases(
     created_to: Optional[str] = None,
     limit: int = 500,
     db: object = _DEFAULT_DB,
+    own_reports: bool = False,
 ) -> MapCasesResponse:
     """
     Retrieves operational map cases with real stored GPS coordinates.
     Filters out cases with missing, invalid, or (0,0) coordinates into unmapped_cases_count.
     """
-    if actor_role == UserRole.CITIZEN.value:
+    if actor_role == UserRole.CITIZEN.value and not own_reports:
         raise PermissionError("Citizens are not permitted to access operational map views.")
 
     cases_col = _get_collection(COMPLAINT_CASES_COLLECTION, db)
     query: dict = {}
+    if own_reports:
+        query["user_id"] = actor_user_id
 
     # Role scoping: Authorities only see cases assigned to them
-    if actor_role == UserRole.AUTHORITY.value:
+    if actor_role == UserRole.AUTHORITY.value and not own_reports:
         query["assignment.assigned_to_user_id"] = actor_user_id
 
     # Filter by issue category
@@ -175,7 +178,7 @@ async def get_map_cases(
                 authority_name=auth_obj.get("name"),
                 authority_status=auth_obj.get("authority_status"),
                 assigned=is_assigned,
-                assigned_to_user_id=asgn_obj.get("assigned_to_user_id"),
+                assigned_to_user_id=None if own_reports else asgn_obj.get("assigned_to_user_id"),
                 assignment_status=asgn_obj.get("assignment_status", "assigned" if is_assigned else "unassigned"),
                 created_at=created_at_val,
             )

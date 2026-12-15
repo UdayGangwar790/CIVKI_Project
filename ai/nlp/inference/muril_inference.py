@@ -4,7 +4,7 @@ from typing import Any, Dict
 
 import torch
 from torch import nn
-from transformers import AutoModel, AutoTokenizer
+from transformers import AutoModel, AutoTokenizer, BertConfig
 
 
 MODEL_DIR = (
@@ -19,17 +19,16 @@ class MuRILMultiTaskClassifier(nn.Module):
 
     def __init__(
         self,
-        model_name: str,
         categories: list,
         severities: list,
         risks: list,
     ) -> None:
         super().__init__()
 
-        self.encoder = AutoModel.from_pretrained(
-            model_name,
-            use_safetensors=True,
-        )
+        # From google/muril-base-cased (Apache-2.0), revision afd9f36c.
+        # The complete fine-tuned state dict below supplies every parameter.
+        config = BertConfig.from_json_file(str(Path(__file__).with_name("muril-base-config.json")))
+        self.encoder = AutoModel.from_config(config)
 
         hidden_size = self.encoder.config.hidden_size
 
@@ -91,11 +90,10 @@ class MuRILInference:
         print(f"Device: {self.device}")
 
         self.tokenizer = AutoTokenizer.from_pretrained(
-            str(MODEL_DIR)
+            str(MODEL_DIR), local_files_only=True,
         )
 
         self.model = MuRILMultiTaskClassifier(
-            model_name=self.model_name,
             categories=self.categories,
             severities=self.severities,
             risks=self.risks,

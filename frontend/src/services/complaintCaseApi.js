@@ -24,7 +24,9 @@ async function requestJson(url, options = {}, _token = null) {
   }
   const payload = await response.json().catch(() => null);
   if (!response.ok) {
-    throw new ComplaintCaseApiError(payload?.detail || 'The CVKI case request failed.', response.status);
+    const detail = payload?.detail;
+    const message = Array.isArray(detail) ? detail.map((item) => item.msg).join(' ') : detail;
+    throw new ComplaintCaseApiError(message || 'The CVKI case request failed.', response.status);
   }
   return payload;
 }
@@ -47,6 +49,22 @@ export function getCvkiCase(referenceId, token = null) {
     {},
     token,
   );
+}
+
+export function createCvkiCaseWithPhoto(payload, photo) {
+  const form = new FormData();
+  form.append('report', JSON.stringify(payload));
+  form.append('photo', photo);
+  return requestJson(`${API_BASE_URL_VALUE}/api/v1/complaint/cases/with-photo`, { method: 'POST', body: form });
+}
+
+export function getCasePhotoUrl(referenceId) {
+  return `${API_BASE_URL_VALUE}/api/v1/complaint/cases/${encodeURIComponent(referenceId)}/photo`;
+}
+
+export function getMyReportMap(filters) {
+  const params = new URLSearchParams(Object.entries(filters).filter(([, value]) => value != null));
+  return requestJson(`${API_BASE_URL_VALUE}/api/v1/complaint/cases/map?${params}`);
 }
 
 export function getCvkiCaseStatus(referenceId, token = null) {

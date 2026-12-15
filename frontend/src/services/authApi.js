@@ -21,19 +21,22 @@ async function requestJson(url, options = {}) {
   }
   const payload = await response.json().catch(() => null);
   if (!response.ok) {
-    throw new AuthApiError(payload?.detail || 'Authentication request failed.', response.status);
+    const detail = payload?.detail;
+    const message = Array.isArray(detail) ? detail.map((item) => item.msg).join(' ') : detail;
+    throw new AuthApiError(message || 'Authentication request failed.', response.status);
   }
   return payload;
 }
 
 export async function registerCitizen(credentialsOrEmail, maybePassword) {
-  const email = typeof credentialsOrEmail === 'object' ? credentialsOrEmail.email : credentialsOrEmail;
-  const password = typeof credentialsOrEmail === 'object' ? credentialsOrEmail.password : maybePassword;
+  const credentials = typeof credentialsOrEmail === 'object'
+    ? credentialsOrEmail
+    : { email: credentialsOrEmail, password: maybePassword };
 
   return requestJson(`${API_BASE_URL_VALUE}/api/v1/auth/register`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email, password }),
+    body: JSON.stringify(credentials),
   });
 }
 
@@ -57,6 +60,32 @@ export async function getCurrentUser() {
   const payload = await requestJson(`${API_BASE_URL_VALUE}/api/v1/auth/me`);
   setStoredUser(payload);
   return payload;
+}
+
+export function readProfile(form) {
+  const values = new FormData(form);
+  return Object.fromEntries(
+    ['full_name', 'mobile', 'city', 'locality', 'preferred_language'].map((key) => [key, values.get(key)?.trim() || null]),
+  );
+}
+
+export async function updateProfile(fields) {
+  const user = await requestJson(`${API_BASE_URL_VALUE}/api/v1/auth/me`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(fields),
+  });
+  setStoredUser(user);
+  return user;
+}
+
+export async function changePassword(currentPassword, newPassword) {
+  await requestJson(`${API_BASE_URL_VALUE}/api/v1/auth/me/password`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ current_password: currentPassword, new_password: newPassword }),
+  });
+  clearStoredAuth();
 }
 
 export async function checkAdminAccess() {
@@ -94,7 +123,7 @@ export function getCurrentUserRole(user = null) {
 export function setStoredUser(user) {
   try {
     if (user) {
-      localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(user));
+      localStorage.setItem(USER_STORAGE_KEY, JSON.stringify({ user_id: user.user_id, role: user.role }));
     } else {
       localStorage.removeItem(USER_STORAGE_KEY);
     }

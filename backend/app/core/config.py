@@ -25,6 +25,7 @@ def get_project_root() -> Path:
 class Settings(BaseSettings):
     PROJECT_NAME: str = "CVKI API"
     API_V1_STR: str = "/api/v1"
+    FRONTEND_DIST_PATH: Path | None = None
     
     # MongoDB Configuration
     MONGODB_URI: str = Field(default="mongodb://localhost:27017", repr=False)
@@ -47,6 +48,8 @@ class Settings(BaseSettings):
     # Model Configuration
     YOLO_MODEL_PATH: str = "ai/computer_vision/computer_vision/training/runs/yolov8n_m1_13/weights/best.pt"
     YOLO_MODEL_VERSION: str = "M1.13-yolov8n"
+    CV_ENABLED: bool = True
+    NLP_ENABLED: bool = True
     YOLO_DEVICE: str = "cpu"
     YOLO_CONFIDENCE_THRESHOLD: float = 0.25
     MAX_IMAGE_UPLOAD_BYTES: int = Field(default=10 * 1024 * 1024, gt=0)
@@ -87,6 +90,8 @@ class Settings(BaseSettings):
         "open_damaged_manhole": 50,
         "road_waterlogging": 35,
         "damaged_missing_road_sign": 25,
+        "garbage_overflow": 30,
+        "open_blocked_drain": 45,
         "other_civic_issue": 20,
     }
     PRIORITY_WEIGHT_TEXT_RISK: int = 20

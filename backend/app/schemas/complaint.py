@@ -12,6 +12,7 @@ Language = Literal["en", "hi", "hinglish"]
 class ComplaintDetection(BaseModel):
     class_name: str
     confidence: float = Field(ge=0.0, le=1.0)
+    source: Literal["vision", "manual"] = "vision"
 
 
 class ComplaintLocation(BaseModel):
@@ -36,6 +37,7 @@ class ComplaintLocation(BaseModel):
 
 class ComplaintDraftRequest(BaseModel):
     detection: ComplaintDetection
+    subcategory: str | None = Field(default=None, max_length=80)
     location: ComplaintLocation | None = None
     authority: AuthorityResult | None = None
     language: Language = "en"

@@ -68,6 +68,11 @@ async def get_current_user(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="User account is inactive.",
         )
+    if payload.get("session_version", 0) != user.get("session_version", 0):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="This session has expired. Sign in again.",
+        )
 
     raw_role = user.get("role") or UserRole.CITIZEN.value
     validated_role = validate_role(raw_role).value
@@ -76,7 +81,7 @@ async def get_current_user(
         user_id=user["user_id"],
         email=user["email"],
         role=validated_role,
-        is_active=user["is_active"],
+        is_active=user.get("is_active", True),
     )
 
 

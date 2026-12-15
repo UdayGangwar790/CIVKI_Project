@@ -17,7 +17,7 @@ from typing import Any, Optional
 
 from pydantic import BaseModel, Field
 
-from app.core.config import get_project_root
+from app.core.config import get_project_root, settings
 from app.services.cv.base_provider import (
     ModelDescriptor,
     ModelFramework,
@@ -247,7 +247,7 @@ def normalize_lifecycle_status(status: ModelLifecycleStatus | str) -> ModelLifec
 
 M1_13_BASELINE_ID = "m1.13-yolov8n"
 M1_13_SHA256 = "602160d4851e0d79c34cb23b828bde474fc4c164eaf1a1c2a884cfb372f4bda3"
-M1_13_REFERENCE = "ai/computer_vision/training/runs/yolov8n_m1_13/weights/best.pt"
+M1_13_REFERENCE = settings.YOLO_MODEL_PATH
 
 M1_13_BASELINE_DESCRIPTOR = ModelDescriptor(
     model_id=M1_13_BASELINE_ID,
