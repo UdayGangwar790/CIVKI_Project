@@ -11,3 +11,6 @@ torch
 bcrypt
 pyjwt
 scikit-learn
+transformers
+pandas
+openpyxl

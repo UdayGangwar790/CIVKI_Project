@@ -1,8 +1,10 @@
-from typing import Any, Literal, Optional
+﻿from typing import Any, Literal, Optional
+
 from pydantic import BaseModel, Field
 
 
 Language = Literal["en", "hi", "hinglish"]
+
 CivicIssueCategory = Literal[
     "open_damaged_manhole",
     "damaged_missing_road_sign",
@@ -13,13 +15,13 @@ CivicIssueCategory = Literal[
 
 class ExtractedEntity(BaseModel):
     name: str
-    type: str  # "road", "locality", "landmark", "ward", "city", "district", "state"
+    type: str
     source: Literal["text"] = "text"
 
 
 class NLPAnalysisRequest(BaseModel):
-    title: str = Field(default="")
-    description: str = Field(default="")
+    title: str = ""
+    description: str = ""
     language: Optional[Language] = None
     issue_class: Optional[str] = None
     location_context: Optional[dict[str, Any]] = None
@@ -27,6 +29,7 @@ class NLPAnalysisRequest(BaseModel):
 
 
 class NLPAnalysisResponse(BaseModel):
+    # Existing API fields retained for compatibility
     detected_language: str
     issue_category: str
     issue_confidence: float = Field(ge=0.0, le=1.0)
@@ -37,4 +40,26 @@ class NLPAnalysisResponse(BaseModel):
     normalized_summary: str
     confidence: float = Field(ge=0.0, le=1.0)
     explanation: str
-    approach: str = "rule_based_multilingual_lexicon_baseline"
+    approach: str = "fine_tuned_muril_multitask"
+
+    # Fine-tuned MuRIL prediction details
+    category_margin: float = Field(default=0.0, ge=0.0, le=1.0)
+
+    severity: Optional[str] = None
+    severity_confidence: Optional[float] = Field(
+        default=None, ge=0.0, le=1.0
+    )
+    severity_margin: Optional[float] = Field(
+        default=None, ge=0.0, le=1.0
+    )
+
+    risk: Optional[str] = None
+    risk_confidence: Optional[float] = Field(
+        default=None, ge=0.0, le=1.0
+    )
+    risk_margin: Optional[float] = Field(
+        default=None, ge=0.0, le=1.0
+    )
+
+    nlp_status: str = "fine_tuned"
+    model: Optional[str] = None

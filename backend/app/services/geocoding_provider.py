@@ -8,6 +8,7 @@ from typing import Any, Optional, Tuple
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
+from app.services.local_gis_road_provider import local_gis_road_provider
 
 from app.core.config import settings
 from app.schemas.geospatial import (
@@ -355,6 +356,50 @@ class ResilientGeocodingService:
         has_road = bool(raw_res.road)
         match_quality = evaluate_location_match_quality(has_road, acc)
 
+                # Local CVKI GIS fallback:
+        # Use reference geometry only when Nominatim does not identify a road.
+        local_gis_match = None
+
+        if not raw_res.road:
+            local_gis_match = local_gis_road_provider.nearest_road(
+                latitude=lat,
+                longitude=lon,
+                max_distance_m=1000.0,
+            )
+
+            if local_gis_match:
+                raw_res = RawGeocodingResponse(
+                    display_name=raw_res.display_name,
+                    road=local_gis_match.get("road_name"),
+                    area=raw_res.area,
+                    locality=raw_res.locality,
+                    city=raw_res.city,
+                    district=raw_res.district,
+                    municipality=raw_res.municipality,
+                    state=raw_res.state,
+                    country=raw_res.country,
+                    postal_code=raw_res.postal_code,
+                    source=raw_res.source,
+                    osm_type=raw_res.osm_type,
+                    osm_class=raw_res.osm_class,
+                    road_ref=local_gis_match.get("official_ref"),
+                    raw_payload=raw_res.raw_payload,
+                )
+
+            logger.info(
+                "Local GIS road fallback matched %s (%s) at %.2fm.",
+                local_gis_match.get("road_id"),
+                local_gis_match.get("road_name"),
+                local_gis_match.get("distance_m", 0.0),
+            )
+        has_road = bool(raw_res.road)
+
+        match_quality = evaluate_location_match_quality(
+            has_road,
+            acc,
+            is_official_segment=False,
+        )
+
         road_type, road_ref = extract_road_type_and_ref(
             raw_res.road,
             raw_res.osm_class,
@@ -396,16 +441,54 @@ class ResilientGeocodingService:
 
         # Build Road Segment Context
         # Note: Unless an official road network vector/segment is matched, segment is approximate
-        road_identifier = f"SEG-{road_ref or (raw_res.road or 'UNNAMED')[:12].upper().replace(' ', '_')}" if raw_res.road else None
+        if local_gis_match:
+            road_identifier = (
+                f"SEG-{local_gis_match.get('road_id')}"
+                if local_gis_match.get("road_id")
+                else f"SEG-{raw_res.road[:12].upper().replace(' ', '_')}"
+            )
+            segment_source = local_gis_match.get(
+                "source",
+                "CVKI local GIS reference geometry",
+            )
+            segment_method = "local_gis_reference_geometry"
+            segment_distance = local_gis_match.get("distance_m")
+            segment_quality = LocationMatchQuality.APPROXIMATE
+        else:
+            road_identifier = (
+                f"SEG-{road_ref or (raw_res.road or 'UNNAMED')[:12].upper().replace(' ', '_')}"
+                if raw_res.road
+                else None
+            )
+            segment_source = raw_res.source
+            segment_method = "reverse_geocoding_address"
+            segment_distance = 0.0 if raw_res.road else None
+            segment_quality = (
+                match_quality
+                if raw_res.road
+                else LocationMatchQuality.UNAVAILABLE
+            )
+
         segment_ctx = RoadSegmentContext(
             road_identifier=road_identifier,
             road_name=raw_res.road,
-            start_end_context=f"Near {raw_res.locality or raw_res.area or raw_res.city}" if (raw_res.road and (raw_res.locality or raw_res.area or raw_res.city)) else None,
-            nearest_point={"latitude": lat, "longitude": lon} if raw_res.road else None,
-            distance_to_identified_road_m=0.0 if raw_res.road else None,
-            source=raw_res.source,
-            matching_method="reverse_geocoding_address",
-            matching_quality=match_quality if raw_res.road else LocationMatchQuality.UNAVAILABLE,
+            start_end_context=(
+                f"Near {raw_res.locality or raw_res.area or raw_res.city}"
+                if (
+                    raw_res.road
+                    and (raw_res.locality or raw_res.area or raw_res.city)
+                )
+                else None
+            ),
+            nearest_point=(
+                {"latitude": lat, "longitude": lon}
+                if raw_res.road
+                else None
+            ),
+            distance_to_identified_road_m=segment_distance,
+            source=segment_source,
+            matching_method=segment_method,
+            matching_quality=segment_quality,
         )
 
         return norm_loc, road_id, segment_ctx, source_status

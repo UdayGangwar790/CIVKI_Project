@@ -1,0 +1,25 @@
+{
+  "model_name": "google/muril-base-cased",
+  "max_length": 256,
+  "best_val_loss": 3.6795565986633303,
+  "epoch": 3,
+  "categories": [
+    "open_damaged_manhole",
+    "damaged_missing_road_sign",
+    "road_waterlogging",
+    "other_civic_issue"
+  ],
+  "severity": [
+    "low",
+    "medium",
+    "high",
+    "critical"
+  ],
+  "risk": [
+    "none",
+    "property_damage",
+    "traffic_disruption",
+    "public_safety",
+    "life_safety"
+  ]
+}

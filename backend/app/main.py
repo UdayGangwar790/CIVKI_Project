@@ -1,4 +1,4 @@
-import logging
+﻿import logging
 import hmac
 import re
 import time
@@ -35,6 +35,7 @@ from app.core.database import close_mongo_connection, connect_to_mongo
 from app.core.request_limits import RequestBodySizeLimitMiddleware
 from app.core.request_context import RequestContext, current_request_context
 from app.services.computer_vision import cv_model_service
+from app.services import authority_bootstrap
 
 
 # Configure root logger

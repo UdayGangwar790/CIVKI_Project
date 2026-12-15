@@ -1,0 +1,95 @@
+{
+  "type": "Feature",
+  "properties": {
+    "road_id": "MOD-008",
+    "road_name": "Niwari Road",
+    "official_ref": "MDR-148W",
+    "source": "OpenStreetMap",
+    "geometry_status": "OSM_REFERENCE_ONLY",
+    "geometry_verified": false,
+    "auto_route_allowed": false,
+    "osm_way_ids": "1063809079,1063809080",
+    "verification_note": "OSM named Niwari Road ways 1063809079 and 1063809080 with ref MDR148W confirmed. Geometry forms a 317.77 m closed loop and is not established as the full official road extent. Official GPS-level geometry and segment jurisdiction remain pending."
+  },
+  "geometry": {
+    "type": "LineString",
+    "coordinates": [
+      [
+        77.5805978,
+        28.8381797
+      ],
+      [
+        77.5805274,
+        28.8382108
+      ],
+      [
+        77.5804831,
+        28.8382449
+      ],
+      [
+        77.5801089,
+        28.8386413
+      ],
+      [
+        77.5800184,
+        28.838723
+      ],
+      [
+        77.5799903,
+        28.8387477
+      ],
+      [
+        77.5799493,
+        28.8387741
+      ],
+      [
+        77.5798944,
+        28.8387935
+      ],
+      [
+        77.5798025,
+        28.8388135
+      ],
+      [
+        77.579714,
+        28.838824
+      ],
+      [
+        77.5796449,
+        28.8388264
+      ],
+      [
+        77.5795812,
+        28.8388281
+      ],
+      [
+        77.5794451,
+        28.8388229
+      ],
+      [
+        77.5797119,
+        28.839108
+      ],
+      [
+        77.5799936,
+        28.8388387
+      ],
+      [
+        77.5801666,
+        28.8386625
+      ],
+      [
+        77.5805254,
+        28.8382707
+      ],
+      [
+        77.5805609,
+        28.8382272
+      ],
+      [
+        77.5805978,
+        28.8381797
+      ]
+    ]
+  }
+}

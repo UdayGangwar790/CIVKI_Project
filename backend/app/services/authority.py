@@ -100,6 +100,7 @@ class AuthorityProviderTimeout(AuthorityProviderError):
 @dataclass(frozen=True)
 class AuthorityLookup:
     road_owner: AuthorityParty | None = None
+    responsible_department: str | None = None
     maintenance_authority: AuthorityParty | None = None
     builder_or_contractor: AuthorityParty | None = None
     evidence: tuple[AuthorityEvidence, ...] = ()
@@ -198,28 +199,28 @@ class OfficialRegistryAuthorityProvider(AuthoritySourceProvider):
                         evidence_summary="Official National Highway maintenance registry and concession tracking.",
                         supported_fields=["road_owner", "maintenance_authority", "builder_or_contractor"],
                     ),
-                    OfficialSourceRecord(
-                        source_id="src_morth_nic",
-                        source_name="MoRTH Gazette Notifications",
-                        source_type="official_gazette",
-                        source_url="https://morth.nic.in",
-                        source_domain="morth.nic.in",
-                        retrieved_at=datetime(2026, 1, 15, 0, 0, tzinfo=timezone.utc),
-                        evidence_summary="Statutory road declaration under Section 2 of National Highways Act.",
-                        supported_fields=["road_owner"],
+                        OfficialSourceRecord(
+                            source_id="src_morth_nic",
+                            source_name="MoRTH Gazette Notifications",
+                            source_type="official_gazette",
+                            source_url="https://morth.nic.in",
+                            source_domain="morth.nic.in",
+                            retrieved_at=datetime(2026, 1, 15, 0, 0, tzinfo=timezone.utc),
+                            evidence_summary="Statutory road declaration under Section 2 of National Highways Act.",
+                            supported_fields=["road_owner"],
+                        ),
                     ),
-                ),
-                "resolution_message": "Authority verified against official MoRTH and NHAI registry records.",
-            },
-            # Verified Municipal Arterial Road in Bengaluru (MG Road)
-            "blr_mg_road": {
-                "keywords": ["mahatma gandhi road", "m.g. road", "mg road"],
-                "road_owner": AuthorityParty(
-                    name="Bruhat Bengaluru Mahanagara Palike (BBMP)",
-                    type="municipal_corporation",
-                    source="BBMP Ward 111 Municipal Road Register",
-                    official_portal_url="https://bbmp.gov.in",
-                ),
+                    "resolution_message": "Authority verified against official MoRTH and NHAI registry records.",
+                },
+                # Verified Municipal Arterial Road in Bengaluru (MG Road)
+                "blr_mg_road": {
+                    "keywords": ["mahatma gandhi road", "m.g. road", "mg road"],
+                    "road_owner": AuthorityParty(
+                        name="Bruhat Bengaluru Mahanagara Palike (BBMP)",
+                        type="municipal_corporation",
+                        source="BBMP Ward 111 Municipal Road Register",
+                        official_portal_url="https://bbmp.gov.in",
+                    ),
                 "maintenance_authority": AuthorityParty(
                     name="BBMP Road Infrastructure Division (East Zone)",
                     type="municipal_road_division",
@@ -500,6 +501,9 @@ def resolve_authority(
     maintenance_authority = lookup.maintenance_authority if has_location_link and any(
         item.matched_attribute == "maintenance_authority" for item in valid_evidence
     ) else None
+
+    responsible_department = lookup.responsible_department
+
     builder_has_explicit_record = bool(
         lookup.builder_or_contractor
         and has_location_link
@@ -528,47 +532,116 @@ def resolve_authority(
 
     for item in valid_evidence:
         attribute = item.matched_attribute
+
         if attribute in {"road", "jurisdiction"}:
             verification_state = "verified"
-            explanation = "This source record is explicitly linked to the reported road or jurisdiction."
+            explanation = (
+                "This source record is explicitly linked to the reported "
+                "road or jurisdiction."
+            )
+
         elif attribute == "road_owner" and road_owner:
-            verification_state = "verified"
-            explanation = "This source record supports road ownership for the linked location."
+            owner_name = road_owner.name.lower()
+
+            if any(
+                phrase in owner_name
+                for phrase in (
+                    "not verified",
+                    "verify",
+                    "needs_reverification",
+                    "re-verification",
+                )
+            ):
+                verification_state = "not_verified"
+                explanation = (
+                    "The source record identifies the road owner field as "
+                    "unverified or requiring re-verification."
+                )
+            else:
+                verification_state = "verified"
+                explanation = (
+                    "This source record supports road ownership for "
+                    "the linked location."
+                )
+
         elif attribute == "maintenance_authority" and maintenance_authority:
             verification_state = "verified"
-            explanation = "This source record supports maintenance responsibility for the linked location."
+            explanation = (
+                "This source record supports maintenance responsibility "
+                "for the linked location."
+            )
+
         elif attribute == "builder_or_contractor" and builder_has_explicit_record:
             verification_state = "verified"
-            explanation = "This contract, tender, or project record explicitly supports the builder or contractor for the linked location."
-        elif attribute in {"road_owner", "maintenance_authority", "builder_or_contractor"} and not has_location_link:
+            explanation = (
+                "This contract, tender, or project record explicitly "
+                "supports the builder or contractor for the linked location."
+            )
+
+        elif (
+            attribute in {
+                "road_owner",
+                "maintenance_authority",
+                "builder_or_contractor",
+            }
+            and not has_location_link
+        ):
             verification_state = "not_verified"
-            explanation = "This authority claim is not linked to evidence identifying the reported road or jurisdiction."
+            explanation = (
+                "This authority claim is not linked to evidence identifying "
+                "the reported road or jurisdiction."
+            )
+
         elif attribute == "maintenance_authority" and has_maint_conflict:
             verification_state = "not_verified"
-            explanation = "Conflicting official records exist for maintenance responsibility on this corridor."
+            explanation = (
+                "Conflicting official records exist for maintenance "
+                "responsibility on this corridor."
+            )
+
         elif attribute == "road_owner" and has_owner_conflict:
             verification_state = "not_verified"
-            explanation = "Conflicting official records exist for road ownership on this corridor."
+            explanation = (
+                "Conflicting official records exist for road ownership "
+                "on this corridor."
+            )
+
         elif attribute is None:
             verification_state = "not_verified"
-            explanation = "This source record is not linked to a specific field and cannot verify an authority role."
+            explanation = (
+                "This source record is not linked to a specific field "
+                "and cannot verify an authority role."
+            )
+
         else:
             verification_state = "not_verified"
-            explanation = "This source record does not support a returned authority field."
+            explanation = (
+                "This source record does not support a returned "
+                "authority field."
+            )
 
         item_freshness = item.freshness
+
         if item_freshness == "unknown" and item.retrieved_at:
-            item_freshness = _calculate_evidence_freshness(item.retrieved_at, 30)
+            item_freshness = _calculate_evidence_freshness(
+                item.retrieved_at,
+                30,
+            )
+
         if item_freshness == "stale":
             has_any_stale = True
         elif item_freshness == "fresh":
             has_any_fresh = True
 
-        evidence_trail.append(item.model_copy(update={
-            "verification_state": verification_state,
-            "explanation": explanation,
-            "freshness": item_freshness,
-        }))
+        evidence_trail.append(
+            item.model_copy(
+                update={
+                    "verification_state": verification_state,
+                    "explanation": explanation,
+                    "freshness": item_freshness,
+                }
+            )
+        )
 
     builder_or_contractor = (
         lookup.builder_or_contractor
@@ -577,18 +650,35 @@ def resolve_authority(
     )
 
     has_road_and_maintenance = bool(road_owner and maintenance_authority)
-    has_any_authority_role = bool(road_owner or maintenance_authority)
-    if has_location_link and has_road_and_maintenance:
+
+    has_verified_owner = any(
+        item.matched_attribute == "road_owner"
+        and item.verification_state == "verified"
+        for item in evidence_trail
+    )
+
+    has_verified_maintenance = any(
+        item.matched_attribute == "maintenance_authority"
+        and item.verification_state == "verified"
+        for item in evidence_trail
+    )
+
+    has_any_verified_authority_role = (
+        has_verified_owner or has_verified_maintenance
+    )
+
+    if has_location_link and has_verified_owner and has_verified_maintenance:
         authority_status = "verified"
-    elif has_location_link and has_any_authority_role:
+    elif has_location_link and has_any_verified_authority_role:
         authority_status = "partially_verified"
     else:
         authority_status = "not_verified"
 
+
     limitations = []
     if not has_location_link:
         limitations.append("Available evidence does not link authority claims to the reported road or jurisdiction.")
-    elif not has_any_authority_role:
+    elif not has_any_verified_authority_role:
         limitations.append("Available evidence does not establish road ownership or maintenance responsibility.")
     elif not has_road_and_maintenance:
         limitations.append("Available evidence does not establish every authority role.")
@@ -619,6 +709,8 @@ def resolve_authority(
     source_status = getattr(lookup, "source_status", None)
     if conflicts:
         source_status = "conflict"
+    elif source_status == "local_dataset":
+        source_status = "cached_fresh"
     elif not source_status:
         source_status = "live" if valid_sources else "not_found"
 
@@ -635,6 +727,7 @@ def resolve_authority(
     return AuthorityResult(
         authority_status=authority_status,
         road_owner=road_owner,
+        responsible_department=responsible_department,
         maintenance_authority=maintenance_authority,
         builder_or_contractor=builder_or_contractor,
         evidence=evidence_trail,
@@ -689,3 +782,6 @@ def resolve_authority_for_location(
         live=live,
         provider=provider,
     )
+
+
+

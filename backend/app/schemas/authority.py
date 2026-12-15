@@ -80,6 +80,7 @@ class AuthorityConflict(BaseModel):
 class AuthorityResult(BaseModel):
     authority_status: str = Field(pattern="^(verified|partially_verified|not_verified)$")
     road_owner: AuthorityParty | None = None
+    responsible_department: str | None = None
     maintenance_authority: AuthorityParty | None = None
     builder_or_contractor: AuthorityParty | None = None
     evidence: list[AuthorityEvidence] = Field(default_factory=list)

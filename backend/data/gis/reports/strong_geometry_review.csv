@@ -1,0 +1,6 @@
+road_id,osm_way_count,union_type,components,length_m
+MOD-008,2,MultiLineString,2,276.8
+MOD-009,4,MultiLineString,4,1003.7
+MOD-010,30,MultiLineString,32,41588.0
+MOD-011,2,MultiLineString,2,276.8
+MUR-017,1,LineString,1,431.5

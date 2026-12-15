@@ -1,0 +1,6 @@
+road_id,normalized_road_name,record_role,department,maintaining_authority,road_owner,verification_status,authority_confidence,geometry_verified,auto_route_allowed,osm_way_count,union_type,components,length_m
+MOD-008,niwari road,canonical,UP PWD or NPP Modinagar depending on verified road/asset segment,Segment-dependent: UP PWD or NPP Modinagar are evidenced as carrying out separate works; exact complaint point must be matched,Not verified for the entire corridor; separate PWD and NPP works exist on different identified stretches,ROAD LABEL VERIFIED; PWD AND NPP WORKS EVIDENCED ON SEPARATE STRETCHES; GPS-LEVEL OWNERSHIP PENDING,Pending,Pending,False,2,MultiLineString,2,276.8
+MOD-009,modinagar hapur road,canonical,PWD,U.P. PWD,PWD,verified,High,Pending,True,4,MultiLineString,4,1003.7
+MOD-010,modinagar meerut road,canonical,PWD,U.P. PWD,PWD,verified,High,Pending,True,30,MultiLineString,32,41588.0
+MOD-011,modinagar niwari road,canonical,PWD,U.P. PWD,PWD,verified,High,Pending,True,2,MultiLineString,2,276.8
+MUR-017,railway road muradnagar,canonical,Municipal,NPP Muradnagar / verify,NPP Muradnagar / verify,needs_reverification,Medium,Pending,False,1,LineString,1,431.5

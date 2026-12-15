@@ -1,4 +1,4 @@
-import os
+﻿import os
 import secrets
 from pathlib import Path
 from typing import Optional
@@ -45,7 +45,7 @@ class Settings(BaseSettings):
     CORS_ALLOWED_ORIGINS: str = "http://localhost:5173,http://127.0.0.1:5173"
 
     # Model Configuration
-    YOLO_MODEL_PATH: str = "ai/computer_vision/training/runs/yolov8n_m1_13/weights/best.pt"
+    YOLO_MODEL_PATH: str = "ai/computer_vision/computer_vision/training/runs/yolov8n_m1_13/weights/best.pt"
     YOLO_MODEL_VERSION: str = "M1.13-yolov8n"
     YOLO_DEVICE: str = "cpu"
     YOLO_CONFIDENCE_THRESHOLD: float = 0.25
@@ -228,3 +228,4 @@ class Settings(BaseSettings):
 
 
 settings = Settings()
+

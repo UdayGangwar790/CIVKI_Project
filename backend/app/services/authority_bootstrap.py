@@ -1,0 +1,6 @@
+﻿from app.services.authority import set_authority_provider
+from app.services.cvki_local_authority_provider import CVKILocalAuthorityProvider
+
+local_authority_provider = CVKILocalAuthorityProvider()
+
+set_authority_provider(local_authority_provider)

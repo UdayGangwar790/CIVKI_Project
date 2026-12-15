@@ -1,0 +1,4 @@
+﻿[out:json][timeout:60];
+area["name"="Muradnagar"]["boundary"="administrative"]->.searchArea;
+way["highway"](area.searchArea);
+out geom;

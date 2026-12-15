@@ -29,3 +29,9 @@ ai/computer_vision/waterlogging_improvement_review/
 __pycache__/
 *.py[cod]
 *.pyo
+
+runs/
+
+backend/data/gis/raw/*.json
+backend/data/gis/raw/modinagar_master_plan_2031.pdf
+backend/data/gis/*_BEFORE_ROUTING_FIX.xlsx

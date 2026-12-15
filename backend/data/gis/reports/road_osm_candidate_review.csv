@@ -1,0 +1,565 @@
+﻿road_id,authority_road_name,normalized_road_name,osm_id,osm_name,osm_highway,osm_ref,match_score,sequence_score,token_overlap,contains_match,ref_match,geometry_points,bucket
+MOD-002,Major District Road,major district road,45097766,Meerut Road,trunk,NH34,0.533,0.533,0.0,False,False,79,WEAK
+MOD-002,Major District Road,major district road,45097767,Meerut Road,trunk,NH34,0.533,0.533,0.0,False,False,2,WEAK
+MOD-002,Major District Road,major district road,511088330,Meerut Road,trunk,NH34,0.533,0.533,0.0,False,False,47,WEAK
+MOD-002,Major District Road,major district road,511107314,Meerut Road,trunk,NH34,0.533,0.533,0.0,False,False,52,WEAK
+MOD-002,Major District Road,major district road,511107315,Meerut Road,trunk,NH34,0.533,0.533,0.0,False,False,3,WEAK
+MOD-002,Major District Road,major district road,511107316,Meerut Road,trunk,NH34,0.533,0.533,0.0,False,False,32,WEAK
+MOD-002,Major District Road,major district road,511107317,Meerut Road,trunk,NH34,0.533,0.533,0.0,False,False,2,WEAK
+MOD-002,Major District Road,major district road,511107318,Meerut Road,trunk,NH34,0.533,0.533,0.0,False,False,2,WEAK
+MOD-002,Major District Road,major district road,511107319,Meerut Road,trunk,NH34,0.533,0.533,0.0,False,False,108,WEAK
+MOD-002,Major District Road,major district road,628999933,Meerut Road,trunk,NH34,0.533,0.533,0.0,False,False,19,WEAK
+MOD-002,Major District Road,major district road,907526618,Meerut Road,trunk,NH34,0.533,0.533,0.0,False,False,2,WEAK
+MOD-002,Major District Road,major district road,907526619,Meerut Road,trunk,NH34,0.533,0.533,0.0,False,False,44,WEAK
+MOD-002,Major District Road,major district road,907526620,Meerut Road,trunk,NH34,0.533,0.533,0.0,False,False,2,WEAK
+MOD-002,Major District Road,major district road,907526621,Meerut Road,trunk,NH34,0.533,0.533,0.0,False,False,28,WEAK
+MOD-002,Major District Road,major district road,1063809079,niwari road,secondary,MDR148W,0.533,0.533,0.0,False,False,13,WEAK
+MOD-002,Major District Road,major district road,1063809080,niwari road,secondary,MDR148W,0.533,0.533,0.0,False,False,6,WEAK
+MOD-002,Major District Road,major district road,1244106534,Meerut Road,trunk,NH34,0.533,0.533,0.0,False,False,2,WEAK
+MOD-002,Major District Road,major district road,1271417116,Meerut Road,trunk_link,,0.533,0.533,0.0,False,False,2,WEAK
+MOD-002,Major District Road,major district road,1271890339,Meerut Road,trunk,NH34,0.533,0.533,0.0,False,False,9,WEAK
+MOD-002,Major District Road,major district road,1271921805,Meerut Road,trunk,NH34,0.533,0.533,0.0,False,False,20,WEAK
+MOD-002,Major District Road,major district road,1271921806,Meerut Road,trunk,NH34,0.533,0.533,0.0,False,False,18,WEAK
+MOD-002,Major District Road,major district road,1271924221,Meerut Road,trunk,NH34,0.533,0.533,0.0,False,False,30,WEAK
+MOD-002,Major District Road,major district road,1272659451,Meerut Road,trunk,NH34,0.533,0.533,0.0,False,False,3,WEAK
+MOD-002,Major District Road,major district road,1272660217,Meerut Road,trunk,NH34,0.533,0.533,0.0,False,False,7,WEAK
+MOD-002,Major District Road,major district road,1272661391,Meerut Road,trunk,NH34,0.533,0.533,0.0,False,False,9,WEAK
+MOD-002,Major District Road,major district road,1275223327,Meerut Road,trunk,NH34,0.533,0.533,0.0,False,False,16,WEAK
+MOD-002,Major District Road,major district road,1464325102,Meerut Road,trunk,NH34,0.533,0.533,0.0,False,False,2,WEAK
+MOD-002,Major District Road,major district road,1464325103,Meerut Road,trunk,NH34,0.533,0.533,0.0,False,False,2,WEAK
+MOD-002,Major District Road,major district road,1464325104,Meerut Road,trunk,NH34,0.533,0.533,0.0,False,False,17,WEAK
+MOD-002,Major District Road,major district road,1464325106,Meerut Road,trunk,NH34,0.533,0.533,0.0,False,False,66,WEAK
+MOD-002,Major District Road,major district road,1479505902,Meerut Road,trunk,NH34,0.533,0.533,0.0,False,False,2,WEAK
+MOD-002,Major District Road,major district road,1479505903,Meerut Road,trunk,NH34,0.533,0.533,0.0,False,False,2,WEAK
+MOD-002,Major District Road,major district road,534760489,modinagar sonda road,tertiary,,0.513,0.513,0.0,False,False,70,WEAK
+MOD-002,Major District Road,major district road,1069465748,adarsh nagar road,residential,,0.5,0.5,0.0,False,False,10,WEAK
+MOD-002,Major District Road,major district road,1063812018,hapur road,secondary,MDR148W,0.483,0.483,0.0,False,False,10,WEAK
+MOD-002,Major District Road,major district road,1063812020,hapur road,secondary,MDR148W,0.483,0.483,0.0,False,False,12,WEAK
+MOD-002,Major District Road,major district road,1068190570,bamba road,tertiary,,0.483,0.483,0.0,False,False,35,WEAK
+MOD-002,Major District Road,major district road,1306490891,hapur road,secondary,MDR148W,0.483,0.483,0.0,False,False,2,WEAK
+MOD-002,Major District Road,major district road,1306490892,hapur road,secondary,MDR148W,0.483,0.483,0.0,False,False,2,WEAK
+MOD-002,Major District Road,major district road,532880944,fafrana road,unclassified,,0.452,0.452,0.0,False,False,21,WEAK
+MOD-002,Major District Road,major district road,1039238695,Railway Road,unclassified,,0.452,0.452,0.0,False,False,30,WEAK
+MOD-002,Major District Road,major district road,1066007938,fafrana road,residential,,0.452,0.452,0.0,False,False,6,WEAK
+MOD-008,Niwari Road,niwari road,1063809079,niwari road,secondary,MDR148W,1.0,1.0,1.0,True,False,13,STRONG
+MOD-008,Niwari Road,niwari road,1063809080,niwari road,secondary,MDR148W,1.0,1.0,1.0,True,False,6,STRONG
+MOD-008,Niwari Road,niwari road,1039238695,Railway Road,unclassified,,0.696,0.696,0.0,False,False,30,REVIEW
+MOD-008,Niwari Road,niwari road,532878002,tibra road,tertiary,,0.667,0.667,0.0,False,False,80,REVIEW
+MOD-008,Niwari Road,niwari road,1063812018,hapur road,secondary,MDR148W,0.667,0.667,0.0,False,False,10,REVIEW
+MOD-008,Niwari Road,niwari road,1063812020,hapur road,secondary,MDR148W,0.667,0.667,0.0,False,False,12,REVIEW
+MOD-008,Niwari Road,niwari road,1066077831,tibra road,tertiary,,0.667,0.667,0.0,False,False,87,REVIEW
+MOD-008,Niwari Road,niwari road,1069470997,tibra road,residential,,0.667,0.667,0.0,False,False,5,REVIEW
+MOD-008,Niwari Road,niwari road,1306490891,hapur road,secondary,MDR148W,0.667,0.667,0.0,False,False,2,REVIEW
+MOD-008,Niwari Road,niwari road,1306490892,hapur road,secondary,MDR148W,0.667,0.667,0.0,False,False,2,REVIEW
+MOD-008,Niwari Road,niwari road,605151952,guruduwara road,residential,,0.615,0.615,0.0,False,False,29,REVIEW
+MOD-008,Niwari Road,niwari road,532880944,fafrana road,unclassified,,0.609,0.609,0.0,False,False,21,REVIEW
+MOD-008,Niwari Road,niwari road,1066007938,fafrana road,residential,,0.609,0.609,0.0,False,False,6,REVIEW
+MOD-008,Niwari Road,niwari road,1068190570,bamba road,tertiary,,0.571,0.571,0.0,False,False,35,WEAK
+MOD-008,Niwari Road,niwari road,45097766,Meerut Road,trunk,NH34,0.545,0.545,0.0,False,False,79,WEAK
+MOD-008,Niwari Road,niwari road,45097767,Meerut Road,trunk,NH34,0.545,0.545,0.0,False,False,2,WEAK
+MOD-008,Niwari Road,niwari road,511088330,Meerut Road,trunk,NH34,0.545,0.545,0.0,False,False,47,WEAK
+MOD-008,Niwari Road,niwari road,511107314,Meerut Road,trunk,NH34,0.545,0.545,0.0,False,False,52,WEAK
+MOD-008,Niwari Road,niwari road,511107315,Meerut Road,trunk,NH34,0.545,0.545,0.0,False,False,3,WEAK
+MOD-008,Niwari Road,niwari road,511107316,Meerut Road,trunk,NH34,0.545,0.545,0.0,False,False,32,WEAK
+MOD-008,Niwari Road,niwari road,511107317,Meerut Road,trunk,NH34,0.545,0.545,0.0,False,False,2,WEAK
+MOD-008,Niwari Road,niwari road,511107318,Meerut Road,trunk,NH34,0.545,0.545,0.0,False,False,2,WEAK
+MOD-008,Niwari Road,niwari road,511107319,Meerut Road,trunk,NH34,0.545,0.545,0.0,False,False,108,WEAK
+MOD-008,Niwari Road,niwari road,628999933,Meerut Road,trunk,NH34,0.545,0.545,0.0,False,False,19,WEAK
+MOD-008,Niwari Road,niwari road,907526618,Meerut Road,trunk,NH34,0.545,0.545,0.0,False,False,2,WEAK
+MOD-008,Niwari Road,niwari road,907526619,Meerut Road,trunk,NH34,0.545,0.545,0.0,False,False,44,WEAK
+MOD-008,Niwari Road,niwari road,907526620,Meerut Road,trunk,NH34,0.545,0.545,0.0,False,False,2,WEAK
+MOD-008,Niwari Road,niwari road,907526621,Meerut Road,trunk,NH34,0.545,0.545,0.0,False,False,28,WEAK
+MOD-008,Niwari Road,niwari road,1069173915,colony road,residential,,0.545,0.545,0.0,False,False,12,WEAK
+MOD-008,Niwari Road,niwari road,1069173924,colony road,residential,,0.545,0.545,0.0,False,False,3,WEAK
+MOD-008,Niwari Road,niwari road,1069192494,colony road,residential,,0.545,0.545,0.0,False,False,8,WEAK
+MOD-008,Niwari Road,niwari road,1069459857,colony road,residential,,0.545,0.545,0.0,False,False,4,WEAK
+MOD-008,Niwari Road,niwari road,1244106534,Meerut Road,trunk,NH34,0.545,0.545,0.0,False,False,2,WEAK
+MOD-008,Niwari Road,niwari road,1271417116,Meerut Road,trunk_link,,0.545,0.545,0.0,False,False,2,WEAK
+MOD-008,Niwari Road,niwari road,1271890339,Meerut Road,trunk,NH34,0.545,0.545,0.0,False,False,9,WEAK
+MOD-008,Niwari Road,niwari road,1271921805,Meerut Road,trunk,NH34,0.545,0.545,0.0,False,False,20,WEAK
+MOD-008,Niwari Road,niwari road,1271921806,Meerut Road,trunk,NH34,0.545,0.545,0.0,False,False,18,WEAK
+MOD-008,Niwari Road,niwari road,1271924221,Meerut Road,trunk,NH34,0.545,0.545,0.0,False,False,30,WEAK
+MOD-008,Niwari Road,niwari road,1272659451,Meerut Road,trunk,NH34,0.545,0.545,0.0,False,False,3,WEAK
+MOD-008,Niwari Road,niwari road,1272660217,Meerut Road,trunk,NH34,0.545,0.545,0.0,False,False,7,WEAK
+MOD-008,Niwari Road,niwari road,1272661391,Meerut Road,trunk,NH34,0.545,0.545,0.0,False,False,9,WEAK
+MOD-008,Niwari Road,niwari road,1275223327,Meerut Road,trunk,NH34,0.545,0.545,0.0,False,False,16,WEAK
+MOD-008,Niwari Road,niwari road,1464325102,Meerut Road,trunk,NH34,0.545,0.545,0.0,False,False,2,WEAK
+MOD-008,Niwari Road,niwari road,1464325103,Meerut Road,trunk,NH34,0.545,0.545,0.0,False,False,2,WEAK
+MOD-008,Niwari Road,niwari road,1464325104,Meerut Road,trunk,NH34,0.545,0.545,0.0,False,False,17,WEAK
+MOD-008,Niwari Road,niwari road,1464325106,Meerut Road,trunk,NH34,0.545,0.545,0.0,False,False,66,WEAK
+MOD-008,Niwari Road,niwari road,1479505902,Meerut Road,trunk,NH34,0.545,0.545,0.0,False,False,2,WEAK
+MOD-008,Niwari Road,niwari road,1479505903,Meerut Road,trunk,NH34,0.545,0.545,0.0,False,False,2,WEAK
+MOD-008,Niwari Road,niwari road,1069173917,new colony road,residential,,0.538,0.538,0.0,False,False,9,WEAK
+MOD-008,Niwari Road,niwari road,534760489,modinagar sonda road,tertiary,,0.516,0.516,0.0,False,False,70,WEAK
+MOD-008,Niwari Road,niwari road,1069465748,adarsh nagar road,residential,,0.5,0.5,0.0,False,False,10,WEAK
+MOD-008,Niwari Road,niwari road,1279253474,Ganges Canal Road,tertiary,,0.5,0.5,0.0,False,False,123,WEAK
+MOD-008,Niwari Road,niwari road,1066102285,modinagar begmabad road,tertiary,,0.471,0.471,0.0,False,False,52,WEAK
+MOD-008,Niwari Road,niwari road,1069173919,new colony raod,residential,,0.462,0.462,0.0,False,False,28,WEAK
+MOD-009,Modinagar–Hapur Road,modinagar hapur road,1063812018,hapur road,secondary,MDR148W,1.0,0.667,0.5,True,False,10,STRONG
+MOD-009,Modinagar–Hapur Road,modinagar hapur road,1063812020,hapur road,secondary,MDR148W,1.0,0.667,0.5,True,False,12,STRONG
+MOD-009,Modinagar–Hapur Road,modinagar hapur road,1306490891,hapur road,secondary,MDR148W,1.0,0.667,0.5,True,False,2,STRONG
+MOD-009,Modinagar–Hapur Road,modinagar hapur road,1306490892,hapur road,secondary,MDR148W,1.0,0.667,0.5,True,False,2,STRONG
+MOD-009,Modinagar–Hapur Road,modinagar hapur road,534760489,modinagar sonda road,tertiary,,0.8,0.8,0.333,False,False,70,REVIEW
+MOD-009,Modinagar–Hapur Road,modinagar hapur road,1066102285,modinagar begmabad road,tertiary,,0.744,0.744,0.333,False,False,52,REVIEW
+MOD-009,Modinagar–Hapur Road,modinagar hapur road,1069465748,adarsh nagar road,residential,,0.595,0.595,0.0,False,False,10,WEAK
+MOD-009,Modinagar–Hapur Road,modinagar hapur road,45097766,Meerut Road,trunk,NH34,0.516,0.516,0.0,False,False,79,WEAK
+MOD-009,Modinagar–Hapur Road,modinagar hapur road,45097767,Meerut Road,trunk,NH34,0.516,0.516,0.0,False,False,2,WEAK
+MOD-009,Modinagar–Hapur Road,modinagar hapur road,511088330,Meerut Road,trunk,NH34,0.516,0.516,0.0,False,False,47,WEAK
+MOD-009,Modinagar–Hapur Road,modinagar hapur road,511107314,Meerut Road,trunk,NH34,0.516,0.516,0.0,False,False,52,WEAK
+MOD-009,Modinagar–Hapur Road,modinagar hapur road,511107315,Meerut Road,trunk,NH34,0.516,0.516,0.0,False,False,3,WEAK
+MOD-009,Modinagar–Hapur Road,modinagar hapur road,511107316,Meerut Road,trunk,NH34,0.516,0.516,0.0,False,False,32,WEAK
+MOD-009,Modinagar–Hapur Road,modinagar hapur road,511107317,Meerut Road,trunk,NH34,0.516,0.516,0.0,False,False,2,WEAK
+MOD-009,Modinagar–Hapur Road,modinagar hapur road,511107318,Meerut Road,trunk,NH34,0.516,0.516,0.0,False,False,2,WEAK
+MOD-009,Modinagar–Hapur Road,modinagar hapur road,511107319,Meerut Road,trunk,NH34,0.516,0.516,0.0,False,False,108,WEAK
+MOD-009,Modinagar–Hapur Road,modinagar hapur road,628999933,Meerut Road,trunk,NH34,0.516,0.516,0.0,False,False,19,WEAK
+MOD-009,Modinagar–Hapur Road,modinagar hapur road,907526618,Meerut Road,trunk,NH34,0.516,0.516,0.0,False,False,2,WEAK
+MOD-009,Modinagar–Hapur Road,modinagar hapur road,907526619,Meerut Road,trunk,NH34,0.516,0.516,0.0,False,False,44,WEAK
+MOD-009,Modinagar–Hapur Road,modinagar hapur road,907526620,Meerut Road,trunk,NH34,0.516,0.516,0.0,False,False,2,WEAK
+MOD-009,Modinagar–Hapur Road,modinagar hapur road,907526621,Meerut Road,trunk,NH34,0.516,0.516,0.0,False,False,28,WEAK
+MOD-009,Modinagar–Hapur Road,modinagar hapur road,1063809079,niwari road,secondary,MDR148W,0.516,0.516,0.0,False,False,13,WEAK
+MOD-009,Modinagar–Hapur Road,modinagar hapur road,1063809080,niwari road,secondary,MDR148W,0.516,0.516,0.0,False,False,6,WEAK
+MOD-009,Modinagar–Hapur Road,modinagar hapur road,1244106534,Meerut Road,trunk,NH34,0.516,0.516,0.0,False,False,2,WEAK
+MOD-009,Modinagar–Hapur Road,modinagar hapur road,1271417116,Meerut Road,trunk_link,,0.516,0.516,0.0,False,False,2,WEAK
+MOD-009,Modinagar–Hapur Road,modinagar hapur road,1271890339,Meerut Road,trunk,NH34,0.516,0.516,0.0,False,False,9,WEAK
+MOD-009,Modinagar–Hapur Road,modinagar hapur road,1271921805,Meerut Road,trunk,NH34,0.516,0.516,0.0,False,False,20,WEAK
+MOD-009,Modinagar–Hapur Road,modinagar hapur road,1271921806,Meerut Road,trunk,NH34,0.516,0.516,0.0,False,False,18,WEAK
+MOD-009,Modinagar–Hapur Road,modinagar hapur road,1271924221,Meerut Road,trunk,NH34,0.516,0.516,0.0,False,False,30,WEAK
+MOD-009,Modinagar–Hapur Road,modinagar hapur road,1272659451,Meerut Road,trunk,NH34,0.516,0.516,0.0,False,False,3,WEAK
+MOD-009,Modinagar–Hapur Road,modinagar hapur road,1272660217,Meerut Road,trunk,NH34,0.516,0.516,0.0,False,False,7,WEAK
+MOD-009,Modinagar–Hapur Road,modinagar hapur road,1272661391,Meerut Road,trunk,NH34,0.516,0.516,0.0,False,False,9,WEAK
+MOD-009,Modinagar–Hapur Road,modinagar hapur road,1275223327,Meerut Road,trunk,NH34,0.516,0.516,0.0,False,False,16,WEAK
+MOD-009,Modinagar–Hapur Road,modinagar hapur road,1464325102,Meerut Road,trunk,NH34,0.516,0.516,0.0,False,False,2,WEAK
+MOD-009,Modinagar–Hapur Road,modinagar hapur road,1464325103,Meerut Road,trunk,NH34,0.516,0.516,0.0,False,False,2,WEAK
+MOD-009,Modinagar–Hapur Road,modinagar hapur road,1464325104,Meerut Road,trunk,NH34,0.516,0.516,0.0,False,False,17,WEAK
+MOD-009,Modinagar–Hapur Road,modinagar hapur road,1464325106,Meerut Road,trunk,NH34,0.516,0.516,0.0,False,False,66,WEAK
+MOD-009,Modinagar–Hapur Road,modinagar hapur road,1479505902,Meerut Road,trunk,NH34,0.516,0.516,0.0,False,False,2,WEAK
+MOD-009,Modinagar–Hapur Road,modinagar hapur road,1479505903,Meerut Road,trunk,NH34,0.516,0.516,0.0,False,False,2,WEAK
+MOD-009,Modinagar–Hapur Road,modinagar hapur road,605151952,guruduwara road,residential,,0.514,0.514,0.0,False,False,29,WEAK
+MOD-009,Modinagar–Hapur Road,modinagar hapur road,532878002,tibra road,tertiary,,0.467,0.467,0.0,False,False,80,WEAK
+MOD-009,Modinagar–Hapur Road,modinagar hapur road,1066077831,tibra road,tertiary,,0.467,0.467,0.0,False,False,87,WEAK
+MOD-009,Modinagar–Hapur Road,modinagar hapur road,1068190570,bamba road,tertiary,,0.467,0.467,0.0,False,False,35,WEAK
+MOD-009,Modinagar–Hapur Road,modinagar hapur road,1069470997,tibra road,residential,,0.467,0.467,0.0,False,False,5,WEAK
+MOD-009,Modinagar–Hapur Road,modinagar hapur road,1066039969,dayapuri st,residential,,0.452,0.452,0.0,False,False,6,WEAK
+MOD-009,Modinagar–Hapur Road,modinagar hapur road,1069173915,colony road,residential,,0.452,0.452,0.0,False,False,12,WEAK
+MOD-009,Modinagar–Hapur Road,modinagar hapur road,1069173924,colony road,residential,,0.452,0.452,0.0,False,False,3,WEAK
+MOD-009,Modinagar–Hapur Road,modinagar hapur road,1069192494,colony road,residential,,0.452,0.452,0.0,False,False,8,WEAK
+MOD-009,Modinagar–Hapur Road,modinagar hapur road,1069459857,colony road,residential,,0.452,0.452,0.0,False,False,4,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,45097766,Meerut Road,trunk,NH34,1.0,0.688,0.5,True,False,79,STRONG
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,45097767,Meerut Road,trunk,NH34,1.0,0.688,0.5,True,False,2,STRONG
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,511088330,Meerut Road,trunk,NH34,1.0,0.688,0.5,True,False,47,STRONG
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,511107314,Meerut Road,trunk,NH34,1.0,0.688,0.5,True,False,52,STRONG
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,511107315,Meerut Road,trunk,NH34,1.0,0.688,0.5,True,False,3,STRONG
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,511107316,Meerut Road,trunk,NH34,1.0,0.688,0.5,True,False,32,STRONG
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,511107317,Meerut Road,trunk,NH34,1.0,0.688,0.5,True,False,2,STRONG
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,511107318,Meerut Road,trunk,NH34,1.0,0.688,0.5,True,False,2,STRONG
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,511107319,Meerut Road,trunk,NH34,1.0,0.688,0.5,True,False,108,STRONG
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,628999933,Meerut Road,trunk,NH34,1.0,0.688,0.5,True,False,19,STRONG
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,907526618,Meerut Road,trunk,NH34,1.0,0.688,0.5,True,False,2,STRONG
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,907526619,Meerut Road,trunk,NH34,1.0,0.688,0.5,True,False,44,STRONG
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,907526620,Meerut Road,trunk,NH34,1.0,0.688,0.5,True,False,2,STRONG
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,907526621,Meerut Road,trunk,NH34,1.0,0.688,0.5,True,False,28,STRONG
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,1244106534,Meerut Road,trunk,NH34,1.0,0.688,0.5,True,False,2,STRONG
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,1271417116,Meerut Road,trunk_link,,1.0,0.688,0.5,True,False,2,STRONG
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,1271890339,Meerut Road,trunk,NH34,1.0,0.688,0.5,True,False,9,STRONG
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,1271921805,Meerut Road,trunk,NH34,1.0,0.688,0.5,True,False,20,STRONG
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,1271921806,Meerut Road,trunk,NH34,1.0,0.688,0.5,True,False,18,STRONG
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,1271924221,Meerut Road,trunk,NH34,1.0,0.688,0.5,True,False,30,STRONG
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,1272659451,Meerut Road,trunk,NH34,1.0,0.688,0.5,True,False,3,STRONG
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,1272660217,Meerut Road,trunk,NH34,1.0,0.688,0.5,True,False,7,STRONG
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,1272661391,Meerut Road,trunk,NH34,1.0,0.688,0.5,True,False,9,STRONG
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,1275223327,Meerut Road,trunk,NH34,1.0,0.688,0.5,True,False,16,STRONG
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,1464325102,Meerut Road,trunk,NH34,1.0,0.688,0.5,True,False,2,STRONG
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,1464325103,Meerut Road,trunk,NH34,1.0,0.688,0.5,True,False,2,STRONG
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,1464325104,Meerut Road,trunk,NH34,1.0,0.688,0.5,True,False,17,STRONG
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,1464325106,Meerut Road,trunk,NH34,1.0,0.688,0.5,True,False,66,STRONG
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,1479505902,Meerut Road,trunk,NH34,1.0,0.688,0.5,True,False,2,STRONG
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,1479505903,Meerut Road,trunk,NH34,1.0,0.688,0.5,True,False,2,STRONG
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,534760489,modinagar sonda road,tertiary,,0.732,0.732,0.333,False,False,70,REVIEW
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,1066102285,modinagar begmabad road,tertiary,,0.727,0.727,0.333,False,False,52,REVIEW
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,1069465748,adarsh nagar road,residential,,0.579,0.579,0.0,False,False,10,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414818,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,4,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414819,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,6,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414820,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,2,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414821,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,2,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414822,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,3,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414823,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,3,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414824,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,2,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414825,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,2,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414826,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,4,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414827,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,4,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414828,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,2,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414829,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,2,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414830,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,7,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414831,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,7,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414832,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,2,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414833,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,2,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414834,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,3,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414835,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,3,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414836,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,2,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414837,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,2,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414838,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,4,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414839,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,4,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414840,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,2,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414841,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,2,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414842,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,6,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414843,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,6,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414844,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,2,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414845,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,2,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414846,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,5,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414847,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,5,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414848,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,2,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414849,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,2,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414850,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,5,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414851,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,5,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414852,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,2,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414853,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,15,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414854,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,2,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414855,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,15,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414856,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,2,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414857,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,2,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414858,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,8,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414859,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,8,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414860,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,2,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414861,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,2,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414862,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,2,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414863,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,3,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414864,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,2,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414865,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,2,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414866,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,2,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414867,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,2,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414868,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,2,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414869,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,2,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414870,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,2,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414871,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,2,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414876,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,2,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414877,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,2,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414878,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,2,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414879,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,2,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414880,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,2,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414881,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,2,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414882,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,2,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414883,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,2,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414884,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,2,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414885,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,2,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414886,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,2,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414887,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,2,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414888,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,2,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414889,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,3,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414890,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,2,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414891,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,3,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414892,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,2,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414893,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,2,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414894,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,2,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414895,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,3,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414896,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,2,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414897,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,3,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414898,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,2,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414899,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,2,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414900,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,2,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414901,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,2,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414902,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,2,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414903,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,2,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414904,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,2,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414905,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,2,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414906,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,2,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414907,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,2,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414908,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,2,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414909,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,2,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414910,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,4,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414960,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,4,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414961,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,2,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414962,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,2,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414963,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,3,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414964,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,2,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414965,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,2,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414966,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,2,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414967,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,2,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414968,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,2,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414969,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,2,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414970,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,2,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414971,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,2,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414972,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,2,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414973,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,2,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414974,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,2,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414975,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,2,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414976,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,2,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414977,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,2,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414978,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,2,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414979,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,2,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414980,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,2,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414981,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,2,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414982,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,2,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414983,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,2,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414984,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,2,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414985,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,2,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414986,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,2,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414987,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,3,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414988,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,2,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414989,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,2,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414990,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,3,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414991,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,2,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414992,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,2,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414993,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,2,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414994,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,3,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414995,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,2,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414996,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,2,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414997,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,2,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414998,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,2,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935414999,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,2,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935415000,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,2,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935415001,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,2,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935415002,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,5,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935415003,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,2,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935415004,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,4,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935415005,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,2,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935415006,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,4,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935415007,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,2,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935415008,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,4,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935415009,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,2,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935415016,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,3,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935415017,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,2,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935415018,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,3,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935415019,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,2,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935415020,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,7,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935415021,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,2,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,935415022,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,7,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,952503399,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,6,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,952503400,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,5,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,952503403,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,4,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,952503404,Delhi - Meerut Expressway,motorway,NE3,0.522,0.522,0.25,False,False,4,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,1063809079,niwari road,secondary,MDR148W,0.5,0.5,0.0,False,False,13,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,1063809080,niwari road,secondary,MDR148W,0.5,0.5,0.0,False,False,6,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,532878002,tibra road,tertiary,,0.452,0.452,0.0,False,False,80,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,1063812018,hapur road,secondary,MDR148W,0.452,0.452,0.0,False,False,10,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,1063812020,hapur road,secondary,MDR148W,0.452,0.452,0.0,False,False,12,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,1066077831,tibra road,tertiary,,0.452,0.452,0.0,False,False,87,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,1068190570,bamba road,tertiary,,0.452,0.452,0.0,False,False,35,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,1069470997,tibra road,residential,,0.452,0.452,0.0,False,False,5,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,1306490891,hapur road,secondary,MDR148W,0.452,0.452,0.0,False,False,2,WEAK
+MOD-010,Modinagar–Meerut Road,modinagar meerut road,1306490892,hapur road,secondary,MDR148W,0.452,0.452,0.0,False,False,2,WEAK
+MOD-011,Modinagar–Niwari Road,modinagar niwari road,1063809079,niwari road,secondary,MDR148W,1.0,0.688,0.5,True,False,13,STRONG
+MOD-011,Modinagar–Niwari Road,modinagar niwari road,1063809080,niwari road,secondary,MDR148W,1.0,0.688,0.5,True,False,6,STRONG
+MOD-011,Modinagar–Niwari Road,modinagar niwari road,534760489,modinagar sonda road,tertiary,,0.829,0.829,0.333,False,False,70,REVIEW
+MOD-011,Modinagar–Niwari Road,modinagar niwari road,1066102285,modinagar begmabad road,tertiary,,0.727,0.727,0.333,False,False,52,REVIEW
+MOD-011,Modinagar–Niwari Road,modinagar niwari road,1069465748,adarsh nagar road,residential,,0.579,0.579,0.0,False,False,10,WEAK
+MOD-011,Modinagar–Niwari Road,modinagar niwari road,605151952,guruduwara road,residential,,0.5,0.5,0.0,False,False,29,WEAK
+MOD-011,Modinagar–Niwari Road,modinagar niwari road,1039238695,Railway Road,unclassified,,0.485,0.485,0.0,False,False,30,WEAK
+MOD-011,Modinagar–Niwari Road,modinagar niwari road,532878002,tibra road,tertiary,,0.452,0.452,0.0,False,False,80,WEAK
+MOD-011,Modinagar–Niwari Road,modinagar niwari road,1063812018,hapur road,secondary,MDR148W,0.452,0.452,0.0,False,False,10,WEAK
+MOD-011,Modinagar–Niwari Road,modinagar niwari road,1063812020,hapur road,secondary,MDR148W,0.452,0.452,0.0,False,False,12,WEAK
+MOD-011,Modinagar–Niwari Road,modinagar niwari road,1066077831,tibra road,tertiary,,0.452,0.452,0.0,False,False,87,WEAK
+MOD-011,Modinagar–Niwari Road,modinagar niwari road,1068190570,bamba road,tertiary,,0.452,0.452,0.0,False,False,35,WEAK
+MOD-011,Modinagar–Niwari Road,modinagar niwari road,1069470997,tibra road,residential,,0.452,0.452,0.0,False,False,5,WEAK
+MOD-011,Modinagar–Niwari Road,modinagar niwari road,1306490891,hapur road,secondary,MDR148W,0.452,0.452,0.0,False,False,2,WEAK
+MOD-011,Modinagar–Niwari Road,modinagar niwari road,1306490892,hapur road,secondary,MDR148W,0.452,0.452,0.0,False,False,2,WEAK
+MOD-012,Modinagar–Budana–Mavi Road,modinagar budana mavi road,534760489,modinagar sonda road,tertiary,,0.739,0.739,0.25,False,False,70,REVIEW
+MOD-012,Modinagar–Budana–Mavi Road,modinagar budana mavi road,1066102285,modinagar begmabad road,tertiary,,0.735,0.735,0.25,False,False,52,REVIEW
+MOD-012,Modinagar–Budana–Mavi Road,modinagar budana mavi road,532880944,fafrana road,unclassified,,0.526,0.526,0.0,False,False,21,WEAK
+MOD-012,Modinagar–Budana–Mavi Road,modinagar budana mavi road,1066007938,fafrana road,residential,,0.526,0.526,0.0,False,False,6,WEAK
+MOD-012,Modinagar–Budana–Mavi Road,modinagar budana mavi road,1069465748,adarsh nagar road,residential,,0.512,0.512,0.0,False,False,10,WEAK
+MOD-012,Modinagar–Budana–Mavi Road,modinagar budana mavi road,1279253474,Ganges Canal Road,tertiary,,0.512,0.512,0.0,False,False,123,WEAK
+MOD-012,Modinagar–Budana–Mavi Road,modinagar budana mavi road,1063809079,niwari road,secondary,MDR148W,0.486,0.486,0.0,False,False,13,WEAK
+MOD-012,Modinagar–Budana–Mavi Road,modinagar budana mavi road,1063809080,niwari road,secondary,MDR148W,0.486,0.486,0.0,False,False,6,WEAK
+MOD-013,D.Y. Road–Gauthra Road,d y road gauthra road,534760489,modinagar sonda road,tertiary,,0.537,0.537,0.0,False,False,70,WEAK
+MOD-013,D.Y. Road–Gauthra Road,d y road gauthra road,532878002,tibra road,tertiary,,0.516,0.516,0.0,False,False,80,WEAK
+MOD-013,D.Y. Road–Gauthra Road,d y road gauthra road,1066077831,tibra road,tertiary,,0.516,0.516,0.0,False,False,87,WEAK
+MOD-013,D.Y. Road–Gauthra Road,d y road gauthra road,1069470997,tibra road,residential,,0.516,0.516,0.0,False,False,5,WEAK
+MOD-013,D.Y. Road–Gauthra Road,d y road gauthra road,605151952,guruduwara road,residential,,0.5,0.5,0.0,False,False,29,WEAK
+MOD-013,D.Y. Road–Gauthra Road,d y road gauthra road,532880944,fafrana road,unclassified,,0.485,0.485,0.0,False,False,21,WEAK
+MOD-013,D.Y. Road–Gauthra Road,d y road gauthra road,1066007938,fafrana road,residential,,0.485,0.485,0.0,False,False,6,WEAK
+MOD-013,D.Y. Road–Gauthra Road,d y road gauthra road,1068190570,bamba road,tertiary,,0.452,0.452,0.0,False,False,35,WEAK
+MOD-015,Modinagar–Niwari–Makarmatpur–Sikheda Road,modinagar niwari makarmatpur sikheda road,1066102285,modinagar begmabad road,tertiary,,0.594,0.594,0.2,False,False,52,WEAK
+MOD-015,Modinagar–Niwari–Makarmatpur–Sikheda Road,modinagar niwari makarmatpur sikheda road,534760489,modinagar sonda road,tertiary,,0.59,0.59,0.2,False,False,70,WEAK
+MOD-020,Kasba Road,kasba road,1068190570,bamba road,tertiary,,0.8,0.8,0.0,False,False,35,REVIEW
+MOD-020,Kasba Road,kasba road,532878002,tibra road,tertiary,,0.7,0.7,0.0,False,False,80,REVIEW
+MOD-020,Kasba Road,kasba road,1066077831,tibra road,tertiary,,0.7,0.7,0.0,False,False,87,REVIEW
+MOD-020,Kasba Road,kasba road,1069470997,tibra road,residential,,0.7,0.7,0.0,False,False,5,REVIEW
+MOD-020,Kasba Road,kasba road,532880944,fafrana road,unclassified,,0.636,0.636,0.0,False,False,21,REVIEW
+MOD-020,Kasba Road,kasba road,1039238695,Railway Road,unclassified,,0.636,0.636,0.0,False,False,30,REVIEW
+MOD-020,Kasba Road,kasba road,1066007938,fafrana road,residential,,0.636,0.636,0.0,False,False,6,REVIEW
+MOD-020,Kasba Road,kasba road,1063812018,hapur road,secondary,MDR148W,0.6,0.6,0.0,False,False,10,REVIEW
+MOD-020,Kasba Road,kasba road,1063812020,hapur road,secondary,MDR148W,0.6,0.6,0.0,False,False,12,REVIEW
+MOD-020,Kasba Road,kasba road,1306490891,hapur road,secondary,MDR148W,0.6,0.6,0.0,False,False,2,REVIEW
+MOD-020,Kasba Road,kasba road,1306490892,hapur road,secondary,MDR148W,0.6,0.6,0.0,False,False,2,REVIEW
+MOD-020,Kasba Road,kasba road,1069465748,adarsh nagar road,residential,,0.593,0.593,0.0,False,False,10,WEAK
+MOD-020,Kasba Road,kasba road,1279253474,Ganges Canal Road,tertiary,,0.593,0.593,0.0,False,False,123,WEAK
+MOD-020,Kasba Road,kasba road,1063809079,niwari road,secondary,MDR148W,0.571,0.571,0.0,False,False,13,WEAK
+MOD-020,Kasba Road,kasba road,1063809080,niwari road,secondary,MDR148W,0.571,0.571,0.0,False,False,6,WEAK
+MOD-020,Kasba Road,kasba road,605151952,guruduwara road,residential,,0.56,0.56,0.0,False,False,29,WEAK
+MOD-020,Kasba Road,kasba road,534760489,modinagar sonda road,tertiary,,0.533,0.533,0.0,False,False,70,WEAK
+MOD-020,Kasba Road,kasba road,1066102285,modinagar begmabad road,tertiary,,0.485,0.485,0.0,False,False,52,WEAK
+MOD-020,Kasba Road,kasba road,45097766,Meerut Road,trunk,NH34,0.476,0.476,0.0,False,False,79,WEAK
+MOD-020,Kasba Road,kasba road,45097767,Meerut Road,trunk,NH34,0.476,0.476,0.0,False,False,2,WEAK
+MOD-020,Kasba Road,kasba road,511088330,Meerut Road,trunk,NH34,0.476,0.476,0.0,False,False,47,WEAK
+MOD-020,Kasba Road,kasba road,511107314,Meerut Road,trunk,NH34,0.476,0.476,0.0,False,False,52,WEAK
+MOD-020,Kasba Road,kasba road,511107315,Meerut Road,trunk,NH34,0.476,0.476,0.0,False,False,3,WEAK
+MOD-020,Kasba Road,kasba road,511107316,Meerut Road,trunk,NH34,0.476,0.476,0.0,False,False,32,WEAK
+MOD-020,Kasba Road,kasba road,511107317,Meerut Road,trunk,NH34,0.476,0.476,0.0,False,False,2,WEAK
+MOD-020,Kasba Road,kasba road,511107318,Meerut Road,trunk,NH34,0.476,0.476,0.0,False,False,2,WEAK
+MOD-020,Kasba Road,kasba road,511107319,Meerut Road,trunk,NH34,0.476,0.476,0.0,False,False,108,WEAK
+MOD-020,Kasba Road,kasba road,628999933,Meerut Road,trunk,NH34,0.476,0.476,0.0,False,False,19,WEAK
+MOD-020,Kasba Road,kasba road,907526618,Meerut Road,trunk,NH34,0.476,0.476,0.0,False,False,2,WEAK
+MOD-020,Kasba Road,kasba road,907526619,Meerut Road,trunk,NH34,0.476,0.476,0.0,False,False,44,WEAK
+MOD-020,Kasba Road,kasba road,907526620,Meerut Road,trunk,NH34,0.476,0.476,0.0,False,False,2,WEAK
+MOD-020,Kasba Road,kasba road,907526621,Meerut Road,trunk,NH34,0.476,0.476,0.0,False,False,28,WEAK
+MOD-020,Kasba Road,kasba road,1069173915,colony road,residential,,0.476,0.476,0.0,False,False,12,WEAK
+MOD-020,Kasba Road,kasba road,1069173924,colony road,residential,,0.476,0.476,0.0,False,False,3,WEAK
+MOD-020,Kasba Road,kasba road,1069192494,colony road,residential,,0.476,0.476,0.0,False,False,8,WEAK
+MOD-020,Kasba Road,kasba road,1069459857,colony road,residential,,0.476,0.476,0.0,False,False,4,WEAK
+MOD-020,Kasba Road,kasba road,1244106534,Meerut Road,trunk,NH34,0.476,0.476,0.0,False,False,2,WEAK
+MOD-020,Kasba Road,kasba road,1271417116,Meerut Road,trunk_link,,0.476,0.476,0.0,False,False,2,WEAK
+MOD-020,Kasba Road,kasba road,1271890339,Meerut Road,trunk,NH34,0.476,0.476,0.0,False,False,9,WEAK
+MOD-020,Kasba Road,kasba road,1271921805,Meerut Road,trunk,NH34,0.476,0.476,0.0,False,False,20,WEAK
+MOD-020,Kasba Road,kasba road,1271921806,Meerut Road,trunk,NH34,0.476,0.476,0.0,False,False,18,WEAK
+MOD-020,Kasba Road,kasba road,1271924221,Meerut Road,trunk,NH34,0.476,0.476,0.0,False,False,30,WEAK
+MOD-020,Kasba Road,kasba road,1272659451,Meerut Road,trunk,NH34,0.476,0.476,0.0,False,False,3,WEAK
+MOD-020,Kasba Road,kasba road,1272660217,Meerut Road,trunk,NH34,0.476,0.476,0.0,False,False,7,WEAK
+MOD-020,Kasba Road,kasba road,1272661391,Meerut Road,trunk,NH34,0.476,0.476,0.0,False,False,9,WEAK
+MOD-020,Kasba Road,kasba road,1275223327,Meerut Road,trunk,NH34,0.476,0.476,0.0,False,False,16,WEAK
+MOD-020,Kasba Road,kasba road,1464325102,Meerut Road,trunk,NH34,0.476,0.476,0.0,False,False,2,WEAK
+MOD-020,Kasba Road,kasba road,1464325103,Meerut Road,trunk,NH34,0.476,0.476,0.0,False,False,2,WEAK
+MOD-020,Kasba Road,kasba road,1464325104,Meerut Road,trunk,NH34,0.476,0.476,0.0,False,False,17,WEAK
+MOD-020,Kasba Road,kasba road,1464325106,Meerut Road,trunk,NH34,0.476,0.476,0.0,False,False,66,WEAK
+MOD-020,Kasba Road,kasba road,1479505902,Meerut Road,trunk,NH34,0.476,0.476,0.0,False,False,2,WEAK
+MOD-020,Kasba Road,kasba road,1479505903,Meerut Road,trunk,NH34,0.476,0.476,0.0,False,False,2,WEAK
+MOD-021,Ward 01 Krishnakunj CC Road,ward 01 krishnakunj cc road,1069465748,adarsh nagar road,residential,,0.5,0.5,0.0,False,False,10,WEAK
+MOD-021,Ward 01 Krishnakunj CC Road,ward 01 krishnakunj cc road,1063809079,niwari road,secondary,MDR148W,0.474,0.474,0.0,False,False,13,WEAK
+MOD-021,Ward 01 Krishnakunj CC Road,ward 01 krishnakunj cc road,1063809080,niwari road,secondary,MDR148W,0.474,0.474,0.0,False,False,6,WEAK
+MOD-021,Ward 01 Krishnakunj CC Road,ward 01 krishnakunj cc road,532880944,fafrana road,unclassified,,0.462,0.462,0.0,False,False,21,WEAK
+MOD-021,Ward 01 Krishnakunj CC Road,ward 01 krishnakunj cc road,1066007938,fafrana road,residential,,0.462,0.462,0.0,False,False,6,WEAK
+MOD-022,Ward 04 CC Roads,ward 04 cc roads,1063809079,niwari road,secondary,MDR148W,0.593,0.593,0.0,False,False,13,WEAK
+MOD-022,Ward 04 CC Roads,ward 04 cc roads,1063809080,niwari road,secondary,MDR148W,0.593,0.593,0.0,False,False,6,WEAK
+MOD-022,Ward 04 CC Roads,ward 04 cc roads,1063812018,hapur road,secondary,MDR148W,0.538,0.538,0.0,False,False,10,WEAK
+MOD-022,Ward 04 CC Roads,ward 04 cc roads,1063812020,hapur road,secondary,MDR148W,0.538,0.538,0.0,False,False,12,WEAK
+MOD-022,Ward 04 CC Roads,ward 04 cc roads,1306490891,hapur road,secondary,MDR148W,0.538,0.538,0.0,False,False,2,WEAK
+MOD-022,Ward 04 CC Roads,ward 04 cc roads,1306490892,hapur road,secondary,MDR148W,0.538,0.538,0.0,False,False,2,WEAK
+MOD-022,Ward 04 CC Roads,ward 04 cc roads,605151952,guruduwara road,residential,,0.516,0.516,0.0,False,False,29,WEAK
+MOD-022,Ward 04 CC Roads,ward 04 cc roads,1069173917,new colony road,residential,,0.516,0.516,0.0,False,False,9,WEAK
+MOD-022,Ward 04 CC Roads,ward 04 cc roads,532880944,fafrana road,unclassified,,0.5,0.5,0.0,False,False,21,WEAK
+MOD-022,Ward 04 CC Roads,ward 04 cc roads,1039238695,Railway Road,unclassified,,0.5,0.5,0.0,False,False,30,WEAK
+MOD-022,Ward 04 CC Roads,ward 04 cc roads,1066007938,fafrana road,residential,,0.5,0.5,0.0,False,False,6,WEAK
+MOD-022,Ward 04 CC Roads,ward 04 cc roads,1069465748,adarsh nagar road,residential,,0.485,0.485,0.0,False,False,10,WEAK
+MOD-022,Ward 04 CC Roads,ward 04 cc roads,1279253474,Ganges Canal Road,tertiary,,0.485,0.485,0.0,False,False,123,WEAK
+MOD-022,Ward 04 CC Roads,ward 04 cc roads,532878002,tibra road,tertiary,,0.462,0.462,0.0,False,False,80,WEAK
+MOD-022,Ward 04 CC Roads,ward 04 cc roads,1066077831,tibra road,tertiary,,0.462,0.462,0.0,False,False,87,WEAK
+MOD-022,Ward 04 CC Roads,ward 04 cc roads,1068190570,bamba road,tertiary,,0.462,0.462,0.0,False,False,35,WEAK
+MOD-022,Ward 04 CC Roads,ward 04 cc roads,1069470997,tibra road,residential,,0.462,0.462,0.0,False,False,5,WEAK
+MOD-022,Ward 04 CC Roads,ward 04 cc roads,1069173919,new colony raod,residential,,0.452,0.452,0.0,False,False,28,WEAK
+MOD-023,Ward 08 New Shastrinagar CC Roads,ward 08 new shastrinagar cc roads,1069465748,adarsh nagar road,residential,,0.56,0.56,0.0,False,False,10,WEAK
+MOD-023,Ward 08 New Shastrinagar CC Roads,ward 08 new shastrinagar cc roads,534760489,modinagar sonda road,tertiary,,0.491,0.491,0.0,False,False,70,WEAK
+MOD-023,Ward 08 New Shastrinagar CC Roads,ward 08 new shastrinagar cc roads,1066102285,modinagar begmabad road,tertiary,,0.464,0.464,0.0,False,False,52,WEAK
+MOD-025,Ward 15 Kanha Enclave CC Roads,ward 15 kanha enclave cc roads,532880944,fafrana road,unclassified,,0.476,0.476,0.0,False,False,21,WEAK
+MOD-025,Ward 15 Kanha Enclave CC Roads,ward 15 kanha enclave cc roads,1066007938,fafrana road,residential,,0.476,0.476,0.0,False,False,6,WEAK
+MOD-026,Ward 19 CC Roads,ward 19 cc roads,1063809079,niwari road,secondary,MDR148W,0.593,0.593,0.0,False,False,13,WEAK
+MOD-026,Ward 19 CC Roads,ward 19 cc roads,1063809080,niwari road,secondary,MDR148W,0.593,0.593,0.0,False,False,6,WEAK
+MOD-026,Ward 19 CC Roads,ward 19 cc roads,1063812018,hapur road,secondary,MDR148W,0.538,0.538,0.0,False,False,10,WEAK
+MOD-026,Ward 19 CC Roads,ward 19 cc roads,1063812020,hapur road,secondary,MDR148W,0.538,0.538,0.0,False,False,12,WEAK
+MOD-026,Ward 19 CC Roads,ward 19 cc roads,1306490891,hapur road,secondary,MDR148W,0.538,0.538,0.0,False,False,2,WEAK
+MOD-026,Ward 19 CC Roads,ward 19 cc roads,1306490892,hapur road,secondary,MDR148W,0.538,0.538,0.0,False,False,2,WEAK
+MOD-026,Ward 19 CC Roads,ward 19 cc roads,605151952,guruduwara road,residential,,0.516,0.516,0.0,False,False,29,WEAK
+MOD-026,Ward 19 CC Roads,ward 19 cc roads,1069173917,new colony road,residential,,0.516,0.516,0.0,False,False,9,WEAK
+MOD-026,Ward 19 CC Roads,ward 19 cc roads,532880944,fafrana road,unclassified,,0.5,0.5,0.0,False,False,21,WEAK
+MOD-026,Ward 19 CC Roads,ward 19 cc roads,1039238695,Railway Road,unclassified,,0.5,0.5,0.0,False,False,30,WEAK
+MOD-026,Ward 19 CC Roads,ward 19 cc roads,1066007938,fafrana road,residential,,0.5,0.5,0.0,False,False,6,WEAK
+MOD-026,Ward 19 CC Roads,ward 19 cc roads,1069465748,adarsh nagar road,residential,,0.485,0.485,0.0,False,False,10,WEAK
+MOD-026,Ward 19 CC Roads,ward 19 cc roads,1279253474,Ganges Canal Road,tertiary,,0.485,0.485,0.0,False,False,123,WEAK
+MOD-026,Ward 19 CC Roads,ward 19 cc roads,532878002,tibra road,tertiary,,0.462,0.462,0.0,False,False,80,WEAK
+MOD-026,Ward 19 CC Roads,ward 19 cc roads,1066077831,tibra road,tertiary,,0.462,0.462,0.0,False,False,87,WEAK
+MOD-026,Ward 19 CC Roads,ward 19 cc roads,1068190570,bamba road,tertiary,,0.462,0.462,0.0,False,False,35,WEAK
+MOD-026,Ward 19 CC Roads,ward 19 cc roads,1069470997,tibra road,residential,,0.462,0.462,0.0,False,False,5,WEAK
+MOD-026,Ward 19 CC Roads,ward 19 cc roads,1069173919,new colony raod,residential,,0.452,0.452,0.0,False,False,28,WEAK
+MOD-027,Ward 20 Santpura CC Roads,ward 20 santpura cc roads,532880944,fafrana road,unclassified,,0.541,0.541,0.0,False,False,21,WEAK
+MOD-027,Ward 20 Santpura CC Roads,ward 20 santpura cc roads,1066007938,fafrana road,residential,,0.541,0.541,0.0,False,False,6,WEAK
+MOD-027,Ward 20 Santpura CC Roads,ward 20 santpura cc roads,1063812018,hapur road,secondary,MDR148W,0.514,0.514,0.0,False,False,10,WEAK
+MOD-027,Ward 20 Santpura CC Roads,ward 20 santpura cc roads,1063812020,hapur road,secondary,MDR148W,0.514,0.514,0.0,False,False,12,WEAK
+MOD-027,Ward 20 Santpura CC Roads,ward 20 santpura cc roads,1306490891,hapur road,secondary,MDR148W,0.514,0.514,0.0,False,False,2,WEAK
+MOD-027,Ward 20 Santpura CC Roads,ward 20 santpura cc roads,1306490892,hapur road,secondary,MDR148W,0.514,0.514,0.0,False,False,2,WEAK
+MOD-027,Ward 20 Santpura CC Roads,ward 20 santpura cc roads,1069465748,adarsh nagar road,residential,,0.476,0.476,0.0,False,False,10,WEAK
+MOD-027,Ward 20 Santpura CC Roads,ward 20 santpura cc roads,532878002,tibra road,tertiary,,0.457,0.457,0.0,False,False,80,WEAK
+MOD-027,Ward 20 Santpura CC Roads,ward 20 santpura cc roads,1066077831,tibra road,tertiary,,0.457,0.457,0.0,False,False,87,WEAK
+MOD-027,Ward 20 Santpura CC Roads,ward 20 santpura cc roads,1069470997,tibra road,residential,,0.457,0.457,0.0,False,False,5,WEAK
+MOD-027,Ward 20 Santpura CC Roads,ward 20 santpura cc roads,605151952,guruduwara road,residential,,0.45,0.45,0.0,False,False,29,WEAK
+MUR-001,Muradnagar Canal Bank–Jalalabad Road,muradnagar canal bank jalalabad road,1066382717,Upper Ganga Canal Road,unclassified,,0.517,0.517,0.167,False,False,18,WEAK
+MUR-001,Muradnagar Canal Bank–Jalalabad Road,muradnagar canal bank jalalabad road,1279253474,Ganges Canal Road,tertiary,,0.491,0.491,0.2,False,False,123,WEAK
+MUR-006,Ward 09 Jalalpur Road,ward 09 jalalpur road,1279253474,Ganges Canal Road,tertiary,,0.474,0.474,0.0,False,False,123,WEAK
+MUR-007,Ward 10 Kanha Colony Internal Roads,ward 10 kanha colony internal roads,1066382717,Upper Ganga Canal Road,unclassified,,0.526,0.526,0.0,False,False,18,WEAK
+MUR-007,Ward 10 Kanha Colony Internal Roads,ward 10 kanha colony internal roads,1279253474,Ganges Canal Road,tertiary,,0.462,0.462,0.0,False,False,123,WEAK
+MUR-008,Ward 02 Jalalpur Road,ward 02 jalalpur road,1279253474,Ganges Canal Road,tertiary,,0.474,0.474,0.0,False,False,123,WEAK
+MUR-009,Ward 23 Local CC Roads,ward 23 local cc roads,1279253474,Ganges Canal Road,tertiary,,0.513,0.513,0.0,False,False,123,WEAK
+MUR-009,Ward 23 Local CC Roads,ward 23 local cc roads,1066382717,Upper Ganga Canal Road,unclassified,,0.455,0.455,0.0,False,False,18,WEAK
+MUR-010,Ward 20 Local CC Road,ward 20 local cc road,1279253474,Ganges Canal Road,tertiary,,0.526,0.526,0.0,False,False,123,WEAK
+MUR-010,Ward 20 Local CC Road,ward 20 local cc road,1066382717,Upper Ganga Canal Road,unclassified,,0.465,0.465,0.0,False,False,18,WEAK
+MUR-011,Muradnagar Railway Feeder Road,muradnagar railway feeder road,1039238695,Railway Road,unclassified,,0.571,0.571,0.333,False,False,30,WEAK
+MUR-013,Muradnagar–Rawali–Surana Road,muradnagar rawali surana road,1066382717,Upper Ganga Canal Road,unclassified,,0.51,0.51,0.0,False,False,18,WEAK
+MUR-013,Muradnagar–Rawali–Surana Road,muradnagar rawali surana road,1279253474,Ganges Canal Road,tertiary,,0.478,0.478,0.0,False,False,123,WEAK
+MUR-016,Pipe Line Road,pipe line road,45097766,Meerut Road,trunk,NH34,0.56,0.56,0.0,False,False,79,WEAK
+MUR-016,Pipe Line Road,pipe line road,45097767,Meerut Road,trunk,NH34,0.56,0.56,0.0,False,False,2,WEAK
+MUR-016,Pipe Line Road,pipe line road,492987607,Meerut Road,trunk,NH34,0.56,0.56,0.0,False,False,16,WEAK
+MUR-016,Pipe Line Road,pipe line road,511107314,Meerut Road,trunk,NH34,0.56,0.56,0.0,False,False,52,WEAK
+MUR-016,Pipe Line Road,pipe line road,511107315,Meerut Road,trunk,NH34,0.56,0.56,0.0,False,False,3,WEAK
+MUR-016,Pipe Line Road,pipe line road,511107319,Meerut Road,trunk,NH34,0.56,0.56,0.0,False,False,108,WEAK
+MUR-016,Pipe Line Road,pipe line road,532858318,Meerut Road,trunk,NH34,0.56,0.56,0.0,False,False,8,WEAK
+MUR-016,Pipe Line Road,pipe line road,532858588,Meerut Road,trunk,NH34,0.56,0.56,0.0,False,False,42,WEAK
+MUR-016,Pipe Line Road,pipe line road,590657792,Meerut Road,trunk,NH34,0.56,0.56,0.0,False,False,43,WEAK
+MUR-016,Pipe Line Road,pipe line road,628999933,Meerut Road,trunk,NH34,0.56,0.56,0.0,False,False,19,WEAK
+MUR-016,Pipe Line Road,pipe line road,1244106534,Meerut Road,trunk,NH34,0.56,0.56,0.0,False,False,2,WEAK
+MUR-016,Pipe Line Road,pipe line road,1271417116,Meerut Road,trunk_link,,0.56,0.56,0.0,False,False,2,WEAK
+MUR-016,Pipe Line Road,pipe line road,1271890339,Meerut Road,trunk,NH34,0.56,0.56,0.0,False,False,9,WEAK
+MUR-016,Pipe Line Road,pipe line road,1271924221,Meerut Road,trunk,NH34,0.56,0.56,0.0,False,False,30,WEAK
+MUR-016,Pipe Line Road,pipe line road,1464325102,Meerut Road,trunk,NH34,0.56,0.56,0.0,False,False,2,WEAK
+MUR-016,Pipe Line Road,pipe line road,1464325103,Meerut Road,trunk,NH34,0.56,0.56,0.0,False,False,2,WEAK
+MUR-016,Pipe Line Road,pipe line road,1464325104,Meerut Road,trunk,NH34,0.56,0.56,0.0,False,False,17,WEAK
+MUR-016,Pipe Line Road,pipe line road,1464325106,Meerut Road,trunk,NH34,0.56,0.56,0.0,False,False,66,WEAK
+MUR-016,Pipe Line Road,pipe line road,1479505902,Meerut Road,trunk,NH34,0.56,0.56,0.0,False,False,2,WEAK
+MUR-016,Pipe Line Road,pipe line road,1479505903,Meerut Road,trunk,NH34,0.56,0.56,0.0,False,False,2,WEAK
+MUR-016,Pipe Line Road,pipe line road,1066382717,Upper Ganga Canal Road,unclassified,,0.556,0.556,0.0,False,False,18,WEAK
+MUR-016,Pipe Line Road,pipe line road,1039238695,Railway Road,unclassified,,0.538,0.538,0.0,False,False,30,WEAK
+MUR-016,Pipe Line Road,pipe line road,1279253474,Ganges Canal Road,tertiary,,0.516,0.516,0.0,False,False,123,WEAK
+MUR-017,Railway Road Muradnagar,railway road muradnagar,1039238695,Railway Road,unclassified,,1.0,0.686,0.5,True,False,30,STRONG
+MUR-018,Jalalpur Road,jalalpur road,1039238695,Railway Road,unclassified,,0.64,0.64,0.0,False,False,30,REVIEW
+MUR-018,Jalalpur Road,jalalpur road,45097766,Meerut Road,trunk,NH34,0.5,0.5,0.0,False,False,79,WEAK
+MUR-018,Jalalpur Road,jalalpur road,45097767,Meerut Road,trunk,NH34,0.5,0.5,0.0,False,False,2,WEAK
+MUR-018,Jalalpur Road,jalalpur road,492987607,Meerut Road,trunk,NH34,0.5,0.5,0.0,False,False,16,WEAK
+MUR-018,Jalalpur Road,jalalpur road,511107314,Meerut Road,trunk,NH34,0.5,0.5,0.0,False,False,52,WEAK
+MUR-018,Jalalpur Road,jalalpur road,511107315,Meerut Road,trunk,NH34,0.5,0.5,0.0,False,False,3,WEAK
+MUR-018,Jalalpur Road,jalalpur road,511107319,Meerut Road,trunk,NH34,0.5,0.5,0.0,False,False,108,WEAK
+MUR-018,Jalalpur Road,jalalpur road,532858318,Meerut Road,trunk,NH34,0.5,0.5,0.0,False,False,8,WEAK
+MUR-018,Jalalpur Road,jalalpur road,532858588,Meerut Road,trunk,NH34,0.5,0.5,0.0,False,False,42,WEAK
+MUR-018,Jalalpur Road,jalalpur road,590657792,Meerut Road,trunk,NH34,0.5,0.5,0.0,False,False,43,WEAK
+MUR-018,Jalalpur Road,jalalpur road,628999933,Meerut Road,trunk,NH34,0.5,0.5,0.0,False,False,19,WEAK
+MUR-018,Jalalpur Road,jalalpur road,1244106534,Meerut Road,trunk,NH34,0.5,0.5,0.0,False,False,2,WEAK
+MUR-018,Jalalpur Road,jalalpur road,1271417116,Meerut Road,trunk_link,,0.5,0.5,0.0,False,False,2,WEAK
+MUR-018,Jalalpur Road,jalalpur road,1271890339,Meerut Road,trunk,NH34,0.5,0.5,0.0,False,False,9,WEAK
+MUR-018,Jalalpur Road,jalalpur road,1271924221,Meerut Road,trunk,NH34,0.5,0.5,0.0,False,False,30,WEAK
+MUR-018,Jalalpur Road,jalalpur road,1464325102,Meerut Road,trunk,NH34,0.5,0.5,0.0,False,False,2,WEAK
+MUR-018,Jalalpur Road,jalalpur road,1464325103,Meerut Road,trunk,NH34,0.5,0.5,0.0,False,False,2,WEAK
+MUR-018,Jalalpur Road,jalalpur road,1464325104,Meerut Road,trunk,NH34,0.5,0.5,0.0,False,False,17,WEAK
+MUR-018,Jalalpur Road,jalalpur road,1464325106,Meerut Road,trunk,NH34,0.5,0.5,0.0,False,False,66,WEAK
+MUR-018,Jalalpur Road,jalalpur road,1479505902,Meerut Road,trunk,NH34,0.5,0.5,0.0,False,False,2,WEAK
+MUR-018,Jalalpur Road,jalalpur road,1479505903,Meerut Road,trunk,NH34,0.5,0.5,0.0,False,False,2,WEAK
+MUR-018,Jalalpur Road,jalalpur road,1279253474,Ganges Canal Road,tertiary,,0.467,0.467,0.0,False,False,123,WEAK
+MUR-019,Sarna Road,sarna road,1279253474,Ganges Canal Road,tertiary,,0.667,0.667,0.0,False,False,123,REVIEW
+MUR-019,Sarna Road,sarna road,1039238695,Railway Road,unclassified,,0.636,0.636,0.0,False,False,30,REVIEW
+MUR-019,Sarna Road,sarna road,45097766,Meerut Road,trunk,NH34,0.571,0.571,0.0,False,False,79,WEAK
+MUR-019,Sarna Road,sarna road,45097767,Meerut Road,trunk,NH34,0.571,0.571,0.0,False,False,2,WEAK
+MUR-019,Sarna Road,sarna road,492987607,Meerut Road,trunk,NH34,0.571,0.571,0.0,False,False,16,WEAK
+MUR-019,Sarna Road,sarna road,511107314,Meerut Road,trunk,NH34,0.571,0.571,0.0,False,False,52,WEAK
+MUR-019,Sarna Road,sarna road,511107315,Meerut Road,trunk,NH34,0.571,0.571,0.0,False,False,3,WEAK
+MUR-019,Sarna Road,sarna road,511107319,Meerut Road,trunk,NH34,0.571,0.571,0.0,False,False,108,WEAK
+MUR-019,Sarna Road,sarna road,532858318,Meerut Road,trunk,NH34,0.571,0.571,0.0,False,False,8,WEAK
+MUR-019,Sarna Road,sarna road,532858588,Meerut Road,trunk,NH34,0.571,0.571,0.0,False,False,42,WEAK
+MUR-019,Sarna Road,sarna road,590657792,Meerut Road,trunk,NH34,0.571,0.571,0.0,False,False,43,WEAK
+MUR-019,Sarna Road,sarna road,628999933,Meerut Road,trunk,NH34,0.571,0.571,0.0,False,False,19,WEAK
+MUR-019,Sarna Road,sarna road,1244106534,Meerut Road,trunk,NH34,0.571,0.571,0.0,False,False,2,WEAK
+MUR-019,Sarna Road,sarna road,1271417116,Meerut Road,trunk_link,,0.571,0.571,0.0,False,False,2,WEAK
+MUR-019,Sarna Road,sarna road,1271890339,Meerut Road,trunk,NH34,0.571,0.571,0.0,False,False,9,WEAK
+MUR-019,Sarna Road,sarna road,1271924221,Meerut Road,trunk,NH34,0.571,0.571,0.0,False,False,30,WEAK
+MUR-019,Sarna Road,sarna road,1464325102,Meerut Road,trunk,NH34,0.571,0.571,0.0,False,False,2,WEAK
+MUR-019,Sarna Road,sarna road,1464325103,Meerut Road,trunk,NH34,0.571,0.571,0.0,False,False,2,WEAK
+MUR-019,Sarna Road,sarna road,1464325104,Meerut Road,trunk,NH34,0.571,0.571,0.0,False,False,17,WEAK
+MUR-019,Sarna Road,sarna road,1464325106,Meerut Road,trunk,NH34,0.571,0.571,0.0,False,False,66,WEAK
+MUR-019,Sarna Road,sarna road,1479505902,Meerut Road,trunk,NH34,0.571,0.571,0.0,False,False,2,WEAK
+MUR-019,Sarna Road,sarna road,1479505903,Meerut Road,trunk,NH34,0.571,0.571,0.0,False,False,2,WEAK
+MUR-019,Sarna Road,sarna road,1066382717,Upper Ganga Canal Road,unclassified,,0.5,0.5,0.0,False,False,18,WEAK
+MUR-024,Muradnagar Canal Bank–Jalalabad Road,muradnagar canal bank jalalabad road,1066382717,Upper Ganga Canal Road,unclassified,,0.517,0.517,0.167,False,False,18,WEAK
+MUR-024,Muradnagar Canal Bank–Jalalabad Road,muradnagar canal bank jalalabad road,1279253474,Ganges Canal Road,tertiary,,0.491,0.491,0.2,False,False,123,WEAK
