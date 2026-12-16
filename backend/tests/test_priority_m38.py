@@ -346,7 +346,7 @@ class TestPriorityM38(unittest.TestCase):
             )
         )
         self.assertEqual(response.recurrence_score, 0)
-        self.assertTrue(any("recurrence is evaluated separately" in reason for reason in response.reasons))
+        self.assertTrue(any("recurrence is evaluated separately" in reason.lower() for reason in response.reasons))
 
     def test_18_public_priority_request_cannot_supply_recurrence_history(self):
         response = self.client.post(

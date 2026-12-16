@@ -31,6 +31,8 @@ NotificationType = Literal[
 
 NotificationPriority = Literal["P1", "P2", "P3", "P4"]
 
+DUPLICATE_NOTIFICATION_MESSAGE = "CVKI flagged a similar report for review. Your submission was saved."
+
 
 class NotificationBase(BaseModel):
     user_id: str = Field(..., description="ID of the citizen recipient")
@@ -51,6 +53,13 @@ class Notification(NotificationBase):
     notification_id: str
     is_read: bool = False
     created_at: datetime
+
+    def for_recipient(self) -> "Notification":
+        if self.type != "duplicate_detected":
+            return self
+        metadata = dict(self.metadata or {})
+        metadata.pop("matched_reference_id", None)
+        return self.model_copy(update={"message": DUPLICATE_NOTIFICATION_MESSAGE, "metadata": metadata})
 
 
 class NotificationListResponse(BaseModel):

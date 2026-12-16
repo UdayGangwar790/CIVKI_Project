@@ -32,12 +32,13 @@ async def get_notifications(
     current_user: AuthenticatedUser = Depends(get_current_user),
 ) -> NotificationListResponse:
     try:
-        return await list_user_notifications(
+        result = await list_user_notifications(
             user_id=current_user.user_id,
             page=page,
             page_size=page_size,
             unread_only=unread_only,
         )
+        return result.model_copy(update={"items": [item.for_recipient() for item in result.items]})
     except NotificationDatabaseError:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
@@ -77,7 +78,7 @@ async def mark_one_as_read(
             notification_id=notification_id,
             user_id=current_user.user_id,
         )
-        return MarkReadResponse(success=True, notification=updated)
+        return MarkReadResponse(success=True, notification=updated.for_recipient())
     except NotificationNotFoundError:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,

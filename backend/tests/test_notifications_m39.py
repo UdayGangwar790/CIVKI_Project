@@ -320,7 +320,8 @@ class TestNotificationsM39(unittest.TestCase):
         notif = asyncio.run(trigger_duplicate_detected_notification(case))
         self.assertIsNotNone(notif)
         self.assertEqual(notif.type, "duplicate_detected")
-        self.assertIn("CVKI-20261011-PREV01", notif.message)
+        self.assertNotIn("CVKI-20261011-PREV01", notif.message)
+        self.assertNotIn("matched_reference_id", notif.metadata)
 
     # 12. Status-change notification trigger
     def test_12_status_change_notification(self):

@@ -75,11 +75,11 @@ def calculate_priority_score(
         dup = request.duplicate_analysis
         if dup.classification == "duplicate":
             repeat_score = settings.PRIORITY_WEIGHT_REPEAT
-            reasons.append(f"A similar report may describe the same incident (reference {dup.matched_reference_id}); duplicate classification is not recurrence.")
+            reasons.append("A similar report may describe the same incident. Duplicate classification is not recurrence.")
             evidence.append(f"Duplicate reports detected in vicinity (+{repeat_score} pts)")
         elif dup.classification == "possible_duplicate":
             repeat_score = int(settings.PRIORITY_WEIGHT_REPEAT * 0.66)
-            reasons.append(f"A nearby similar report may describe the same incident (reference {dup.matched_reference_id}); recurrence is evaluated separately.")
+            reasons.append("A nearby similar report may describe the same incident. Recurrence is evaluated separately.")
             evidence.append(f"Possible duplicate report nearby (+{repeat_score} pts)")
         else:
             evidence.append("Complaint verified as unique; no recurring report penalty (+0 pts)")

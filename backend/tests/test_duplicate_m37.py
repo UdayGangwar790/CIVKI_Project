@@ -99,8 +99,9 @@ class TestDuplicateM37(unittest.TestCase):
         self.assertEqual(res.status_code, 200)
         data = res.json()
         self.assertEqual(data["classification"], "duplicate")
-        self.assertEqual(data["matched_reference_id"], "CVKI-20261011-DUP001")
-        self.assertAlmostEqual(data["distance_meters"], 0.0, delta=1.0)
+        self.assertIsNone(data["matched_reference_id"])
+        self.assertIsNone(data["distance_meters"])
+        self.assertIsNone(data["time_difference_hours"])
         self.assertGreaterEqual(data["similarity_score"], 0.82)
         self.assertTrue(data["issue_match"])
 
@@ -125,7 +126,8 @@ class TestDuplicateM37(unittest.TestCase):
         self.assertEqual(res.status_code, 200)
         data = res.json()
         self.assertIn(data["classification"], ["duplicate", "possible_duplicate"])
-        self.assertEqual(data["matched_reference_id"], "CVKI-20261011-DUP002")
+        self.assertIsNone(data["matched_reference_id"])
+        self.assertNotIn("CVKI-20261011-DUP002", res.text)
 
     # 3. Same issue but different location
     def test_03_same_issue_different_location(self):
@@ -294,7 +296,7 @@ class TestDuplicateM37(unittest.TestCase):
         res = self.client.post("/api/v1/complaint/duplicate-check", json=payload, headers=self.auth_headers)
         self.assertEqual(res.status_code, 200)
         data = res.json()
-        self.assertGreater(data["distance_meters"], settings.DUPLICATE_DISTANCE_METERS)
+        self.assertIsNone(data["distance_meters"])
         self.assertNotEqual(data["classification"], "duplicate")
 
     # 11. Missing coordinates

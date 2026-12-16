@@ -23,3 +23,16 @@ class DuplicateCheckResponse(BaseModel):
     issue_match: bool
     reason: str
     method: str = "tfidf_cosine_similarity_with_spatiotemporal_heuristic"
+
+    def for_reporter(self) -> "DuplicateCheckResponse":
+        reason = (
+            "No duplicate was flagged."
+            if self.classification == "unique"
+            else "CVKI flagged a similar report for review."
+        )
+        return self.model_copy(update={
+            "matched_reference_id": None,
+            "distance_meters": None,
+            "time_difference_hours": None,
+            "reason": reason,
+        })

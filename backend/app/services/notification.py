@@ -11,6 +11,7 @@ from pymongo.errors import PyMongoError
 from app.core.database import NOTIFICATIONS_COLLECTION, get_database
 from app.schemas.complaint_case import ComplaintCase
 from app.schemas.notification import (
+    DUPLICATE_NOTIFICATION_MESSAGE,
     Notification,
     NotificationCreate,
     NotificationListResponse,
@@ -395,21 +396,17 @@ async def trigger_duplicate_detected_notification(case: ComplaintCase) -> Option
     if dup_status not in ("possible_duplicate", "duplicate"):
         return None
 
-    matched_ref = case.duplicate_analysis.matched_reference_id
-    ref_desc = f"related case {matched_ref}" if matched_ref else "a nearby similar complaint"
-
     return await create_notification(
         NotificationCreate(
             user_id=case.user_id,
             reference_id=case.reference_id,
             type="duplicate_detected",
             title="Duplicate Report Detected",
-            message=f"Your complaint matches {ref_desc}. Your submission has been preserved to aid municipal consolidation.",
+            message=DUPLICATE_NOTIFICATION_MESSAGE,
             priority="P3",
             metadata={
                 "classification": dup_status,
                 "similarity_score": case.duplicate_analysis.similarity_score,
-                "matched_reference_id": matched_ref,
             },
         )
     )

@@ -10,6 +10,7 @@ from app.models.roles import UserRole
 from app.schemas.knowledge_graph import (
     KnowledgeGraphSubgraph,
     NodeType,
+    RelationType,
     RelationshipExplanationResponse,
 )
 import app.services.complaint_case as complaint_case_module
@@ -27,7 +28,11 @@ _graph_rate_limit = Depends(
 )
 
 
-def _sanitize_subgraph_for_citizen(subgraph: KnowledgeGraphSubgraph) -> KnowledgeGraphSubgraph:
+def _sanitize_subgraph_for_citizen(
+    subgraph: KnowledgeGraphSubgraph,
+    reference_id: str | None = None,
+    matched_ref: str | None = None,
+) -> KnowledgeGraphSubgraph:
     """
     Sanitizes privacy-sensitive user identifiers and private notes from graph nodes and edges
     when requested by citizen roles.
@@ -35,15 +40,22 @@ def _sanitize_subgraph_for_citizen(subgraph: KnowledgeGraphSubgraph) -> Knowledg
     sanitized_nodes = []
     for node in subgraph.nodes:
         # Exclude internal user actor nodes from citizen view or mask them
-        if node.node_type == NodeType.USER_ACTOR:
+        if node.node_type == NodeType.USER_ACTOR or (
+            node.node_type == NodeType.CASE and node.canonical_key != subgraph.root_node_key
+        ):
+            continue
+        if node.canonical_key != subgraph.root_node_key and node.case_references and reference_id not in node.case_references:
             continue
         n_copy = node.model_copy(deep=True)
+        n_copy.case_references = [ref for ref in node.case_references if ref == reference_id]
         # Strip internal PII
         n_copy.metadata.pop("user_id", None)
         n_copy.metadata.pop("email", None)
         n_copy.metadata.pop("phone", None)
         n_copy.metadata.pop("assigned_to_user_id", None)
         n_copy.metadata.pop("internal_notes", None)
+        if matched_ref and matched_ref in n_copy.model_dump_json():
+            continue
         sanitized_nodes.append(n_copy)
 
     sanitized_node_ids = {n.canonical_key for n in sanitized_nodes}
@@ -51,7 +63,13 @@ def _sanitize_subgraph_for_citizen(subgraph: KnowledgeGraphSubgraph) -> Knowledg
     sanitized_edges = []
     for edge in subgraph.edges:
         # If an edge connects to a filtered node, omit it
-        if edge.from_node not in sanitized_node_ids or edge.to_node not in sanitized_node_ids:
+        if (
+            edge.from_node not in sanitized_node_ids
+            or edge.to_node not in sanitized_node_ids
+            or edge.relation_type == RelationType.DUPLICATE_OF
+            or (edge.case_reference is not None and edge.case_reference != reference_id)
+            or (matched_ref is not None and matched_ref in edge.model_dump_json())
+        ):
             continue
         e_copy = edge.model_copy(deep=True)
         e_copy.metadata.pop("user_id", None)
@@ -136,7 +154,8 @@ async def get_case_knowledge_graph(
         )
 
     if current_user.role == UserRole.CITIZEN.value:
-        return _sanitize_subgraph_for_citizen(subgraph)
+        matched_ref = case.duplicate_analysis.matched_reference_id if case.duplicate_analysis else None
+        return _sanitize_subgraph_for_citizen(subgraph, reference_id, matched_ref)
 
     return subgraph
 
@@ -290,6 +309,8 @@ async def explain_relationship(
     # RBAC check: If edge is associated with a specific case
     if current_user.role == UserRole.CITIZEN.value:
         edge = kg_service.repository.get_edge_by_id(edge_id)
+        if edge and edge.relation_type == RelationType.DUPLICATE_OF:
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Relationship details are restricted to staff.")
         if edge and edge.case_reference:
             try:
                 case = await complaint_case_module.get_case(edge.case_reference)
@@ -297,6 +318,12 @@ async def explain_relationship(
                     raise HTTPException(
                         status_code=status.HTTP_403_FORBIDDEN,
                         detail="Citizens cannot inspect relationship details of other citizens' cases.",
+                    )
+                matched_ref = case.duplicate_analysis.matched_reference_id if case.duplicate_analysis else None
+                if matched_ref and matched_ref in explanation.model_dump_json():
+                    raise HTTPException(
+                        status_code=status.HTTP_403_FORBIDDEN,
+                        detail="Relationship details are restricted to staff.",
                     )
             except complaint_case_module.ComplaintCaseNotFoundError:
                 pass
@@ -332,4 +359,16 @@ async def find_related_cases(
         )
 
     kg_service = get_knowledge_graph_service()
-    return kg_service.find_related_cases(reference_id=reference_id, limit=limit)
+    related = kg_service.find_related_cases(reference_id=reference_id, limit=limit)
+    if current_user.role != UserRole.CITIZEN.value:
+        return related
+
+    owned = []
+    for related_ref in related:
+        try:
+            candidate = await complaint_case_module.get_case(related_ref)
+        except complaint_case_module.ComplaintCaseNotFoundError:
+            continue
+        if candidate.user_id == current_user.user_id:
+            owned.append(related_ref)
+    return owned

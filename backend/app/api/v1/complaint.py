@@ -54,6 +54,22 @@ from app.services.report_photo import InvalidReportPhoto, normalize_report_photo
 router = APIRouter()
 
 
+def _case_for_reporter(case: ComplaintCase) -> ComplaintCase:
+    duplicate = case.duplicate_analysis
+    if duplicate is None:
+        return case
+    priority = case.priority_analysis
+    if priority and duplicate.matched_reference_id:
+        reference_note = f" (reference {duplicate.matched_reference_id})"
+        priority = priority.model_copy(update={
+            "reasons": [reason.replace(reference_note, "") for reason in priority.reasons],
+        })
+    return case.model_copy(update={
+        "duplicate_analysis": duplicate.for_reporter(),
+        "priority_analysis": priority,
+    })
+
+
 def _resolve_request_authority(location):
     try:
         return resolve_authority_for_location(location)
@@ -105,7 +121,8 @@ async def check_duplicate_complaint_endpoint(
     current_user: AuthenticatedUser = Depends(get_current_user),
 ) -> DuplicateCheckResponse:
     try:
-        return await check_complaint_duplicate(request, raise_on_db_error=True)
+        result = await check_complaint_duplicate(request, raise_on_db_error=True)
+        return result if current_user.role == "admin" else result.for_reporter()
     except ComplaintCaseDatabaseError:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
@@ -200,7 +217,7 @@ async def _persist_complaint_case(
             )
         except Exception:
             pass
-        return new_case
+        return new_case if current_user.role == "admin" else _case_for_reporter(new_case)
     except (ValueError, UnsupportedIssueError) as exc:
         raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(exc))
     except AuthorityProviderTimeout as exc:
@@ -268,7 +285,7 @@ async def get_complaint_case(
         # Strict user isolation: only the owner can access their case
         if case.user_id != current_user.user_id:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="CVKI case was not found.")
-        return case
+        return case if current_user.role == "admin" else _case_for_reporter(case)
     except ComplaintCaseNotFoundError:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="CVKI case was not found.")
     except ComplaintCaseDatabaseError:
@@ -334,7 +351,8 @@ async def prepare_case_submission(
         case = await get_case(reference_id)
         if case.user_id != current_user.user_id:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="CVKI case was not found.")
-        _, response = await prepare_government_submission(case, user_id=current_user.user_id)
+        submission_case = case if current_user.role == "admin" else _case_for_reporter(case)
+        _, response = await prepare_government_submission(submission_case, user_id=current_user.user_id)
         try:
             from app.services.audit import AuditService
             await AuditService.record_event(
@@ -415,6 +433,17 @@ async def get_complaint_case_provenance(
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="CVKI case was not found.")
         provenance = provenance_engine.generate_case_provenance_chain(case)
         if current_user.role == "citizen":
+            matched_ref = case.duplicate_analysis.matched_reference_id if case.duplicate_analysis else None
+            if matched_ref:
+                visible = [claim for claim in provenance.claims if matched_ref not in claim.model_dump_json()]
+                visible_ids = {claim.evidence_id for claim in visible}
+                provenance = provenance.model_copy(update={
+                    "claims": visible,
+                    "claim_groups": {
+                        kind: [claim for claim in claims if claim.evidence_id in visible_ids]
+                        for kind, claims in provenance.claim_groups.items()
+                    },
+                })
             for claim in provenance.claims:
                 claim.metadata.pop("user_id", None)
                 claim.metadata.pop("email", None)
