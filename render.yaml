@@ -20,8 +20,10 @@ services:
       - key: EXTERNAL_DATA_ENABLED
         value: "false"
       - key: CV_ENABLED
-        value: "false"
-      - key: CV_ONNX_PROVISIONING_SUBJECT
-        value: usr_13eb54154398
+        value: "true"
+      - key: CV_RUNTIME
+        value: onnx
+      - key: MAX_IMAGE_PIXELS
+        value: "16000000"
       - key: NLP_ENABLED
         value: "false"

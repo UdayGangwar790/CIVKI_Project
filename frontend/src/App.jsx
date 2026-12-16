@@ -1288,7 +1288,8 @@ function DetectionWorkspace({ currentUser, onOpenAuth }) {
         <div>
           <h1 id="workspace-title">Report a civic issue</h1>
           <p className="intro-copy">
-            Add the location and select a category. You can attach a photo and run AI analysis for supported issues.
+            Analyze a photo for an open or damaged manhole, a damaged or missing road sign, or road waterlogging.
+            Report garbage overflow or open and blocked drains by choosing the category manually.
           </p>
         </div>
       </div>

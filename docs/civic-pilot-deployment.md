@@ -20,7 +20,9 @@ Reports store a normalized JPEG in the case document for atomic persistence. The
 
 ## AI and launch limits
 
-The public core image omits Torch and Transformers. Run the full requirements in a sufficiently provisioned environment for YOLO and MuRIL. Supply each frozen weight through a private checksum-verified artifact transfer. MuRIL constructs its encoder from the checked-in Google MuRIL configuration at revision `afd9f36c7923d54e97903922ff1b260d091d202f` and loads the original fine-tuned state dict and tokenizer locally. No network download is required during inference.
+The paper pilot runs the original M1.13 three-class detector with ONNX Runtime on the CPU. A checksum-verified export is stored in private Atlas model storage and cached on startup. The original PyTorch checkpoint and its class mapping are preserved. When running locally, use the original PyTorch provider or set `CV_RUNTIME=onnx` with the approved export at `backend/data/models/m113.onnx`.
+
+The public core image omits Torch and Transformers. MuRIL stays available for full local deployments and loads the original fine-tuned state dict and tokenizer from local files. Garbage overflow and open or blocked drains use manual reporting. For the Free instance, the upload limit is 10 MB and 16 megapixels, and annotated AI previews use a maximum dimension of 1,280 pixels.
 
 Render Free idles, has an ephemeral filesystem, and has a 512 MB instance limit. Atlas M0 has a 512 MB storage limit. For this pilot, the expected hosting charge is ₹0 within free quotas. There is no measured billing result until deployment. R2 requires a subscription and can incur overage charges, so the pilot uses no R2 resource.
 

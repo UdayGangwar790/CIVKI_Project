@@ -51,7 +51,6 @@ class Settings(BaseSettings):
     CV_ENABLED: bool = True
     CV_RUNTIME: Literal["pytorch", "onnx"] = "pytorch"
     CV_ONNX_PATH: str = "backend/data/models/m113.onnx"
-    CV_ONNX_PROVISIONING_SUBJECT: str = ""
     NLP_ENABLED: bool = True
     YOLO_DEVICE: str = "cpu"
     YOLO_CONFIDENCE_THRESHOLD: float = 0.25

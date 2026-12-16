@@ -17,6 +17,7 @@
 | Hosted duplicate privacy | Two synthetic citizens reproduced a duplicate on `403f263`. Duplicate check, report creation, case detail, and notifications did not expose the other reporter's case reference. The focused regression suite passed 117 tests, and GitHub CI passed with MongoDB. |
 | Hosted five-category acceptance | Passed draft, save, case details, status, history, and map for all five manual categories after signing in again. English, Hindi, and Hinglish drafts were exercised. Each test report retained `not_submitted` for external submission. |
 | Hosted admin analytics | A scoped, temporary admin account received real Atlas aggregates containing all five categories. The account was restored to `citizen`, and both the admin access probe and analytics returned HTTP 403 after a fresh sign-in. Browser rendering of the admin analytics page remains unverified. |
+| M1.13 CPU export | The frozen PyTorch checkpoint and the ONNX export produced matching classes, counts, box coordinates, and four-decimal confidence for 24 sampled validation images. Local API checks exercised annotated detection, complaint drafting, report creation, case status, history, and map for all three model classes. |
 
 The five-category acceptance run used the following synthetic pilot records.
 
@@ -34,6 +35,6 @@ The exploratory backend run with a MongoDB test double passed 1,141 tests and fa
 
 The deployed Docker build and Atlas persistence passed the hosted smoke checks above. The analytics checks identified a legacy category filter that rejected garbage and drains. Staff case search, maps, analytics, and CSV export now use the report taxonomy for query validation and still accept the legacy `other_civic_issue` bucket. The analytics regression covers the two newly accepted filter values.
 
-AI inference for garbage overflow and open or blocked drains remains pending licensed training data and independent validation. Both categories support manual reports. The default free-tier deployment config disables both frozen inference services to fit the core web/API workload. Public model hosting and measured monthly cost are pending.
+AI inference for garbage overflow and open or blocked drains is deferred until after the paper. Both categories support manual reports. The paper prototype uses the original three-class M1.13 detector. MuRIL remains available in the full local environment. Measured monthly hosting cost is pending.
 
 The isolated `cvki-demo` pilot uses a Render Docker Free service and the `cvki_demo` database on a Free Atlas cluster.

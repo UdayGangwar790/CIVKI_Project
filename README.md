@@ -156,7 +156,7 @@ python backend/tests/benchmark_m12_final.py
 - Daytime bias in the dataset.
 - Rule-based NLP may not handle all contextual slang and dialect variations.
 - Government portal APIs may be unconfigured or unavailable.
-- The free single-service deployment packages the web app and core API with AI disabled.
+- The free paper pilot runs the three-class M1.13 detector with ONNX Runtime. Garbage overflow and open or blocked drains support manual reporting. MuRIL inference is available in the full local setup.
 
 For details, see `docs/m12_known_limitations.md`.
 
@@ -170,6 +170,9 @@ For details, see `docs/m12_known_limitations.md`.
 - API Reference: `docs/m12_api_reference.md`
 - Deployment Guide: `docs/m12_deployment.md`
 - Civic pilot deployment: `docs/civic-pilot-deployment.md`
+- [Civic pilot acceptance and live links](docs/civic-pilot-acceptance.md)
+- [Pilot verification results](docs/civic-pilot-verification.md)
+- [Garbage and drain vision data review](docs/civic-vision-data-review.md)
 - User Guide: `docs/m12_user_guide.md`
 - Developer Guide: `docs/m12_developer_guide.md`
 - Known Limitations: `docs/m12_known_limitations.md`

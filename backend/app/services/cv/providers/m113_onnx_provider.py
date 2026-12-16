@@ -44,6 +44,7 @@ class M113ONNXProvider(M113YOLOProvider):
             if self._session is not None:
                 return True
 
+            import cv2
             import onnxruntime as ort
 
             path = resolve_safe_model_reference(self._weights_reference)
@@ -52,6 +53,7 @@ class M113ONNXProvider(M113YOLOProvider):
             if digest != M113_ONNX_SHA256:
                 raise ModelIntegrityError("M1.13 ONNX artifact checksum does not match the approved export.")
 
+            cv2.setNumThreads(1)
             options = ort.SessionOptions()
             options.intra_op_num_threads = 1
             options.inter_op_num_threads = 1
@@ -77,18 +79,16 @@ class M113ONNXProvider(M113YOLOProvider):
         }
 
     def _predict_boxes(self, image: Image.Image, confidence: float) -> list[tuple[list[float], int, float]]:
+        import cv2
+
         ratio = _INPUT_SIZE / max(image.size)
         width, height = (max(1, round(length * ratio)) for length in image.size)
         pad_x, pad_y = (-width) % _STRIDE, (-height) % _STRIDE
         left, top = pad_x // 2, pad_y // 2
-        # An affine bilinear transform uses the same pixel-center convention as YOLO's resize.
-        resized = image.transform(
-            (width, height), Image.Transform.AFFINE,
-            (image.width / width, 0, 0, 0, image.height / height, 0), Image.Resampling.BILINEAR,
-        )
-        padded = Image.new("RGB", (width + pad_x, height + pad_y), (114, 114, 114))
-        padded.paste(resized, (left, top))
-        tensor = np.ascontiguousarray(np.asarray(padded, dtype=np.float32).transpose(2, 0, 1)[None])
+        resized = cv2.resize(np.asarray(image), (width, height), interpolation=cv2.INTER_LINEAR)
+        padded = cv2.copyMakeBorder(resized, top, pad_y - top, left, pad_x - left,
+                                    cv2.BORDER_CONSTANT, value=(114, 114, 114))
+        tensor = np.ascontiguousarray(padded.transpose(2, 0, 1)[None], dtype=np.float32)
         tensor /= 255
 
         output, = self._session.run(None, {"images": tensor})
