@@ -21,5 +21,7 @@ services:
         value: "false"
       - key: CV_ENABLED
         value: "false"
+      - key: CV_ONNX_PROVISIONING_SUBJECT
+        value: usr_13eb54154398
       - key: NLP_ENABLED
         value: "false"

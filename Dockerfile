@@ -15,7 +15,7 @@ COPY backend/app /app/backend/app
 COPY backend/data/gis/processed /app/backend/data/gis/processed
 COPY backend/data/gis/CVKI_Modinagar_Road_Jurisdiction_FINAL.xlsx backend/data/gis/CVKI_Muradnagar_Road_Jurisdiction_FINAL.xlsx /app/backend/data/gis/
 COPY --from=frontend /frontend/dist /app/frontend/dist
-RUN useradd --system --uid 10001 appuser
+RUN useradd --system --uid 10001 appuser && install -d -o 10001 /app/backend/data/models
 USER 10001
 EXPOSE 10000
 CMD ["sh", "-c", "exec uvicorn app.main:app --host 0.0.0.0 --port \"$PORT\""]

@@ -37,6 +37,7 @@ from app.core.csrf import verify_csrf_token
 from app.core.database import close_mongo_connection, connect_to_mongo
 from app.core.request_limits import RequestBodySizeLimitMiddleware
 from app.core.request_context import RequestContext, current_request_context
+from app.services.cv.m113_artifact import materialize_m113_artifact
 from app.services.cv.runtime import cv_runtime_service
 from starlette.concurrency import run_in_threadpool
 from app.services import authority_bootstrap
@@ -61,16 +62,6 @@ async def lifespan(app: FastAPI):
     """
     logger.info("Initializing CVKI backend services...")
 
-    load_success = settings.CV_ENABLED and await run_in_threadpool(lambda: cv_runtime_service.is_loaded)
-
-    if load_success:
-        logger.info("YOLO model initialized and ready for requests.")
-    elif settings.CV_ENABLED:
-        logger.warning(
-            "YOLO model failed to load during startup. "
-            "Model status endpoint will report 503 Service Unavailable."
-        )
-
     db_success = await connect_to_mongo()
 
     if db_success:
@@ -82,6 +73,17 @@ async def lifespan(app: FastAPI):
             "MongoDB persistence layer failed to connect during startup. "
             "Complaint case endpoints will report 503 Service Unavailable."
         )
+
+    if settings.CV_ENABLED:
+        if settings.CV_RUNTIME == "onnx":
+            try:
+                await materialize_m113_artifact()
+            except Exception as exc:
+                logger.error("Could not prepare the pinned M1.13 artifact (%s).", type(exc).__name__)
+        if await run_in_threadpool(lambda: cv_runtime_service.is_loaded):
+            logger.info("YOLO model initialized and ready for requests.")
+        else:
+            logger.warning("YOLO model failed to load during startup.")
 
     try:
         yield

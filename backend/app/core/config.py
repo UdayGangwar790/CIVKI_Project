@@ -1,7 +1,7 @@
 ﻿import os
 import secrets
 from pathlib import Path
-from typing import Optional
+from typing import Literal, Optional
 
 from pydantic import Field, model_validator
 from pydantic_settings import BaseSettings
@@ -49,6 +49,9 @@ class Settings(BaseSettings):
     YOLO_MODEL_PATH: str = "ai/computer_vision/computer_vision/training/runs/yolov8n_m1_13/weights/best.pt"
     YOLO_MODEL_VERSION: str = "M1.13-yolov8n"
     CV_ENABLED: bool = True
+    CV_RUNTIME: Literal["pytorch", "onnx"] = "pytorch"
+    CV_ONNX_PATH: str = "backend/data/models/m113.onnx"
+    CV_ONNX_PROVISIONING_SUBJECT: str = ""
     NLP_ENABLED: bool = True
     YOLO_DEVICE: str = "cpu"
     YOLO_CONFIDENCE_THRESHOLD: float = 0.25

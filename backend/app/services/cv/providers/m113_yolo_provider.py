@@ -232,68 +232,37 @@ class M113YOLOProvider(CVInferenceProvider):
 
         start_time = time.perf_counter()
 
-        # 2. Execute inference under model execution lock
+        # Execute inference under the same lock used for provider lifecycle changes.
         with self._lock:
-            native_results = self._model(
-                pil_image,
-                conf=effective_conf,
-                device=settings.YOLO_DEVICE,
-                verbose=False,
-            )
+            detections = self._predict_boxes(pil_image, effective_conf)
 
         duration_ms = (time.perf_counter() - start_time) * 1000.0
 
-        # 3. Standardize detections
         standard_detections: list[StandardDetection] = []
-        for result in native_results:
-            if result.boxes is None:
+        for coords, class_id, confidence in detections:
+            if confidence < effective_conf:
                 continue
-
-            boxes = result.boxes.xyxy.cpu().tolist()
-            class_ids = result.boxes.cls.cpu().tolist()
-            confidences = result.boxes.conf.cpu().tolist()
-
-            for coords, cid_float, conf_float in zip(boxes, class_ids, confidences):
-                confidence = float(conf_float)
-                if confidence < effective_conf:
-                    continue
-
-                raw_x1, raw_y1, raw_x2, raw_y2 = coords
-                x1 = max(0, min(int(round(raw_x1)), image_width))
-                y1 = max(0, min(int(round(raw_y1)), image_height))
-                x2 = max(0, min(int(round(raw_x2)), image_width))
-                y2 = max(0, min(int(round(raw_y2)), image_height))
-
-                # Normalize safely
-                norm_x1 = round(x1 / image_width, 4) if image_width > 0 else 0.0
-                norm_y1 = round(y1 / image_height, 4) if image_height > 0 else 0.0
-                norm_x2 = round(x2 / image_width, 4) if image_width > 0 else 0.0
-                norm_y2 = round(y2 / image_height, 4) if image_height > 0 else 0.0
-
-                bbox = StandardBoundingBox(
+            raw_x1, raw_y1, raw_x2, raw_y2 = coords
+            x1 = max(0, min(int(round(raw_x1)), image_width))
+            y1 = max(0, min(int(round(raw_y1)), image_height))
+            x2 = max(0, min(int(round(raw_x2)), image_width))
+            y2 = max(0, min(int(round(raw_y2)), image_height))
+            standard_detections.append(StandardDetection(
+                class_id=class_id,
+                class_name=self._class_names.get(class_id, "unknown"),
+                confidence=round(confidence, 4),
+                bbox=StandardBoundingBox(
                     x1=x1,
                     y1=y1,
                     x2=x2,
                     y2=y2,
-                    norm_x1=norm_x1,
-                    norm_y1=norm_y1,
-                    norm_x2=norm_x2,
-                    norm_y2=norm_y2,
-                )
-
-                class_id = int(cid_float)
-                class_name = self._class_names.get(class_id, "unknown")
-
-                standard_detections.append(
-                    StandardDetection(
-                        class_id=class_id,
-                        class_name=class_name,
-                        confidence=round(confidence, 4),
-                        bbox=bbox,
-                        category="road_hazard",
-                        metadata={},
-                    )
-                )
+                    norm_x1=round(x1 / image_width, 4),
+                    norm_y1=round(y1 / image_height, 4),
+                    norm_x2=round(x2 / image_width, 4),
+                    norm_y2=round(y2 / image_height, 4),
+                ),
+                category="road_hazard",
+            ))
 
         return StandardDetectionResult(
             success=True,
@@ -309,12 +278,25 @@ class M113YOLOProvider(CVInferenceProvider):
             image_width=image_width,
             image_height=image_height,
             confidence_threshold=effective_conf,
-            provider_metadata={
-                "device": settings.YOLO_DEVICE,
-                "framework": "ultralytics_yolo",
-                "weights_reference": self._weights_reference,
-            },
+            provider_metadata=self._execution_metadata(),
         )
+
+    def _predict_boxes(self, image: Image.Image, confidence: float) -> list[tuple[list[float], int, float]]:
+        results = self._model(image, conf=confidence, device=settings.YOLO_DEVICE, verbose=False)
+        return [
+            (coordinates, int(class_id), float(score))
+            for result in results if result.boxes is not None
+            for coordinates, class_id, score in zip(
+                result.boxes.xyxy.cpu().tolist(), result.boxes.cls.cpu().tolist(), result.boxes.conf.cpu().tolist(),
+            )
+        ]
+
+    def _execution_metadata(self) -> dict[str, Any]:
+        return {
+            "device": settings.YOLO_DEVICE,
+            "framework": "ultralytics_yolo",
+            "weights_reference": self._weights_reference,
+        }
 
     def shutdown(self) -> None:
         """Releases underlying model resources and memory."""

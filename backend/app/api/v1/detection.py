@@ -3,19 +3,44 @@ from io import BytesIO
 import logging
 import warnings
 
-from fastapi import APIRouter, Depends, File, HTTPException, UploadFile, status
+from fastapi import APIRouter, Depends, File, HTTPException, Request, Response, UploadFile, status
 from PIL import Image, UnidentifiedImageError
 from starlette.concurrency import run_in_threadpool
 
+from app.api.deps import AuthenticatedUser, get_current_user
 from app.core.config import settings
+from app.core.database import get_database
 from app.core.rate_limit import rate_limit_dependency
 from app.schemas.detection import DetectionResponse
+from app.services.cv.m113_artifact import COLLECTION, verify_artifact
+from app.services.cv.model_registry import ModelIntegrityError
+from app.services.cv.providers.m113_onnx_provider import M113_ONNX_SHA256
 from app.services.cv.runtime import ModelUnavailableError, cv_runtime_service
 
 router = APIRouter()
 logger = logging.getLogger("cvki.api.detection")
 _SUPPORTED_IMAGE_FORMATS = {"JPEG", "PNG", "WEBP"}
 _inference_slot = asyncio.Semaphore(1)
+
+
+@router.put("/provision-m113", status_code=204, include_in_schema=False)
+async def provision_m113(request: Request, user: AuthenticatedUser = Depends(get_current_user)) -> Response:
+    if not settings.CV_ONNX_PROVISIONING_SUBJECT or settings.CV_ONNX_PROVISIONING_SUBJECT != user.user_id:
+        raise HTTPException(404)
+
+    payload = await request.body()
+    try:
+        verify_artifact(payload)
+    except ModelIntegrityError as exc:
+        raise HTTPException(422, str(exc)) from exc
+
+    database = get_database()
+    if database is None:
+        raise HTTPException(503, "Private model storage is unavailable.")
+    await database[COLLECTION].update_one(
+        {"_id": M113_ONNX_SHA256}, {"$setOnInsert": {"data": payload}}, upsert=True,
+    )
+    return Response(status_code=204)
 
 
 @router.post(

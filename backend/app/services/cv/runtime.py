@@ -25,7 +25,8 @@ from app.services.cv.base_provider import (
     StandardDetectionResult,
 )
 from app.services.cv.model_registry import ModelRegistry, model_registry
-from app.services.cv.providers.m113_yolo_provider import M113YOLOProvider
+from app.services.cv.providers.m113_onnx_provider import M113ONNXProvider
+from app.services.cv.providers.m113_yolo_provider import M1_13_MODEL_ID, M113YOLOProvider
 from app.services.cv.renderer import render_annotated_png_data_url
 
 logger = logging.getLogger("cvki.services.cv.runtime")
@@ -55,6 +56,7 @@ class ProviderResolver:
         # Register server-side approved providers
         self.register_provider_factory("m113_yolo_provider", lambda: M113YOLOProvider())
         self.register_provider_factory("yolov8_provider", lambda: M113YOLOProvider())
+        self.register_provider_factory("m113_onnx_provider", M113ONNXProvider)
 
     def register_provider_factory(
         self,
@@ -143,6 +145,8 @@ class CVInferenceService:
                     raise ModelUnavailableError("No active computer vision model registered in registry.")
 
             provider_id = active_model.provider_id or "m113_yolo_provider"
+            if active_model.model_id == M1_13_MODEL_ID and settings.CV_RUNTIME == "onnx":
+                provider_id = "m113_onnx_provider"
 
             # 2. Resolve approved provider
             provider = self._resolver.resolve_provider(provider_id)
@@ -221,7 +225,8 @@ class CVInferenceService:
         """
         req = InferenceRequest(image=image, confidence_override=confidence_override)
         result = self.infer(req)
-        annotated_data_url = render_annotated_png_data_url(image, result.detections)
+        max_dimension = 1280 if result.provider_id == "m113_onnx_provider" else None
+        annotated_data_url = render_annotated_png_data_url(image, result.detections, max_dimension=max_dimension)
         return result, annotated_data_url
 
     def predict_legacy_dict(
