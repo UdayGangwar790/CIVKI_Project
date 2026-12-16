@@ -12,6 +12,7 @@ from app.services.map_case import get_map_cases
 from app.services.civic_intelligence import get_case_intelligence
 from app.services.complaint_case import ComplaintCaseDatabaseError, ComplaintCaseNotFoundError
 from app.core.query_validation import validate_iso_date_range
+from app.services.complaint import CASE_ISSUE_FILTER_PATTERN
 
 router = APIRouter()
 
@@ -142,7 +143,7 @@ def list_official_authority_sources(
     summary="Get assigned cases for operational authority map",
 )
 async def get_authority_map_cases_endpoint(
-    issue: Optional[str] = Query(None, pattern="^(open_damaged_manhole|damaged_missing_road_sign|road_waterlogging|other_civic_issue)$", description="Filter by issue category"),
+    issue: Optional[str] = Query(None, pattern=CASE_ISSUE_FILTER_PATTERN, description="Filter by issue category"),
     priority: Optional[str] = Query(None, pattern="^(P1|P2|P3|P4)$", description="Filter by priority level"),
     case_status: Optional[str] = Query(None, alias="status", pattern="^(draft|submitted_to_cvki|under_review|assigned|in_progress|resolved|closed)$", description="Filter by status"),
     city: Optional[str] = Query(None, max_length=200, description="Filter by city"),

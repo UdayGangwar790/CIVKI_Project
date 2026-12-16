@@ -158,6 +158,20 @@ class TestAnalyticsM47(unittest.TestCase):
         self.assertEqual(data["summary"]["total_cases"], 1)
         self.assertIn("engineering prioritization baseline", data["disclaimer"])
 
+    def test_manual_categories_can_filter_analytics(self):
+        self.cases_col.insert_many([
+            _build_analytics_case("CVKI-AN-GARBAGE", issue_class="garbage_overflow"),
+            _build_analytics_case("CVKI-AN-DRAIN", issue_class="open_blocked_drain"),
+        ])
+        headers = {"Authorization": f"Bearer {self.admin_token}"}
+        for issue in ("garbage_overflow", "open_blocked_drain"):
+            with self.subTest(issue=issue):
+                response = self.client.get("/api/v1/admin/analytics", params={"issue": issue}, headers=headers)
+                self.assertEqual(response.status_code, 200, response.text)
+                data = response.json()
+                self.assertEqual(data["summary"]["total_cases"], 1)
+                self.assertEqual([item["key"] for item in data["issue_distribution"]], [issue])
+
     # --- Test 2: Unauthenticated request rejected (401) ---
     def test_02_unauthenticated_rejected(self):
         resp = self.client.get("/api/v1/admin/analytics")

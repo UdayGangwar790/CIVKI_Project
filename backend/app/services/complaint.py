@@ -67,6 +67,9 @@ ISSUE_DEFINITIONS = {
     ),
 }
 
+# The legacy bucket remains available for filtering stored reports.
+CASE_ISSUE_FILTER_PATTERN = f"^({'|'.join((*ISSUE_DEFINITIONS, 'other_civic_issue'))})$"
+
 
 def get_issue_definition(category: str, subcategory: str | None, source: str = "manual") -> IssueDefinition:
     definition = ISSUE_DEFINITIONS.get(category)

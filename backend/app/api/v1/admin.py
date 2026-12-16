@@ -38,6 +38,7 @@ from app.services.civic_intelligence import get_case_intelligence
 from app.core.config import settings
 from app.core.rate_limit import rate_limit_dependency
 from app.core.query_validation import validate_iso_date_range
+from app.services.complaint import CASE_ISSUE_FILTER_PATTERN
 
 router = APIRouter()
 _expensive_search_limit = Depends(
@@ -101,7 +102,7 @@ async def dashboard_summary_endpoint(
 async def list_admin_cases_endpoint(
     search: Optional[str] = Query(None, max_length=200, description="Search term across reference, road, city, title"),
     priority: Optional[str] = Query(None, pattern="^(P1|P2|P3|P4)$", description="Filter by priority level (P1, P2, P3, P4)"),
-    issue: Optional[str] = Query(None, pattern="^(open_damaged_manhole|damaged_missing_road_sign|road_waterlogging|other_civic_issue)$", description="Filter by issue class name"),
+    issue: Optional[str] = Query(None, pattern=CASE_ISSUE_FILTER_PATTERN, description="Filter by issue class name"),
     case_status: Optional[str] = Query(None, alias="status", pattern="^(draft|submitted_to_cvki|under_review|assigned|in_progress|resolved|closed)$", description="Filter by case status"),
     assignment: Optional[str] = Query(None, pattern="^(assigned|unassigned)$", description="Filter by assignment state"),
     duplicate: Optional[str] = Query(None, pattern="^(unique|possible_duplicate|duplicate)$", description="Filter by duplicate classification"),
@@ -315,7 +316,7 @@ async def admin_update_case_status_endpoint(
     dependencies=[_expensive_search_limit],
 )
 async def get_admin_map_cases_endpoint(
-    issue: Optional[str] = Query(None, pattern="^(open_damaged_manhole|damaged_missing_road_sign|road_waterlogging|other_civic_issue)$", description="Filter by issue category"),
+    issue: Optional[str] = Query(None, pattern=CASE_ISSUE_FILTER_PATTERN, description="Filter by issue category"),
     priority: Optional[str] = Query(None, pattern="^(P1|P2|P3|P4)$", description="Filter by priority level"),
     case_status: Optional[str] = Query(None, alias="status", pattern="^(draft|submitted_to_cvki|under_review|assigned|in_progress|resolved|closed)$", description="Filter by status"),
     city: Optional[str] = Query(None, max_length=200, description="Filter by city"),
@@ -360,7 +361,7 @@ async def get_admin_map_cases_endpoint(
     dependencies=[_expensive_search_limit],
 )
 async def admin_operational_analytics_endpoint(
-    issue: Optional[str] = Query(None, pattern="^(open_damaged_manhole|damaged_missing_road_sign|road_waterlogging|other_civic_issue)$", description="Filter by issue class name"),
+    issue: Optional[str] = Query(None, pattern=CASE_ISSUE_FILTER_PATTERN, description="Filter by issue class name"),
     priority: Optional[str] = Query(None, pattern="^(P1|P2|P3|P4)$", description="Filter by priority level"),
     case_status: Optional[str] = Query(None, alias="status", pattern="^(draft|submitted_to_cvki|under_review|assigned|in_progress|resolved|closed)$", description="Filter by status"),
     city: Optional[str] = Query(None, max_length=200, description="Filter by city"),
@@ -395,7 +396,7 @@ async def admin_operational_analytics_endpoint(
     dependencies=[_expensive_search_limit],
 )
 async def export_operational_analytics_csv(
-    issue: Optional[str] = Query(None, pattern="^(open_damaged_manhole|damaged_missing_road_sign|road_waterlogging|other_civic_issue)$"),
+    issue: Optional[str] = Query(None, pattern=CASE_ISSUE_FILTER_PATTERN),
     priority: Optional[str] = Query(None, pattern="^(P1|P2|P3|P4)$"),
     case_status: Optional[str] = Query(None, alias="status", pattern="^(draft|submitted_to_cvki|under_review|assigned|in_progress|resolved|closed)$"),
     city: Optional[str] = Query(None, max_length=200),
