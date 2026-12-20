@@ -70,7 +70,7 @@ export function ProfilePage({ user, onUpdated, onPasswordChanged }) {
       <form className="civic-card civic-form" onSubmit={saveProfile}>
         <h2>{t("Personal details")}</h2>
         <ProfileInputs user={user} required />
-        {profileMessage && <p role={profileError ? 'alert' : 'status'}>{profileMessage}</p>}
+        {profileMessage && <p role={profileError ? 'alert' : 'status'}>{t(profileMessage)}</p>}
         <button className="civic-button civic-button-primary" disabled={savingProfile}>{savingProfile ? t("Saving…") : t("Save profile")}</button>
       </form>
       <form className="civic-card civic-form" onSubmit={savePassword}>
@@ -79,7 +79,7 @@ export function ProfilePage({ user, onUpdated, onPasswordChanged }) {
         <label className="form-label">{t("Current password")}<input className="form-input" type="password" name="current_password" autoComplete="current-password" maxLength={128} required /></label>
         <label className="form-label">{t("New password")}<input className="form-input" type="password" name="new_password" autoComplete="new-password" minLength={8} maxLength={72} required /></label>
         <label className="form-label">{t("Confirm new password")}<input className="form-input" type="password" name="confirm_password" autoComplete="new-password" minLength={8} maxLength={72} required /></label>
-        {passwordError && <p role="alert">{passwordError}</p>}
+        {passwordError && <p role="alert">{t(passwordError)}</p>}
         <button className="civic-button civic-button-primary" disabled={savingPassword}>{savingPassword ? t("Saving…") : t("Update password")}</button>
       </form>
     </div>

@@ -336,8 +336,33 @@ function AuthModal({ initialMode, onClose, onSuccess, inline = false }) {
   );
 }
 
+function formatNotification(notification, t, language) {
+  if (language === "en") return { title: notification.title, message: notification.message };
+  const reference = notification.reference_id;
+  const metadata = notification.metadata || {};
+  if (notification.type === 'case_created' && reference) {
+    return { title: t('Case Created') + ' · ' + reference, message: t('Your CVKI case has been created successfully.') };
+  }
+  if (notification.type === 'duplicate_detected') {
+    return { title: t(notification.title), message: t(notification.message) };
+  }
+  if (notification.type === 'case_status_changed' && metadata.old_status && metadata.new_status) {
+    return {
+      title: t('Case Status Updated') + (reference ? ' · ' + reference : ''),
+      message: t('Status changed from') + ' ' + t(metadata.old_status.replaceAll('_', ' ')) + ' ' + t('to') + ' ' + t(metadata.new_status.replaceAll('_', ' ')),
+    };
+  }
+  if (notification.type === 'priority_assigned' && metadata.priority_level) {
+    return {
+      title: t('Priority Assigned') + ' · ' + metadata.priority_level,
+      message: t('Case priority and risk') + ' · ' + metadata.priority_level + ' / ' + t(metadata.risk_level || '') + (reference ? ' · ' + reference : ''),
+    };
+  }
+  return { title: t(notification.title), message: t(notification.message) };
+}
+
 function NotificationDropdown({ currentUser, onSelectCase }) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const [isOpen, setIsOpen] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
   const [notifications, setNotifications] = useState([]);
@@ -438,7 +463,7 @@ function NotificationDropdown({ currentUser, onSelectCase }) {
       {isOpen && (
         <div className="notif-dropdown">
           <div className="notif-dropdown-header">
-            <h4>{t("Notifications") + " "}{unreadCount > 0 && `(${unreadCount} new)`}</h4>
+            <h4>{t("Notifications") + " "}{unreadCount > 0 && `(${unreadCount} ${t("new")})`}</h4>
             {notifications.some((n) => !n.is_read) && (
               <button
                 type="button"
@@ -461,20 +486,22 @@ function NotificationDropdown({ currentUser, onSelectCase }) {
             <div className="notif-empty">{t("No notifications yet.")}</div>
           ) : (
             <ul className="notif-list">
-              {notifications.map((notif) => (
+              {notifications.map((notif) => {
+                const localized = formatNotification(notif, t, language);
+                return (
                 <li
                   key={notif.notification_id}
                   className={`notif-item ${!notif.is_read ? 'unread' : ''}`}
                   onClick={() => handleItemClick(notif)}
                 >
                   <div className="notif-item-top">
-                    <span className="notif-type-tag">{notif.type?.replaceAll('_', ' ')}</span>
+                    <span className="notif-type-tag">{t(notif.type?.replaceAll('_', ' '))}</span>
                     <span className={`priority-badge-tag ${notif.priority?.toLowerCase() || 'p3'}`} style={{ fontSize: '9px', padding: '1px 4px' }}>
                       {notif.priority}
                     </span>
                   </div>
-                  <h5 className="notif-item-title">{notif.title}</h5>
-                  <p className="notif-item-message">{notif.message}</p>
+                  <h5 className="notif-item-title">{localized.title}</h5>
+                  <p className="notif-item-message">{localized.message}</p>
                   <div className="notif-item-bottom">
                     <span>{formatDate(notif.created_at)}</span>
                     {!notif.is_read && (
@@ -486,7 +513,7 @@ function NotificationDropdown({ currentUser, onSelectCase }) {
                     )}
                   </div>
                 </li>
-              ))}
+              ); })}
             </ul>
           )}
         </div>
@@ -496,6 +523,7 @@ function NotificationDropdown({ currentUser, onSelectCase }) {
 }
 
 function LifecycleProgressBar({ currentStatus }) {
+  const { t } = useLanguage();
   const steps = [
     { key: 'submitted_to_cvki', label: 'Submitted' },
     { key: 'assigned', label: 'Assigned' },
@@ -534,7 +562,7 @@ function LifecycleProgressBar({ currentStatus }) {
             <div className="timeline-dot">
               {isCompleted ? <CheckCircle2 size={13} /> : index + 1}
             </div>
-            <span className="timeline-label">{st.label}</span>
+            <span className="timeline-label">{t(st.label)}</span>
           </div>
         );
       })}
@@ -638,7 +666,7 @@ function CaseDetailModal({ referenceId, onClose }) {
           <div className="case-detail-content">
             <div className="detail-hero">
               <span className="case-ref-chip">{caseData.reference_id}</span>
-              <span className="status-badge">{caseData.status ? caseData.status.replaceAll('_', ' ') : t("Submitted to CVKI")}</span>
+              <span className="status-badge">{caseData.status ? t(caseData.status.replaceAll('_', ' ')) : t("Submitted to CVKI")}</span>
             </div>
 
             <LifecycleProgressBar currentStatus={caseData.status} />
@@ -836,7 +864,7 @@ function CaseDetailModal({ referenceId, onClose }) {
                   <CheckCircle2 size={12} />{" " + t("CVKI Case: Submitted to CVKI")}</span>
                 <span className="gov-pill external-status">
                   <AlertCircle size={12} />{" " + t("Government Submission: Not Submitted")}</span>
-                <span className={`gov-pill readiness-${readiness?.readiness_status || caseData.government_submission?.readiness_status || 'idle'}`}>{t("Readiness:") + " "}{formatReadinessStatus(readiness?.readiness_status || caseData.government_submission?.readiness_status)}
+                <span className={`gov-pill readiness-${readiness?.readiness_status || caseData.government_submission?.readiness_status || 'idle'}`}>{t("Readiness:") + " "}{t(formatReadinessStatus(readiness?.readiness_status || caseData.government_submission?.readiness_status))}
                 </span>
               </div>
 
@@ -1948,9 +1976,9 @@ function MyComplaintsView({ currentUser, onOpenAuth, onLogout, dashboard = false
                 <div className="case-card-meta">
                   <div className="status-pill-group">
                     <span className="status-pill submitted">
-                      {formatReadinessStatus(c.status)}
+                      {t(formatReadinessStatus(c.status))}
                     </span>
-                    <span className="status-pill external-not-submitted">{t("Government Submission:") + " "}{formatReadinessStatus(c.external_submission_status)}
+                    <span className="status-pill external-not-submitted">{t("Government Submission:") + " "}{t(formatReadinessStatus(c.external_submission_status))}
                     </span>
                   </div>
                   <button
@@ -2233,7 +2261,7 @@ function AdminCaseDetailModal({ referenceId, onClose, onAssignmentChanged }) {
                   <Clock size={18} />
                   <h4>{t("Status Workflow & Lifecycle Transition (M4.5)")}</h4>
                 </div>
-                <span className="status-chip font-bold">{caseData.status}</span>
+                <span className="status-chip font-bold">{t(caseData.status?.replaceAll("_", " "))}</span>
               </div>
 
               {caseData.status === 'closed' ? (
@@ -2393,11 +2421,11 @@ function AdminCaseDetailModal({ referenceId, onClose, onAssignmentChanged }) {
                   </div>
                   <div className="detail-row">
                     <span className="detail-key">{t("Reported Severity:")}</span>
-                    <span className="detail-val">{caseData.issue.severity}</span>
+                    <span className="detail-val">{t(caseData.issue.severity)}</span>
                   </div>
                   <div className="detail-row">
                     <span className="detail-key">{t("Status:")}</span>
-                    <span className="detail-val"><strong className="status-chip">{caseData.status}</strong></span>
+                    <span className="detail-val"><strong className="status-chip">{t(caseData.status?.replaceAll("_", " "))}</strong></span>
                   </div>
                 </div>
 
@@ -3875,7 +3903,7 @@ function AuthorityCaseSummaryModal({ caseData, onClose }) {
             <div className="admin-section-box">
               <h4>{t("Assigned case")}</h4>
               <p><strong>{t("Issue:")}</strong> {caseData.issue_label || caseData.issue}</p>
-              <p><strong>{t("Status:")}</strong> {formatReadinessStatus(caseData.status)}</p>
+              <p><strong>{t("Status:")}</strong> {t(formatReadinessStatus(caseData.status))}</p>
               <p><strong>{t("Priority:")}</strong> {caseData.priority || 'Unavailable'}</p>
               <p><strong>{t("Location:")}</strong> {formatLocationSummary([caseData.road, caseData.city].filter(Boolean).join(', '))}</p>
               <p><strong>{t("Coordinates:")}</strong> {caseData.latitude}, {caseData.longitude}</p>

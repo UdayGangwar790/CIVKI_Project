@@ -42,7 +42,7 @@ export function LanguageProvider({ children }) {
     return () => { cancelled = true; };
   }, [language]);
   const t = value => typeof value === 'string' && catalog.code === language
-    ? catalog.messages[value] ?? value : value;
+    ? catalog.messages[value] ?? catalog.messages[value.toLowerCase().replaceAll("_", " ")] ?? value : value;
   return <Context.Provider value={{ language, setLanguage, t }}>{children}</Context.Provider>;
 }
 export const useLanguage = () => useContext(Context);
