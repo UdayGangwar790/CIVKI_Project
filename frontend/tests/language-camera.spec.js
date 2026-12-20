@@ -250,3 +250,78 @@ test('a disconnected camera releases its stream and preserves the upload fallbac
   expect(await page.evaluate(() => window.activeCamera.getTracks().every(track => track.readyState === 'ended'))).toBe(true);
   await expect(page.locator('#image-upload')).toBeEnabled();
 });
+
+test('report generation cannot race with a replacement inspection photo', async ({ page }) => {
+  let finishDraft;
+  let draftRequested = false;
+  const blockedDraft = new Promise(resolve => { finishDraft = resolve; });
+  await mockApi(page);
+  await page.route('**/api/v1/complaint/draft', async route => {
+    draftRequested = true;
+    await blockedDraft;
+    await route.fulfill({ json: { issue_label: 'Manhole', severity: 'high', authority_status: 'unresolved', title: 'Test title', description: 'Test description', draft_text: 'Test description', language: 'en' } });
+  });
+  await page.route('**/api/v1/nlp/analyze', route => route.fulfill({ status: 503, json: {} }));
+  await page.goto('/report');
+  const input = page.locator('#image-upload');
+  await input.setInputFiles({ name: 'test.png', mimeType: 'image/png', buffer: png });
+  await page.getByLabel('Issue category').selectOption('open_damaged_manhole');
+  await page.getByRole('button', { name: 'Prepare report draft' }).click();
+  await expect.poll(() => draftRequested).toBe(true);
+  await expect(input).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Capture using camera' })).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Analyze image' })).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Reset inspection' })).toBeDisabled();
+  finishDraft();
+  await expect(page.getByRole('textbox', { name: 'Editable complaint title' })).toHaveValue('Test title');
+  await expect(input).toBeEnabled();
+  await input.setInputFiles({ name: 'replacement.png', mimeType: 'image/png', buffer: png });
+  await expect(page.getByRole('textbox', { name: 'Editable complaint title' })).toHaveCount(0);
+});
+
+test('staff dashboard and authority workflow render and send the expected status transitions', async ({ page }) => {
+  let role = 'admin';
+  let status = 'assigned';
+  const transitions = [];
+  const summary = { total_cases: 1, open_cases: 1, resolved_cases: 0, unassigned_cases: 0 };
+  const analytics = { summary, resolution_metrics: { resolution_rate_pct: 0 }, issue_distribution: [], severity_distribution: [], priority_distribution: [], status_distribution: [], city_distribution: [], duplicate_distribution: [], time_series: [], hotspots: [] };
+  const caseItem = { reference_id: 'CVKI-QA-001', issue: 'open_damaged_manhole', issue_label: 'Manhole', road: 'Test Road', city: 'Test City', latitude: 28.83, longitude: 77.54, priority: 'P2' };
+  await page.route('**/api/**', async route => {
+    const path = new URL(route.request().url()).pathname;
+    if (path.endsWith('/auth/me')) return route.fulfill({ json: { user_id: 'staff-qa', email: 'staff@example.test', role, preferred_language: 'en' } });
+    if (path.endsWith('/dashboard/summary')) return route.fulfill({ json: summary });
+    if (path.endsWith('/admin/cases')) return route.fulfill({ json: { items: [], total: 0, pages: 1 } });
+    if (path.endsWith('/admin/analytics')) return route.fulfill({ json: analytics });
+    if (path.endsWith('/admin/analytics/export')) return route.fulfill({ contentType: 'text/csv', body: 'category,count\nmanhole,1\n' });
+    if (path.endsWith('/authority/map/cases')) return route.fulfill({ json: { mapped_cases: [{ ...caseItem, status }], total_matching: 1 } });
+    if (path.endsWith('/cases/CVKI-QA-001/status') && route.request().method() === 'PATCH') {
+      const payload = route.request().postDataJSON();
+      status = payload.status;
+      transitions.push(payload);
+      return route.fulfill({ json: { status } });
+    }
+    return route.fulfill({ json: {} });
+  });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/admin');
+  await expect(page.getByRole('heading', { name: 'Operational Administration & Case Routing' })).toBeVisible();
+  await expect(page.locator('.kpi-card').first()).toContainText('1');
+  await page.goto('/analytics');
+  await expect(page.getByRole('heading', { name: 'Report analytics' })).toBeVisible();
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Export Clean CSV' }).click();
+  expect((await download).suggestedFilename()).toBe('cvki_operational_analytics.csv');
+  role = 'authority';
+  await page.goto('/authority');
+  await expect(page.getByRole('heading', { name: 'Assigned Field Cases & Remediation Workflow' })).toBeVisible();
+  await expect(page.getByText(caseItem.reference_id)).toBeVisible();
+  page.on('dialog', dialog => dialog.type() === 'prompt' ? dialog.accept('Synthetic QA observation') : dialog.accept());
+  await page.getByRole('button', { name: 'Start Work' }).click();
+  await expect(page.getByRole('button', { name: 'Mark Resolved' })).toBeVisible();
+  await page.getByRole('button', { name: 'Mark Resolved' }).click();
+  await expect(page.locator('.success-banner')).toContainText('resolved');
+  expect(transitions.map(transition => transition.status)).toEqual(['in_progress', 'resolved']);
+  expect(transitions[1].resolution_evidence).toBe('Synthetic QA observation');
+  await page.goto('/admin');
+  await expect(page.getByRole('heading', { name: 'Access Denied' })).toBeVisible();
+});

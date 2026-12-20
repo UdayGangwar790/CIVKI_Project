@@ -1015,6 +1015,8 @@ function DetectionWorkspace({ currentUser, onOpenAuth }) {
   const [liveIntelligence, setLiveIntelligence] = useState(null);
   const [isLoadingIntelligence, setIsLoadingIntelligence] = useState(false);
   const [intelligenceWarning, setIntelligenceWarning] = useState('');
+  const intelligenceRequest = useRef(0);
+  const reportBusy = isAnalyzing || isGeneratingComplaint || isCreatingCase;
   const selectedIssue = issueCategories.find((issue) => issue.id === category);
   const strongestDetection = result?.detections.reduce((best, current) => (
     !best || current.confidence > best.confidence ? current : best
@@ -1040,6 +1042,8 @@ function DetectionWorkspace({ currentUser, onOpenAuth }) {
   }, [previewUrl]);
 
   function handleFileChange(event) {
+    intelligenceRequest.current++;
+    setIsLoadingIntelligence(false);
     setCameraOpen(false);
     const file = event.target.files?.[0] || null;
     const validationError = validateFile(file);
@@ -1071,6 +1075,7 @@ function DetectionWorkspace({ currentUser, onOpenAuth }) {
   }
 
   function resetWorkspace() {
+    intelligenceRequest.current++;
     setCameraOpen(false);
     setSelectedFile(null);
     setResult(null);
@@ -1098,6 +1103,7 @@ function DetectionWorkspace({ currentUser, onOpenAuth }) {
       return;
     }
 
+    intelligenceRequest.current++;
     setIsAnalyzing(true);
     setError('');
     setResult(null);
@@ -1133,6 +1139,7 @@ function DetectionWorkspace({ currentUser, onOpenAuth }) {
   }
 
   async function fetchLiveIntelligence(title, description, issueCat, cvConfidence, locPayload, authPayload) {
+    const request = ++intelligenceRequest.current;
     setIsLoadingIntelligence(true);
     setIntelligenceWarning('');
     try {
@@ -1154,7 +1161,7 @@ function DetectionWorkspace({ currentUser, onOpenAuth }) {
           });
         } catch {
           dup = null;
-          setIntelligenceWarning('Duplicate analysis is unavailable; priority analysis may omit duplicate signals.');
+          if (request === intelligenceRequest.current) setIntelligenceWarning('Duplicate analysis is unavailable; priority analysis may omit duplicate signals.');
         }
       }
 
@@ -1167,16 +1174,18 @@ function DetectionWorkspace({ currentUser, onOpenAuth }) {
         authority_context: authPayload,
       });
 
-      setLiveIntelligence({ nlp, dup, prio });
+      if (request === intelligenceRequest.current) setLiveIntelligence({ nlp, dup, prio });
     } catch {
-      setIntelligenceWarning('Additional complaint intelligence could not be loaded. The draft remains available.');
+      if (request === intelligenceRequest.current) setIntelligenceWarning('Additional complaint intelligence could not be loaded. The draft remains available.');
     } finally {
-      setIsLoadingIntelligence(false);
+      if (request === intelligenceRequest.current) setIsLoadingIntelligence(false);
     }
   }
 
   async function handleGenerateComplaint() {
-    if (!category && !strongestDetection) return;
+    if (reportBusy || cameraOpen || (!category && !strongestDetection)) return;
+    intelligenceRequest.current++;
+    setIsLoadingIntelligence(false);
     const detection = category
       ? { class_name: category, confidence: 0, source: 'manual' }
       : { class_name: strongestDetection.class_name, confidence: strongestDetection.confidence, source: 'vision' };
@@ -1223,7 +1232,7 @@ function DetectionWorkspace({ currentUser, onOpenAuth }) {
   }
 
   async function handleCreateCase() {
-    if (!complaint || cvkiCase || isCreatingCase) return;
+    if (!complaint || cvkiCase || reportBusy || cameraOpen || locationState === 'loading') return;
 
     if (!currentUser) {
       setCaseError('Please sign in or register to create and track your CVKI case.');
@@ -1306,6 +1315,7 @@ function DetectionWorkspace({ currentUser, onOpenAuth }) {
   }
 
   async function handleUseLocation() {
+    if (reportBusy) return;
     const requestId = beginLocationLookup();
     try {
       const position = await getCurrentLocation();
@@ -1319,6 +1329,7 @@ function DetectionWorkspace({ currentUser, onOpenAuth }) {
   }
 
   function handleMapLocation(coordinates) {
+    if (reportBusy) return;
     lookupLocation(coordinates, beginLocationLookup());
   }
 
@@ -1350,10 +1361,10 @@ function DetectionWorkspace({ currentUser, onOpenAuth }) {
                 type="file"
                 accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
                 onChange={handleFileChange}
-                disabled={isAnalyzing}
+                disabled={reportBusy}
               />
             </label>
-            <button type="button" className="secondary-button" disabled={isAnalyzing || cameraOpen} onClick={() => setCameraOpen(true)}>{t('Capture using camera')}</button>
+            <button type="button" className="secondary-button" disabled={reportBusy || cameraOpen} onClick={() => setCameraOpen(true)}>{t('Capture using camera')}</button>
             {cameraOpen && <CameraCapture t={t} onClose={() => setCameraOpen(false)} onConfirm={file => {
               setCameraOpen(false);
               handleFileChange({ target: { files: [file] } });
@@ -1365,13 +1376,13 @@ function DetectionWorkspace({ currentUser, onOpenAuth }) {
               </div>
             )}
             <div className="action-row">
-              <button className="primary-button" type="button" onClick={() => handleAnalyze()} disabled={!selectedFile || isAnalyzing || cameraOpen}>
+              <button className="primary-button" type="button" onClick={() => handleAnalyze()} disabled={!selectedFile || reportBusy || cameraOpen}>
                 {isAnalyzing ? <LoaderCircle className="spin" size={18} /> : <ScanSearch size={18} />}
                 {t(isAnalyzing ? 'Analyzing image' : 'Analyze image')}
                 {!isAnalyzing && <ArrowRight size={16} />}
               </button>
               {(selectedFile || result || error) && (
-                <button className="icon-button" type="button" onClick={resetWorkspace} disabled={isAnalyzing} title={t("Reset inspection")}>
+                <button className="icon-button" type="button" onClick={resetWorkspace} disabled={reportBusy} title={t("Reset inspection")}>
                   <RotateCcw size={18} />
                   <span className="sr-only">{t("Reset inspection")}</span>
                 </button>
@@ -1392,7 +1403,7 @@ function DetectionWorkspace({ currentUser, onOpenAuth }) {
                 <p>{t("Only requested when you choose to use it")}</p>
               </div>
             </div>
-            <button className="location-button" type="button" onClick={handleUseLocation} disabled={locationState === 'loading'}>
+            <button className="location-button" type="button" onClick={handleUseLocation} disabled={reportBusy || locationState === 'loading'}>
               {locationState === 'loading' ? <LoaderCircle className="spin" size={17} /> : <LocateFixed size={17} />}
               {locationState === 'loading' ? t("Finding your location") : location ? t("Refresh current location") : t("Use My Current Location")}
             </button>
@@ -1409,7 +1420,7 @@ function DetectionWorkspace({ currentUser, onOpenAuth }) {
                 }}>
                   <label className="form-label">{t("Latitude")}<input className="form-input" name="latitude" type="number" step="any" min="-90" max="90" required /></label>
                   <label className="form-label">{t("Longitude")}<input className="form-input" name="longitude" type="number" step="any" min="-180" max="180" required /></label>
-                  <button className="secondary-button" type="submit">{t("Use these coordinates")}</button>
+                  <button className="secondary-button" type="submit" disabled={reportBusy}>{t("Use these coordinates")}</button>
                 </form>
               </>
             )}
@@ -1594,7 +1605,7 @@ function DetectionWorkspace({ currentUser, onOpenAuth }) {
                     <span className="draft-only-badge">{t("Draft only")}</span>
                   </div>
                   <div className="civic-report-fields">
-                    <label className="form-label">{t("Issue category")}<select className="form-input" value={category} disabled={isGeneratingComplaint || isCreatingCase} onChange={(event) => {
+                    <label className="form-label">{t("Issue category")}<select className="form-input" value={category} disabled={reportBusy || cameraOpen} onChange={(event) => {
                         setCategory(event.target.value);
                         setSubcategory('');
                         setComplaint(null);
@@ -1605,7 +1616,7 @@ function DetectionWorkspace({ currentUser, onOpenAuth }) {
                     </label>
                     {selectedIssue?.subcategories && (
                       <>
-                        <label className="form-label">{t("Subcategory")}<select className="form-input" value={subcategory} disabled={isGeneratingComplaint || isCreatingCase} onChange={(event) => {
+                        <label className="form-label">{t("Subcategory")}<select className="form-input" value={subcategory} disabled={reportBusy || cameraOpen} onChange={(event) => {
                             setSubcategory(event.target.value);
                             setComplaint(null);
                           }}>
@@ -1619,12 +1630,12 @@ function DetectionWorkspace({ currentUser, onOpenAuth }) {
                   </div>
                   <div className="complaint-controls">
                     <label htmlFor="complaint-language">{t("Language")}</label>
-                    <select id="complaint-language" value={complaintLanguage} onChange={(event) => setComplaintLanguage(event.target.value)} disabled={isGeneratingComplaint}>
+                    <select id="complaint-language" value={complaintLanguage} onChange={(event) => setComplaintLanguage(event.target.value)} disabled={reportBusy || cameraOpen}>
                       <option value="en">{t("English")}</option>
                       <option value="hi">{t("Hindi")}</option>
                       <option value="hinglish">{t("Hinglish")}</option>
                     </select>
-                    <button className="secondary-button" type="button" onClick={handleGenerateComplaint} disabled={isGeneratingComplaint || isCreatingCase || locationState === 'loading' || (!category && !strongestDetection) || (Boolean(selectedIssue?.subcategories) && !subcategory)}>
+                    <button className="secondary-button" type="button" onClick={handleGenerateComplaint} disabled={reportBusy || cameraOpen || locationState === 'loading' || (!category && !strongestDetection) || (Boolean(selectedIssue?.subcategories) && !subcategory)}>
                       {isGeneratingComplaint ? <LoaderCircle className="spin" size={16} /> : <FileImage size={16} />}
                       {complaint ? t("Update draft") : t("Prepare report draft")}
                     </button>
@@ -1638,7 +1649,7 @@ function DetectionWorkspace({ currentUser, onOpenAuth }) {
                         <button className="secondary-button" type="button" onClick={handleCopyComplaint}>
                           <CheckCircle2 size={16} /> {copyStatus || 'Copy Complaint'}
                         </button>
-                        <button className="secondary-button case-create-button" type="button" onClick={handleCreateCase} disabled={isCreatingCase || Boolean(cvkiCase)}>
+                        <button className="secondary-button case-create-button" type="button" onClick={handleCreateCase} disabled={reportBusy || cameraOpen || locationState === 'loading' || Boolean(cvkiCase)}>
                           {isCreatingCase ? <LoaderCircle className="spin" size={16} /> : <CheckCircle2 size={16} />}
                           {isCreatingCase ? t("Submitting report") : cvkiCase ? t("Report submitted") : t("Submit CVKI report")}
                         </button>

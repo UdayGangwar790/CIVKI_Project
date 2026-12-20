@@ -38,3 +38,11 @@ The deployed Docker build and Atlas persistence passed the hosted smoke checks a
 AI inference for garbage overflow and open or blocked drains is deferred until after the paper. Both categories support manual reports. The paper prototype uses the original three-class M1.13 detector. MuRIL remains available in the full local environment. Measured monthly hosting cost is pending.
 
 The isolated `cvki-demo` pilot uses a Render Docker Free service and the `cvki_demo` database on a Free Atlas cluster.
+
+## Paper prototype acceptance (December 2026)
+
+- Hosted mobile Chromium: registered a synthetic citizen, ran the original M1.13 manhole detector on a validation photo, supplied simulated GPS coordinates, generated and edited a draft, and saved the report and photo to Atlas. Case `CVKI-20261220-7AADA9` was accessible in the dashboard, case detail, status and personal map after a fresh login. Profile editing, official directory retrieval, logout, anonymous photo denial and citizen admin-access denial also passed.
+- All three AI classes previously produced matching top-class results from file upload and simulated camera input on the hosted inference API. The multilingual browser suite covers all 23 available locales, including Urdu, and exercises the camera workflow in each.
+- A report-generation regression now prevents replacing or analyzing evidence during draft generation or case creation. Late intelligence responses are ignored after an inspection reset or a subsequent draft request.
+- Staff browser acceptance uses synthetic API fixtures for dashboard metrics, analytics CSV, the authority status workflow and cross-role denial. The CI suite additionally exercises staff permissions, assignment, status transitions, maps, notifications, and audit controls against its isolated MongoDB service.
+- The paper scope excludes training the two additional AI classes, physical camera verification, native-language editorial review, public government filing, and production-scale acceptance.
