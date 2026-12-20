@@ -1,3 +1,4 @@
+import { useLanguage } from "../i18n/LanguageProvider";
 import { useEffect, useState, useRef } from 'react';
 import {
   Car,
@@ -16,6 +17,7 @@ import 'leaflet/dist/leaflet.css';
 import { getCaseGeospatialContext } from '../services/geospatialApi';
 
 export function GeospatialContextPanel({ referenceId, initialLocation, isStaff = false }) {
+  const { t } = useLanguage();
   const [geoData, setGeoData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -106,7 +108,7 @@ export function GeospatialContextPanel({ referenceId, initialLocation, isStaff =
     return (
       <div className="detail-section geospatial-panel-loading">
         <LoaderCircle size={18} className="spin-slow" />
-        <span>Evaluating geospatial intelligence and civic context...</span>
+        <span>{t("Evaluating geospatial intelligence and civic context...")}</span>
       </div>
     );
   }
@@ -114,7 +116,7 @@ export function GeospatialContextPanel({ referenceId, initialLocation, isStaff =
   if (error || !geoData) {
     return (
       <div className="detail-section">
-        <h4>Geospatial Civic Intelligence</h4>
+        <h4>{t("Geospatial Civic Intelligence")}</h4>
         <p className="text-muted" style={{ fontSize: '12px' }}>
           {error || 'Geospatial context is currently unavailable for this record.'}
         </p>
@@ -137,13 +139,11 @@ export function GeospatialContextPanel({ referenceId, initialLocation, isStaff =
     <div className="detail-section geospatial-context-card">
       <div className="geo-header-row">
         <h4>
-          <Compass size={16} /> Advanced Geospatial Intelligence
-        </h4>
+          <Compass size={16} />{" " + t("Advanced Geospatial Intelligence")}</h4>
         <div className="geo-badges-group">
-          <span className={`geo-quality-pill quality-${quality}`} title="Location matching quality based on evidence">
-            {quality.toUpperCase()} MATCH
-          </span>
-          <span className={`geo-source-pill source-${sourceStatus}`} title="Geocoding source freshness state">
+          <span className={`geo-quality-pill quality-${quality}`} title={t("Location matching quality based on evidence")}>
+            {quality.toUpperCase()}{" " + t("MATCH")}</span>
+          <span className={`geo-source-pill source-${sourceStatus}`} title={t("Geocoding source freshness state")}>
             {sourceStatus.toUpperCase()}
           </span>
         </div>
@@ -152,7 +152,7 @@ export function GeospatialContextPanel({ referenceId, initialLocation, isStaff =
       <div className="geo-body-grid">
         <div className="geo-info-column">
           <div className="geo-metric-row">
-            <span className="geo-metric-key">Identified Road:</span>
+            <span className="geo-metric-key">{t("Identified Road:")}</span>
             <span className="geo-metric-val">
               <strong>{road.road_name || 'Unnamed / Unresolved Street'}</strong>
               {road.road_reference && <span className="geo-ref-tag">{road.road_reference}</span>}
@@ -160,7 +160,7 @@ export function GeospatialContextPanel({ referenceId, initialLocation, isStaff =
           </div>
 
           <div className="geo-metric-row">
-            <span className="geo-metric-key">Road Classification:</span>
+            <span className="geo-metric-key">{t("Road Classification:")}</span>
             <span className="geo-metric-val">
               <span className="geo-type-pill">
                 {(road.road_type || 'unknown').replaceAll('_', ' ')}
@@ -170,34 +170,32 @@ export function GeospatialContextPanel({ referenceId, initialLocation, isStaff =
 
           {segment.start_end_context && (
             <div className="geo-metric-row">
-              <span className="geo-metric-key">Road Context:</span>
+              <span className="geo-metric-key">{t("Road Context:")}</span>
               <span className="geo-metric-val text-muted">{segment.start_end_context}</span>
             </div>
           )}
 
           {geoData.location?.accuracy_m !== null && geoData.location?.accuracy_m !== undefined && (
             <div className="geo-metric-row">
-              <span className="geo-metric-key">GPS Accuracy:</span>
+              <span className="geo-metric-key">{t("GPS Accuracy:")}</span>
               <span className="geo-metric-val">
-                ±{Math.round(geoData.location.accuracy_m)}m
-                <small className="text-muted"> ({geoData.location.accuracy_m <= 25 ? 'High precision' : 'Approximate precision'})</small>
+                ±{Math.round(geoData.location.accuracy_m)}{t("m")}<small className="text-muted"> ({geoData.location.accuracy_m <= 25 ? t("High precision") : t("Approximate precision")})</small>
               </span>
             </div>
           )}
 
           <div className="geo-metric-row">
-            <span className="geo-metric-key">Jurisdiction:</span>
+            <span className="geo-metric-key">{t("Jurisdiction:")}</span>
             <span className="geo-metric-val">
               {geoData.jurisdiction?.name || 'Local Administrative Area'}
             </span>
           </div>
 
           <div className="geo-metric-row">
-            <span className="geo-metric-key">Nearby Incidents:</span>
+            <span className="geo-metric-key">{t("Nearby Incidents:")}</span>
             <span className="geo-metric-val">
-              <strong>{nearby.count} reported</strong> within {nearby.radius_meters || 250}m
-              {nearby.unresolved_count > 0 && (
-                <span className="geo-unresolved-flag"> ({nearby.unresolved_count} unresolved)</span>
+              <strong>{nearby.count}{" " + t("reported")}</strong>{" " + t("within") + " "}{nearby.radius_meters || 250}{t("m")}{nearby.unresolved_count > 0 && (
+                <span className="geo-unresolved-flag"> ({nearby.unresolved_count}{" " + t("unresolved)")}</span>
               )}
             </span>
           </div>
@@ -205,22 +203,21 @@ export function GeospatialContextPanel({ referenceId, initialLocation, isStaff =
           {nearby.recurrence_count > 0 && (
             <div className="geo-alert-row recurrence">
               <Sparkles size={14} />
-              <span>{nearby.recurrence_count} historical recurrence candidate(s) within duplicate/recurrence window.</span>
+              <span>{nearby.recurrence_count}{" " + t("historical recurrence candidate(s) within duplicate/recurrence window.")}</span>
             </div>
           )}
 
           {nearby.hotspot_candidate && (
             <div className="geo-alert-row hotspot">
               <Layers size={14} />
-              <span>Local reporting concentration detected along this road corridor.</span>
+              <span>{t("Local reporting concentration detected along this road corridor.")}</span>
             </div>
           )}
 
           {isStaff && geoData.authority_preview && (
             <div className="geo-staff-box">
-              <span className="geo-staff-title"><Shield size={13} /> Official Authority Attribution</span>
-              <p style={{ margin: '4px 0 0', fontSize: '11px' }}>
-                Status: <strong>{geoData.authority_preview.authority_status}</strong>
+              <span className="geo-staff-title"><Shield size={13} />{" " + t("Official Authority Attribution")}</span>
+              <p style={{ margin: '4px 0 0', fontSize: '11px' }}>{t("Status:") + " "}<strong>{geoData.authority_preview.authority_status}</strong>
                 {geoData.authority_preview.maintenance_authority?.name && ` (${geoData.authority_preview.maintenance_authority.name})`}
               </p>
             </div>
@@ -230,9 +227,7 @@ export function GeospatialContextPanel({ referenceId, initialLocation, isStaff =
         {hasCoords && (
           <div className="geo-minimap-column">
             <div ref={miniMapContainerRef} className="geo-minimap-container" />
-            <span className="geo-minimap-caption">
-              📍 Incident location &amp; {nearby.radius_meters || 250}m civic radius
-            </span>
+            <span className="geo-minimap-caption">{t("📍 Incident location &") + " "}{nearby.radius_meters || 250}{t("m civic radius")}</span>
           </div>
         )}
       </div>
@@ -241,8 +236,7 @@ export function GeospatialContextPanel({ referenceId, initialLocation, isStaff =
         <div className="geo-external-section">
           <div className="geo-external-header">
             <h5>
-              <CloudRain size={15} /> Environmental &amp; External Context
-            </h5>
+              <CloudRain size={15} />{" " + t("Environmental & External Context")}</h5>
             <span className={`geo-source-pill source-${ext.status || 'live'}`}>
               {(ext.status || 'live').toUpperCase()}
             </span>
@@ -255,11 +249,11 @@ export function GeospatialContextPanel({ referenceId, initialLocation, isStaff =
                   <CloudRain size={16} />
                 </div>
                 <div className="geo-ext-card-body">
-                  <span className="geo-ext-card-label">Rainfall ({rainfall.window_hours}h)</span>
+                  <span className="geo-ext-card-label">{t("Rainfall (")}{rainfall.window_hours}{t("h)")}</span>
                   <span className="geo-ext-card-val">
                     {rainfall.rainfall_mm !== null && rainfall.rainfall_mm !== undefined
                       ? `${rainfall.rainfall_mm} mm`
-                      : '0.0 mm'}
+                      : t("0.0 mm")}
                     <span className={`intensity-badge ${rainfall.intensity || 'none'}`}>
                       {(rainfall.intensity || 'none').toUpperCase()}
                     </span>
@@ -275,7 +269,7 @@ export function GeospatialContextPanel({ referenceId, initialLocation, isStaff =
                     <Thermometer size={16} />
                   </div>
                   <div className="geo-ext-card-body">
-                    <span className="geo-ext-card-label">Temperature</span>
+                    <span className="geo-ext-card-label">{t("Temperature")}</span>
                     <span className="geo-ext-card-val">
                       {weather.temperature_c !== null && weather.temperature_c !== undefined
                         ? `${weather.temperature_c}°C`
@@ -289,7 +283,7 @@ export function GeospatialContextPanel({ referenceId, initialLocation, isStaff =
                     <Wind size={16} />
                   </div>
                   <div className="geo-ext-card-body">
-                    <span className="geo-ext-card-label">Wind Speed</span>
+                    <span className="geo-ext-card-label">{t("Wind Speed")}</span>
                     <span className="geo-ext-card-val">
                       {weather.wind_speed_mps !== null && weather.wind_speed_mps !== undefined
                         ? `${weather.wind_speed_mps} m/s`
@@ -304,7 +298,7 @@ export function GeospatialContextPanel({ referenceId, initialLocation, isStaff =
                       <Cloud size={16} />
                     </div>
                     <div className="geo-ext-card-body">
-                      <span className="geo-ext-card-label">Weather</span>
+                      <span className="geo-ext-card-label">{t("Weather")}</span>
                       <span className="geo-ext-card-val">{weather.condition}</span>
                     </div>
                   </div>
@@ -318,7 +312,7 @@ export function GeospatialContextPanel({ referenceId, initialLocation, isStaff =
                   <Car size={16} />
                 </div>
                 <div className="geo-ext-card-body">
-                  <span className="geo-ext-card-label">Traffic Condition</span>
+                  <span className="geo-ext-card-label">{t("Traffic Condition")}</span>
                   <span className="geo-ext-card-val">{traffic.traffic_condition || 'Normal'}</span>
                 </div>
               </div>
@@ -333,17 +327,14 @@ export function GeospatialContextPanel({ referenceId, initialLocation, isStaff =
           )}
 
           <div className="geo-ext-provenance">
-            <small className="text-muted">
-              Source: {weather?.source || 'Open-Meteo'} • Freshness: {ext.status} • {correlation?.causal_disclaimer || 'External environmental correlation is contextual and does not establish causation.'}
+            <small className="text-muted">{t("Source:") + " "}{weather?.source || 'Open-Meteo'}{" " + t("• Freshness:") + " "}{ext.status} • {correlation?.causal_disclaimer || 'External environmental correlation is contextual and does not establish causation.'}
             </small>
           </div>
         </div>
       )}
 
       <div className="geo-footer-notice">
-        <small className="text-muted">
-          Evidence-driven geospatial intelligence: Proximity indicates reporting clustering and does not prove that reports share an identical physical defect.
-        </small>
+        <small className="text-muted">{t("Evidence-driven geospatial intelligence: Proximity indicates reporting clustering and does not prove that reports share an identical physical defect.")}</small>
       </div>
     </div>
   );

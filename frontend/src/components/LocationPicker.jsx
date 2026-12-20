@@ -1,8 +1,10 @@
+import { useLanguage } from "../i18n/LanguageProvider";
 import { useEffect, useRef } from 'react';
 import L from 'leaflet';
 import { addOsmTiles } from '../services/mapTiles';
 
 export default function LocationPicker({ coordinates, onSelect }) {
+  const { t } = useLanguage();
   const container = useRef(null);
   const map = useRef(null);
   const marker = useRef(null);
@@ -33,5 +35,5 @@ export default function LocationPicker({ coordinates, onSelect }) {
     map.current.setView([latitude, longitude], 16);
   }, [latitude, longitude]);
 
-  return <div className="civic-pin-map" ref={container} aria-label="Click the map to place the issue pin" />;
+  return <div className="civic-pin-map" ref={container} aria-label={t("Click the map to place the issue pin")} />;
 }

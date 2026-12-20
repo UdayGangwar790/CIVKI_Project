@@ -1,0 +1,116 @@
+[
+  {
+    "code": "en",
+    "name": "English"
+  },
+  {
+    "code": "hi",
+    "name": "हिंदी",
+    "partial": true
+  },
+  {
+    "code": "as",
+    "name": "অসমীয়া",
+    "partial": true
+  },
+  {
+    "code": "bn",
+    "name": "বাংলা",
+    "partial": true
+  },
+  {
+    "code": "gu",
+    "name": "ગુજરાતી",
+    "partial": true
+  },
+  {
+    "code": "kn",
+    "name": "ಕನ್ನಡ",
+    "partial": true
+  },
+  {
+    "code": "ml",
+    "name": "മലയാളം",
+    "partial": true
+  },
+  {
+    "code": "mr",
+    "name": "मराठी",
+    "partial": true
+  },
+  {
+    "code": "ne",
+    "name": "नेपाली",
+    "partial": true
+  },
+  {
+    "code": "or",
+    "name": "ଓଡ଼ିଆ",
+    "partial": true
+  },
+  {
+    "code": "pa",
+    "name": "ਪੰਜਾਬੀ",
+    "partial": true
+  },
+  {
+    "code": "ta",
+    "name": "தமிழ்",
+    "partial": true
+  },
+  {
+    "code": "te",
+    "name": "తెలుగు",
+    "partial": true
+  },
+  {
+    "code": "ur",
+    "name": "اردو",
+    "partial": true
+  },
+  {
+    "code": "brx",
+    "name": "बड़ो",
+    "partial": true
+  },
+  {
+    "code": "doi",
+    "name": "डोगरी",
+    "partial": true
+  },
+  {
+    "code": "ks",
+    "name": "کٲشُر",
+    "partial": true
+  },
+  {
+    "code": "gom",
+    "name": "कोंकणी",
+    "partial": true
+  },
+  {
+    "code": "mai",
+    "name": "मैथिली",
+    "partial": true
+  },
+  {
+    "code": "mni",
+    "name": "ꯃꯩꯇꯩ ꯂꯣꯟ",
+    "partial": true
+  },
+  {
+    "code": "sa",
+    "name": "संस्कृतम्",
+    "partial": true
+  },
+  {
+    "code": "sat",
+    "name": "ᱥᱟᱱᱛᱟᱲᱤ",
+    "partial": true
+  },
+  {
+    "code": "sd",
+    "name": "سنڌي",
+    "partial": true
+  }
+]

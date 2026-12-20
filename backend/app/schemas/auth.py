@@ -16,7 +16,7 @@ class ProfileFields(BaseModel):
     mobile: str | None = Field(default=None, pattern=r"^\+?[0-9]{7,15}$")
     city: str | None = Field(default=None, min_length=1, max_length=100)
     locality: str | None = Field(default=None, min_length=1, max_length=120)
-    preferred_language: Literal["en", "hi", "hinglish"] | None = None
+    preferred_language: Literal["en", "hi", "hinglish", "as", "bn", "gu", "kn", "ml", "mr", "ne", "or", "pa", "ta", "te", "ur", "brx", "doi", "ks", "gom", "mai", "mni", "sa", "sat", "sd"] | None = None
 
 
 class UserRegisterRequest(ProfileFields):

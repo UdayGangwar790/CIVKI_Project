@@ -1,3 +1,4 @@
+import { useLanguage } from "../i18n/LanguageProvider";
 import { useEffect, useState } from 'react';
 import {
   ExternalLink,
@@ -11,6 +12,7 @@ import {
 import { getCaseProvenance } from '../services/provenanceApi';
 
 export function EvidenceProvenancePanel({ referenceId, isStaff = false }) {
+  const { t } = useLanguage();
   const [provenance, setProvenance] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -42,7 +44,7 @@ export function EvidenceProvenancePanel({ referenceId, isStaff = false }) {
     return (
       <div className="detail-section geospatial-panel-loading">
         <LoaderCircle size={18} className="spin-slow" />
-        <span>Verifying evidence provenance chain &amp; source records...</span>
+        <span>{t("Verifying evidence provenance chain & source records...")}</span>
       </div>
     );
   }
@@ -50,7 +52,7 @@ export function EvidenceProvenancePanel({ referenceId, isStaff = false }) {
   if (error || !provenance) {
     return (
       <div className="detail-section">
-        <h4>Evidence &amp; Provenance Chain</h4>
+        <h4>{t("Evidence & Provenance Chain")}</h4>
         <p className="text-muted" style={{ fontSize: '12px' }}>
           {error || 'Provenance records are currently unavailable for this record.'}
         </p>
@@ -66,9 +68,8 @@ export function EvidenceProvenancePanel({ referenceId, isStaff = false }) {
       <div className="provenance-header-row">
         <div className="provenance-title-group">
           <h4>
-            <FileCheck2 size={16} /> Evidence &amp; Provenance Engine
-          </h4>
-          <span className="provenance-count-tag">{claims.length} claims traced</span>
+            <FileCheck2 size={16} />{" " + t("Evidence & Provenance Engine")}</h4>
+          <span className="provenance-count-tag">{claims.length}{" " + t("claims traced")}</span>
         </div>
         <div className="provenance-badges">
           <span className={`prov-state-badge state-${summaryState}`}>
@@ -82,17 +83,15 @@ export function EvidenceProvenancePanel({ referenceId, isStaff = false }) {
               type="button"
               className="prov-toggle-btn"
               onClick={() => setShowTechnical(!showTechnical)}
-              title="Toggle technical hash and audit metadata"
+              title={t("Toggle technical hash and audit metadata")}
             >
-              <History size={12} /> {showTechnical ? 'Standard View' : 'Technical Details'}
+              <History size={12} /> {showTechnical ? t("Standard View") : t("Technical Details")}
             </button>
           )}
         </div>
       </div>
 
-      <p className="provenance-subtext text-muted">
-        Every system assertion is strictly grounded in verifiable source data. Client-side claims are never treated as verification proof.
-      </p>
+      <p className="provenance-subtext text-muted">{t("Every system assertion is strictly grounded in verifiable source data. Client-side claims are never treated as verification proof.")}</p>
 
       <div className="provenance-claims-list">
         {claims.map((claim) => (
@@ -116,7 +115,7 @@ export function EvidenceProvenancePanel({ referenceId, isStaff = false }) {
 
               <div className="prov-claim-meta-grid">
                 <div className="prov-meta-item">
-                  <span className="prov-meta-label">Source:</span>
+                  <span className="prov-meta-label">{t("Source:")}</span>
                   <span className="prov-meta-val">
                     {claim.source}
                     <small className="text-muted"> ({(claim.source_type || '').replaceAll('_', ' ')})</small>
@@ -125,13 +124,13 @@ export function EvidenceProvenancePanel({ referenceId, isStaff = false }) {
 
                 {claim.matched_attribute && (
                   <div className="prov-meta-item">
-                    <span className="prov-meta-label">Matched Attribute:</span>
+                    <span className="prov-meta-label">{t("Matched Attribute:")}</span>
                     <span className="prov-meta-val code-font">{claim.matched_attribute}</span>
                   </div>
                 )}
 
                 <div className="prov-meta-item">
-                  <span className="prov-meta-label">Retrieved:</span>
+                  <span className="prov-meta-label">{t("Retrieved:")}</span>
                   <span className="prov-meta-val text-muted">
                     {new Date(claim.retrieved_at).toLocaleString()}
                   </span>
@@ -139,15 +138,14 @@ export function EvidenceProvenancePanel({ referenceId, isStaff = false }) {
 
                 {claim.source_url && (
                   <div className="prov-meta-item">
-                    <span className="prov-meta-label">Source Record:</span>
+                    <span className="prov-meta-label">{t("Source Record:")}</span>
                     <a
                       href={claim.source_url}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="prov-source-link"
                     >
-                      <ExternalLink size={12} /> View Official Source
-                    </a>
+                      <ExternalLink size={12} />{" " + t("View Official Source")}</a>
                   </div>
                 )}
               </div>
@@ -155,16 +153,16 @@ export function EvidenceProvenancePanel({ referenceId, isStaff = false }) {
               {showTechnical && isStaff && (
                 <div className="prov-technical-box">
                   <div className="prov-tech-row">
-                    <span>Evidence ID:</span>
+                    <span>{t("Evidence ID:")}</span>
                     <code className="prov-hash">{claim.evidence_id}</code>
                   </div>
                   <div className="prov-tech-row">
-                    <span>Fingerprint (SHA-256):</span>
+                    <span>{t("Fingerprint (SHA-256):")}</span>
                     <code className="prov-hash">{claim.evidence_hash}</code>
                   </div>
                   <div className="prov-tech-row">
-                    <span>Version:</span>
-                    <span>v{claim.version} ({claim.status})</span>
+                    <span>{t("Version:")}</span>
+                    <span>{t("v")}{claim.version} ({claim.status})</span>
                   </div>
                 </div>
               )}
@@ -174,9 +172,7 @@ export function EvidenceProvenancePanel({ referenceId, isStaff = false }) {
       </div>
 
       <div className="prov-footer-box">
-        <small className="text-muted">
-          ⚖️ Epistemological Notice: Provenance establishes traceability of system claims to underlying data sources; it does not replace statutory ground inspection. Environmental observations are contextual and do not establish causation.
-        </small>
+        <small className="text-muted">{t("⚖️ Epistemological Notice: Provenance establishes traceability of system claims to underlying data sources; it does not replace statutory ground inspection. Environmental observations are contextual and do not establish causation.")}</small>
       </div>
     </div>
   );

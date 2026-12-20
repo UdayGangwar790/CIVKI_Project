@@ -2821,8 +2821,40 @@
 @media (max-width: 420px) {
   .brand { font-size: 16px; }
   .brand small { display: none; }
-  .site-nav a:nth-child(2) { display: none; }
+  .site-nav a { white-space: normal; }
   .upload-panel, .result-panel { padding: 18px; }
   .workspace h2 { font-size: 43px; }
   .confidence-value { font-size: 13px; }
+}
+.camera-capture { margin-block: 1rem; padding: 1rem; border: 1px solid #d9e1e8; border-radius: 14px; }
+.camera-capture video, .camera-capture img { width: 100%; max-height: 420px; object-fit: contain; background: #17242c; border-radius: 10px; }
+.camera-capture .action-row { flex-wrap: wrap; gap: .5rem; }
+.camera-capture p { margin-block: .7rem; }
+.website-language { display: flex; align-items: center; gap: .4rem; font-size: .85rem; }
+.website-language select { padding: .45rem; border: 1px solid #d9e1e8; border-radius: 8px; background: white; color: #17242c; max-width: 120px; }
+/* Locally bundled Unicode fonts also cover native language names in the selector. */
+:root { --indic-fonts: "Noto Sans Devanagari", "Noto Sans Bengali", "Noto Sans Gujarati", "Noto Sans Gurmukhi", "Noto Sans Tamil", "Noto Sans Telugu", "Noto Sans Kannada", "Noto Sans Malayalam", "Noto Sans Oriya", "Noto Sans Meetei Mayek", "Noto Sans Ol Chiki", "Noto Sans Arabic"; }
+html:not(:lang(en)) body, html:not(:lang(en)) .civic-hero h1, html:not(:lang(en)) .civic-page-intro h1, html:not(:lang(en)) .civic-public h2, html:not(:lang(en)) .workspace-intro h1, html:not(:lang(en)) .workspace h2 { font-family: "Segoe UI", var(--indic-fonts), sans-serif; line-height: 1.35; letter-spacing: normal; }
+.website-language select, select[name="preferred_language"] { font-family: "Segoe UI", var(--indic-fonts), sans-serif; }
+.website-language { min-width: 0; }
+.website-language select { max-width: 10rem; }
+html:not(:lang(en)) .site-header { flex-wrap: wrap; gap: .65rem 1rem; }
+html:not(:lang(en)) .site-nav { flex: 1 1 22rem; gap: .65rem 1rem; }
+html:not(:lang(en)) .site-nav a { white-space: normal; }
+html:not(:lang(en)) button, html:not(:lang(en)) .civic-button { white-space: normal; overflow-wrap: anywhere; }
+html[dir="rtl"] .header-auth-section { margin-inline-start: auto; margin-left: unset; }
+@media(max-width: 700px) { .website-language select { max-width: 9rem; } .camera-capture .action-row button { flex: 1 1 43%; } }
+html:not(:lang(en)) .civic-public, html:not(:lang(en)) .workspace, html:not(:lang(en)) .site-header, html:not(:lang(en)) .civic-footer { overflow-wrap: anywhere; }
+.civic-hero-copy, .civic-card, .civic-band > *, .control-column, .result-column { min-width: 0; }
+html:not(:lang(en)) .site-nav { min-width: 0; }
+html:not(:lang(en)) .site-nav a { max-width: 100%; }
+@media(max-width: 700px) {
+  .site-header .header-auth-section, .auth-nav-buttons, .civic-actions { flex-wrap: wrap; min-width: 0; max-width: 100%; }
+  html:not(:lang(en)) .civic-hero h1 { max-width: 100%; }
+}
+@media(max-width: 780px) {
+  .workspace-grid { grid-template-columns: minmax(0, 1fr); }
+  .workspace-grid .panel, .workspace-grid .control-column, .workspace-grid .result-column { min-width: 0; max-width: 100%; }
+  .workspace-grid .action-row, .workspace-grid .panel-heading { flex-wrap: wrap; }
+  .workspace-grid .form-input, .workspace-grid select { min-width: 0; max-width: 100%; }
 }

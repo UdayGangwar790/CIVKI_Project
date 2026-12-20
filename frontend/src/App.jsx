@@ -1,3 +1,6 @@
+import { useLanguage, languages } from './i18n/LanguageProvider';
+import { updateProfile } from './services/authApi';
+import CameraCapture from './components/CameraCapture';
 import { useEffect, useState, useRef } from 'react';
 import { BrowserRouter as Router, Routes, Route, Link, NavLink, Navigate, useNavigate, useParams } from 'react-router-dom';
 import {
@@ -172,6 +175,21 @@ function formatReadinessStatus(status) {
   return String(status).replaceAll('_', ' ').toUpperCase();
 }
 
+async function getImagePixelCount(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const image = new Image();
+    image.src = url;
+    await image.decode();
+    if (!image.naturalWidth || !image.naturalHeight) throw new Error('Unreadable image');
+    return image.naturalWidth * image.naturalHeight;
+  } catch {
+    throw new DetectionApiError('The image could not be read. Choose a valid JPG, PNG, or WEBP image.', 400);
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
 function validateFile(file) {
   if (!file) return 'Choose an image before analyzing.';
   const hasSupportedType = ACCEPTED_TYPES.includes(file.type)
@@ -183,6 +201,7 @@ function validateFile(file) {
 }
 
 function AuthModal({ initialMode, onClose, onSuccess, inline = false }) {
+  const { t } = useLanguage();
   const [tab, setTab] = useState(initialMode || 'login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -234,7 +253,7 @@ function AuthModal({ initialMode, onClose, onSuccess, inline = false }) {
               className={`auth-tab-btn ${tab === 'login' ? 'active' : ''}`}
               onClick={() => { setTab('login'); setError(''); }}
             >
-              <LogIn size={15} /> Sign In
+              <LogIn size={15} /> {t("Sign In")}
             </button>
             <button
               type="button"
@@ -243,10 +262,10 @@ function AuthModal({ initialMode, onClose, onSuccess, inline = false }) {
               className={`auth-tab-btn ${tab === 'register' ? 'active' : ''}`}
               onClick={() => { setTab('register'); setError(''); }}
             >
-              <UserPlus size={15} /> Register
+              <UserPlus size={15} /> {t("Register")}
             </button>
           </div>
-          <button className="icon-close-btn" type="button" onClick={onClose} aria-label="Close dialog">
+          <button className="icon-close-btn" type="button" onClick={onClose} aria-label={t("Close dialog")}>
             <X size={18} />
           </button>
         </div>
@@ -254,17 +273,17 @@ function AuthModal({ initialMode, onClose, onSuccess, inline = false }) {
 
         <form onSubmit={handleSubmit} className="auth-form">
           <h3 id="auth-modal-title">
-            {tab === 'register' ? 'Create a Citizen Account' : 'Citizen Sign In'}
+            {tab === 'register' ? t("Create a Citizen Account") : t("Citizen Sign In")}
           </h3>
           <p className="auth-subtitle">
             {tab === 'register'
-              ? 'Register securely to save and track your civic complaints.'
-              : 'Sign in to access your complaint cases and track status.'}
+              ? t("Register securely to save and track your civic complaints.")
+              : t("Sign in to access your complaint cases and track status.")}
           </p>
           {tab === 'register' && <ProfileInputs required />}
 
           <label className="form-label" htmlFor="auth-email">
-            Email address
+            {t("Email address")}
             <input
               id="auth-email"
               type="email"
@@ -279,7 +298,7 @@ function AuthModal({ initialMode, onClose, onSuccess, inline = false }) {
           </label>
 
           <label className="form-label" htmlFor="auth-password">
-            Password
+            {t("Password")}
             <input
               id="auth-password"
               type="password"
@@ -287,27 +306,25 @@ function AuthModal({ initialMode, onClose, onSuccess, inline = false }) {
               value={password}
               autoComplete={tab === 'register' ? 'new-password' : 'current-password'}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="Minimum 8 characters"
+              placeholder={t("Minimum 8 characters")}
               required
             />
           </label>
 
           {error && (
             <div className="message error-message auth-error" role="alert">
-              <AlertCircle size={16} /> <span>{error}</span>
+              <AlertCircle size={16} /> <span>{t(error)}</span>
             </div>
           )}
 
           <div className="modal-actions">
             <button className="primary-button full-width" type="submit" disabled={loading}>
               {loading ? <LoaderCircle className="spin" size={17} /> : (tab === 'register' ? <UserPlus size={17} /> : <LogIn size={17} />)}
-              {loading ? 'Authenticating...' : (tab === 'register' ? 'Register Account' : 'Sign In')}
+              {loading ? t("Authenticating...") : (tab === 'register' ? t("Register Account") : t("Sign In"))}
             </button>
           </div>
 
-          <p className="auth-disclaimer">
-            CVKI stores passwords as bcrypt hashes.
-          </p>
+          <p className="auth-disclaimer">{t("CVKI stores passwords as bcrypt hashes.")}</p>
         </form>
     </>
   );
@@ -320,6 +337,7 @@ function AuthModal({ initialMode, onClose, onSuccess, inline = false }) {
 }
 
 function NotificationDropdown({ currentUser, onSelectCase }) {
+  const { t } = useLanguage();
   const [isOpen, setIsOpen] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
   const [notifications, setNotifications] = useState([]);
@@ -410,8 +428,8 @@ function NotificationDropdown({ currentUser, onSelectCase }) {
         type="button"
         className="notif-bell-btn"
         onClick={handleToggle}
-        title="Notifications"
-        aria-label="View notifications"
+        title={t("Notifications")}
+        aria-label={t("View notifications")}
       >
         <Bell size={16} />
         {unreadCount > 0 && <span className="notif-badge">{unreadCount}</span>}
@@ -420,29 +438,27 @@ function NotificationDropdown({ currentUser, onSelectCase }) {
       {isOpen && (
         <div className="notif-dropdown">
           <div className="notif-dropdown-header">
-            <h4>Notifications {unreadCount > 0 && `(${unreadCount} new)`}</h4>
+            <h4>{t("Notifications") + " "}{unreadCount > 0 && `(${unreadCount} new)`}</h4>
             {notifications.some((n) => !n.is_read) && (
               <button
                 type="button"
                 className="notif-mark-all-btn"
                 onClick={handleMarkAllRead}
-              >
-                Mark all read
-              </button>
+              >{t("Mark all read")}</button>
             )}
           </div>
 
           {loading ? (
             <div className="modal-loading" style={{ padding: '20px' }}>
               <LoaderCircle className="spin" size={20} />
-              <p style={{ fontSize: '11px' }}>Loading notifications...</p>
+              <p style={{ fontSize: '11px' }}>{t("Loading notifications...")}</p>
             </div>
           ) : error ? (
             <div className="notif-empty" style={{ color: 'var(--error)' }}>
               {error}
             </div>
           ) : notifications.length === 0 ? (
-            <div className="notif-empty">No notifications yet.</div>
+            <div className="notif-empty">{t("No notifications yet.")}</div>
           ) : (
             <ul className="notif-list">
               {notifications.map((notif) => (
@@ -466,9 +482,7 @@ function NotificationDropdown({ currentUser, onSelectCase }) {
                         type="button"
                         className="notif-mark-read-btn"
                         onClick={(e) => handleMarkRead(e, notif.notification_id)}
-                      >
-                        Mark read
-                      </button>
+                      >{t("Mark read")}</button>
                     )}
                   </div>
                 </li>
@@ -529,6 +543,7 @@ function LifecycleProgressBar({ currentStatus }) {
 }
 
 function CaseDetailModal({ referenceId, onClose }) {
+  const { t } = useLanguage();
   const [caseData, setCaseData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -600,8 +615,8 @@ function CaseDetailModal({ referenceId, onClose }) {
     <div className="modal-backdrop" onClick={onClose} role="dialog" aria-modal="true" aria-labelledby="case-detail-title">
       <div className="modal-card case-detail-modal" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
-          <h3 id="case-detail-title">Case Details</h3>
-          <button className="icon-close-btn" type="button" onClick={onClose} aria-label="Close dialog">
+          <h3 id="case-detail-title">{t("Case Details")}</h3>
+          <button className="icon-close-btn" type="button" onClick={onClose} aria-label={t("Close dialog")}>
             <X size={18} />
           </button>
         </div>
@@ -609,13 +624,13 @@ function CaseDetailModal({ referenceId, onClose }) {
         {loading && (
           <div className="modal-loading">
             <LoaderCircle className="spin" size={24} />
-            <p>Loading case information...</p>
+            <p>{t("Loading case information...")}</p>
           </div>
         )}
 
         {error && (
           <div className="message error-message" role="alert">
-            <AlertCircle size={17} /> <span>{error}</span>
+            <AlertCircle size={17} /> <span>{t(error)}</span>
           </div>
         )}
 
@@ -623,42 +638,42 @@ function CaseDetailModal({ referenceId, onClose }) {
           <div className="case-detail-content">
             <div className="detail-hero">
               <span className="case-ref-chip">{caseData.reference_id}</span>
-              <span className="status-badge">{caseData.status ? caseData.status.replaceAll('_', ' ') : 'Submitted to CVKI'}</span>
+              <span className="status-badge">{caseData.status ? caseData.status.replaceAll('_', ' ') : t("Submitted to CVKI")}</span>
             </div>
 
             <LifecycleProgressBar currentStatus={caseData.status} />
 
             <div className="detail-section">
-              <h4>Complaint Information</h4>
-              <p className="detail-title"><strong>Title:</strong> {caseData.complaint?.title || 'Civic Issue'}</p>
-              {caseData.has_photo && <img className="civic-evidence-photo" src={getCasePhotoUrl(caseData.reference_id)} alt="Photo provided with the civic report" />}
+              <h4>{t("Complaint Information")}</h4>
+              <p className="detail-title"><strong>{t("Title:")}</strong> {caseData.complaint?.title || 'Civic Issue'}</p>
+              {caseData.has_photo && <img className="civic-evidence-photo" src={getCasePhotoUrl(caseData.reference_id)} alt={t("Photo provided with the civic report")} />}
               <div className="detail-description-box">
                 {caseData.complaint?.description || 'No description provided.'}
               </div>
             </div>
 
             <div className="detail-section">
-              <h4>Issue Classification</h4>
+              <h4>{t("Issue Classification")}</h4>
               <div className="detail-grid">
-                <p><span>Issue:</span> <strong>{caseData.issue?.label || caseData.issue?.class_name}</strong></p>
-                <p><span>Severity:</span> <strong>{caseData.issue?.severity || 'Standard'}</strong></p>
-                {caseData.issue?.subcategory && <p><span>Subcategory:</span> <strong>{caseData.issue.subcategory}</strong></p>}
+                <p><span>{t("Issue:")}</span> <strong>{caseData.issue?.label || caseData.issue?.class_name}</strong></p>
+                <p><span>{t("Severity:")}</span> <strong>{caseData.issue?.severity || 'Standard'}</strong></p>
+                {caseData.issue?.subcategory && <p><span>{t("Subcategory:")}</span> <strong>{caseData.issue.subcategory}</strong></p>}
                 {caseData.issue?.source !== 'manual' && Number.isFinite(caseData.issue?.confidence) && (
-                  <p><span>Vision Confidence:</span> <strong>{Math.round(caseData.issue.confidence * 100)}%</strong></p>
+                  <p><span>{t("Vision Confidence:")}</span> <strong>{Math.round(caseData.issue.confidence * 100)}%</strong></p>
                 )}
-                <p><span>Created Date:</span> <strong>{formatDate(caseData.created_at)}</strong></p>
+                <p><span>{t("Created Date:")}</span> <strong>{formatDate(caseData.created_at)}</strong></p>
               </div>
             </div>
 
             <div className="detail-section">
-              <h4>Location & Jurisdiction</h4>
+              <h4>{t("Location & Jurisdiction")}</h4>
               <div className="detail-grid">
-                <p><span>Road / Street:</span> <strong>{caseData.location?.road || 'Unavailable'}</strong></p>
-                <p><span>Area:</span> <strong>{caseData.location?.area || 'Unavailable'}</strong></p>
-                <p><span>City:</span> <strong>{caseData.location?.city || 'Unavailable'}</strong></p>
-                <p><span>State:</span> <strong>{caseData.location?.state || 'Unavailable'}</strong></p>
+                <p><span>{t("Road / Street:")}</span> <strong>{caseData.location?.road || 'Unavailable'}</strong></p>
+                <p><span>{t("Area:")}</span> <strong>{caseData.location?.area || 'Unavailable'}</strong></p>
+                <p><span>{t("City:")}</span> <strong>{caseData.location?.city || 'Unavailable'}</strong></p>
+                <p><span>{t("State:")}</span> <strong>{caseData.location?.state || 'Unavailable'}</strong></p>
                 {caseData.location?.latitude && (
-                  <p><span>Coordinates:</span> <strong>{caseData.location.latitude.toFixed(5)}, {caseData.location.longitude.toFixed(5)}</strong></p>
+                  <p><span>{t("Coordinates:")}</span> <strong>{caseData.location.latitude.toFixed(5)}, {caseData.location.longitude.toFixed(5)}</strong></p>
                 )}
               </div>
             </div>
@@ -687,32 +702,32 @@ function CaseDetailModal({ referenceId, onClose }) {
             />
 
             <div className="detail-section">
-              <h4>Authority & External Submission</h4>
+              <h4>{t("Authority & External Submission")}</h4>
               <div className="detail-grid">
-                <p><span>Responsible Authority:</span> <strong>{caseData.authority?.maintenance_authority?.name || caseData.authority?.road_owner?.name || 'Local Municipal Body'}</strong></p>
-                <p><span>Authority Status:</span> <strong>{caseData.authority?.authority_status ? caseData.authority.authority_status.replaceAll('_', ' ') : 'Not Verified'}</strong></p>
-                <p><span>Government Status:</span> <strong className="sub-status-text">Government Submission: Not Submitted</strong></p>
+                <p><span>{t("Responsible Authority:")}</span> <strong>{caseData.authority?.maintenance_authority?.name || caseData.authority?.road_owner?.name || 'Local Municipal Body'}</strong></p>
+                <p><span>{t("Authority Status:")}</span> <strong>{caseData.authority?.authority_status ? caseData.authority.authority_status.replaceAll('_', ' ') : t("Not Verified")}</strong></p>
+                <p><span>{t("Government Status:")}</span> <strong className="sub-status-text">{t("Government Submission: Not Submitted")}</strong></p>
               </div>
             </div>
 
             {caseData.follow_up?.official_guidance && (
               <div className="detail-section official-guidance-section">
-                <h4>Government Complaint Guidance</h4>
+                <h4>{t("Government Complaint Guidance")}</h4>
                 <div className="detail-grid">
-                  <p><span>Recommended Channel:</span> <strong>{caseData.follow_up.official_guidance.recommended_channel}</strong></p>
+                  <p><span>{t("Recommended Channel:")}</span> <strong>{caseData.follow_up.official_guidance.recommended_channel}</strong></p>
                   {caseData.follow_up.official_guidance.official_portal_url && (
                     <p>
-                      <span>Official Portal:</span>
+                      <span>{t("Official Portal:")}</span>
                       <a href={caseData.follow_up.official_guidance.official_portal_url} target="_blank" rel="noopener noreferrer" className="official-source-link">
                         {caseData.follow_up.official_guidance.official_portal_url} <ExternalLink size={12} />
                       </a>
                     </p>
                   )}
-                  <p><span>Government Status:</span> <strong className="sub-status-text">Not Submitted</strong></p>
+                  <p><span>{t("Government Status:")}</span> <strong className="sub-status-text">{t("Not Submitted")}</strong></p>
                 </div>
                 {caseData.follow_up.official_guidance.steps.length > 0 && (
                   <div className="guidance-steps-box">
-                    <strong>Submission Steps:</strong>
+                    <strong>{t("Submission Steps:")}</strong>
                     <ol className="guidance-steps-ordered">
                       {caseData.follow_up.official_guidance.steps.map((st, idx) => (
                         <li key={idx}>{st}</li>
@@ -725,16 +740,15 @@ function CaseDetailModal({ referenceId, onClose }) {
 
             {caseData.priority_analysis && (
               <div className="detail-section priority-section">
-                <h4>Civic Priority & Risk Triage</h4>
+                <h4>{t("Civic Priority & Risk Triage")}</h4>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
                   <span className={`priority-badge-tag ${caseData.priority_analysis.priority_level.toLowerCase()}`}>
-                    {caseData.priority_analysis.priority_level} — {caseData.priority_analysis.risk_level} Priority
-                  </span>
-                  <span className="priority-score-pill">Score: {caseData.priority_analysis.priority_score} / 100</span>
+                    {caseData.priority_analysis.priority_level} — {caseData.priority_analysis.risk_level}{" " + t("Priority")}</span>
+                  <span className="priority-score-pill">{t("Score:") + " "}{caseData.priority_analysis.priority_score} / 100</span>
                 </div>
                 {caseData.priority_analysis.reasons?.length > 0 && (
                   <div className="priority-reasons-box">
-                    <strong style={{ fontSize: '11px', color: 'var(--forest)' }}>Why this priority?</strong>
+                    <strong style={{ fontSize: '11px', color: 'var(--forest)' }}>{t("Why this priority?")}</strong>
                     <ul className="reasons-list">
                       {caseData.priority_analysis.reasons.map((r, idx) => (
                         <li key={idx}>{r}</li>
@@ -747,17 +761,17 @@ function CaseDetailModal({ referenceId, onClose }) {
 
             {caseData.duplicate_analysis && (
               <div className="detail-section duplicate-section">
-                <h4>Duplicate Report Analysis</h4>
+                <h4>{t("Duplicate Report Analysis")}</h4>
                 <div className="detail-grid">
-                  <p><span>Detection Status:</span> <strong className={`duplicate-badge ${caseData.duplicate_analysis.classification}`}>{caseData.duplicate_analysis.classification.replaceAll('_', ' ')}</strong></p>
+                  <p><span>{t("Detection Status:")}</span> <strong className={`duplicate-badge ${caseData.duplicate_analysis.classification}`}>{caseData.duplicate_analysis.classification.replaceAll('_', ' ')}</strong></p>
                   {caseData.duplicate_analysis.matched_reference_id && (
-                    <p><span>Matched Reference:</span> <strong>{caseData.duplicate_analysis.matched_reference_id}</strong></p>
+                    <p><span>{t("Matched Reference:")}</span> <strong>{caseData.duplicate_analysis.matched_reference_id}</strong></p>
                   )}
                   {caseData.duplicate_analysis.distance_meters != null && (
-                    <p><span>Distance:</span> <strong>{Math.round(caseData.duplicate_analysis.distance_meters)} m</strong></p>
+                    <p><span>{t("Distance:")}</span> <strong>{Math.round(caseData.duplicate_analysis.distance_meters)}{" " + t("m")}</strong></p>
                   )}
                   {caseData.duplicate_analysis.similarity_score > 0 && (
-                    <p><span>Similarity Score:</span> <strong>{Math.round(caseData.duplicate_analysis.similarity_score * 100)}%</strong></p>
+                    <p><span>{t("Similarity Score:")}</span> <strong>{Math.round(caseData.duplicate_analysis.similarity_score * 100)}%</strong></p>
                   )}
                 </div>
                 {caseData.duplicate_analysis.reason && (
@@ -768,16 +782,16 @@ function CaseDetailModal({ referenceId, onClose }) {
 
             {caseData.nlp_analysis && (
               <div className="detail-section nlp-section">
-                <h4>NLP Complaint Intelligence</h4>
+                <h4>{t("NLP Complaint Intelligence")}</h4>
                 <div className="detail-grid">
-                  <p><span>Report language:</span> <strong>{caseData.nlp_analysis.detected_language?.toUpperCase()}</strong></p>
+                  <p><span>{t("Report language:")}</span> <strong>{caseData.nlp_analysis.detected_language?.toUpperCase()}</strong></p>
                   {caseData.nlp_analysis.nlp_status === 'fine_tuned' ? (
-                    <p><span>Suggested category:</span> <strong>{caseData.nlp_analysis.issue_category?.replaceAll('_', ' ')}</strong></p>
-                  ) : <p><span>Text analysis:</span> <strong>{caseData.nlp_analysis.nlp_status?.replaceAll('_', ' ')}</strong></p>}
+                    <p><span>{t("Suggested category:")}</span> <strong>{caseData.nlp_analysis.issue_category?.replaceAll('_', ' ')}</strong></p>
+                  ) : <p><span>{t("Text analysis:")}</span> <strong>{caseData.nlp_analysis.nlp_status?.replaceAll('_', ' ')}</strong></p>}
                 </div>
                 {caseData.nlp_analysis.severity_signals?.length > 0 && (
                   <div className="signals-tag-row" style={{ marginTop: '6px' }}>
-                    <span style={{ fontSize: '11px', color: 'var(--muted)' }}>Severity Signals:</span>
+                    <span style={{ fontSize: '11px', color: 'var(--muted)' }}>{t("Severity Signals:")}</span>
                     {caseData.nlp_analysis.severity_signals.map((sig, idx) => (
                       <span key={`sev-${idx}`} className="signal-chip severity">{sig}</span>
                     ))}
@@ -785,7 +799,7 @@ function CaseDetailModal({ referenceId, onClose }) {
                 )}
                 {caseData.nlp_analysis.risk_signals?.length > 0 && (
                   <div className="signals-tag-row" style={{ marginTop: '6px' }}>
-                    <span style={{ fontSize: '11px', color: 'var(--muted)' }}>Risk Signals:</span>
+                    <span style={{ fontSize: '11px', color: 'var(--muted)' }}>{t("Risk Signals:")}</span>
                     {caseData.nlp_analysis.risk_signals.map((sig, idx) => (
                       <span key={`risk-${idx}`} className="signal-chip risk">{sig}</span>
                     ))}
@@ -793,7 +807,7 @@ function CaseDetailModal({ referenceId, onClose }) {
                 )}
                 {caseData.nlp_analysis.extracted_entities?.length > 0 && (
                   <div className="extracted-entities-box" style={{ marginTop: '6px' }}>
-                    <span style={{ fontSize: '11px', color: 'var(--muted)' }}>Extracted Text Entities:</span>
+                    <span style={{ fontSize: '11px', color: 'var(--muted)' }}>{t("Extracted Text Entities:")}</span>
                     <div className="entity-chips">
                       {caseData.nlp_analysis.extracted_entities.map((ent, idx) => (
                         <span key={idx} className="entity-chip">{ent.name} ({ent.type})</span>
@@ -809,53 +823,49 @@ function CaseDetailModal({ referenceId, onClose }) {
 
             {caseData.follow_up?.guidance && (
               <div className="detail-guidance">
-                <strong>Follow-up Guidance:</strong>
+                <strong>{t("Follow-up Guidance:")}</strong>
                 <p>{caseData.follow_up.guidance}</p>
               </div>
             )}
 
             <div className="detail-section gov-submission-section">
-              <h4>Government Dispatch &amp; Submission Preparation</h4>
+              <h4>{t("Government Dispatch & Submission Preparation")}</h4>
 
               <div className="gov-status-row">
                 <span className="gov-pill cvki-status">
-                  <CheckCircle2 size={12} /> CVKI Case: Submitted to CVKI
-                </span>
+                  <CheckCircle2 size={12} />{" " + t("CVKI Case: Submitted to CVKI")}</span>
                 <span className="gov-pill external-status">
-                  <AlertCircle size={12} /> Government Submission: Not Submitted
-                </span>
-                <span className={`gov-pill readiness-${readiness?.readiness_status || caseData.government_submission?.readiness_status || 'idle'}`}>
-                  Readiness: {formatReadinessStatus(readiness?.readiness_status || caseData.government_submission?.readiness_status)}
+                  <AlertCircle size={12} />{" " + t("Government Submission: Not Submitted")}</span>
+                <span className={`gov-pill readiness-${readiness?.readiness_status || caseData.government_submission?.readiness_status || 'idle'}`}>{t("Readiness:") + " "}{formatReadinessStatus(readiness?.readiness_status || caseData.government_submission?.readiness_status)}
                 </span>
               </div>
 
               <div className="gov-safety-banner">
-                <strong>User Safety Notice:</strong> CVKI case creation ≠ government submission. Preparing a dispatch package formats verified complaint data for official review; it does not automatically submit complaints to government websites or fabricate acknowledgment numbers.
-              </div>
+                <strong>{t("User Safety Notice:")}</strong>{" " + t("CVKI case creation ≠ government submission. Preparing a dispatch package formats verified complaint data for official review; it does not automatically submit complaints to government websites or fabricate acknowledgment numbers.")}</div>
 
               <div className="detail-grid" style={{ marginTop: '8px' }}>
                 <p>
-                  <span>Authority Verification:</span>
+                  <span>{t("Authority Verification:")}</span>
                   <strong>
                     {caseData.authority?.authority_status === 'verified'
-                      ? 'Verified'
+                      ? t("Verified")
                       : caseData.authority?.authority_status === 'partially_verified'
-                      ? 'Partially Verified'
-                      : 'Not Verified'}
+                      ? t("Partially Verified")
+                      : t("Not Verified")}
                   </strong>
                 </p>
                 <p>
-                  <span>Government Status:</span>
-                  <strong className="sub-status-text">NOT_SUBMITTED</strong>
+                  <span>{t("Government Status:")}</span>
+                  <strong className="sub-status-text">{t("NOT_SUBMITTED")}</strong>
                 </p>
               </div>
 
               <div className="official-evidence-box" style={{ marginTop: '8px' }}>
-                <strong style={{ fontSize: '11px', color: 'var(--forest)' }}>Official Evidence Sources:</strong>
+                <strong style={{ fontSize: '11px', color: 'var(--forest)' }}>{t("Official Evidence Sources:")}</strong>
                 {(() => {
                   const sources = readiness?.official_sources || caseData.government_submission?.official_sources || caseData.authority?.evidence_records || [];
                   if (sources.length === 0) {
-                    return <p style={{ fontSize: '11px', color: 'var(--muted)', margin: '4px 0 0' }}>Official government submission destination could not be verified for this case.</p>;
+                    return <p style={{ fontSize: '11px', color: 'var(--muted)', margin: '4px 0 0' }}>{t("Official government submission destination could not be verified for this case.")}</p>;
                   }
                   return (
                     <ul className="reasons-list" style={{ marginTop: '4px' }}>
@@ -876,7 +886,7 @@ function CaseDetailModal({ referenceId, onClose }) {
               {readiness?.reasons?.length > 0 && (
                 <div className="priority-reasons-box" style={{ marginTop: '8px' }}>
                   <strong style={{ fontSize: '11px', color: readiness.readiness_status === 'blocked' ? 'var(--error)' : 'var(--forest)' }}>
-                    {readiness.readiness_status === 'blocked' ? 'Readiness Blockers:' : 'Evaluation Notes:'}
+                    {readiness.readiness_status === 'blocked' ? t("Readiness Blockers:") : t("Evaluation Notes:")}
                   </strong>
                   <ul className="reasons-list">
                     {readiness.reasons.map((r, idx) => (
@@ -893,7 +903,7 @@ function CaseDetailModal({ referenceId, onClose }) {
               )}
               {govError && (
                 <div className="message error-message" style={{ margin: '8px 0', fontSize: '11px' }}>
-                  <AlertCircle size={14} /> <span>{govError}</span>
+                  <AlertCircle size={14} /> <span>{t(govError)}</span>
                 </div>
               )}
 
@@ -904,35 +914,31 @@ function CaseDetailModal({ referenceId, onClose }) {
                   onClick={handleCheckReadiness}
                   disabled={isCheckingReadiness || isPreparingSubmission}
                 >
-                  {isCheckingReadiness ? <LoaderCircle className="spin" size={13} /> : <ScanSearch size={13} />}
-                  Check Submission Readiness
-                </button>
+                  {isCheckingReadiness ? <LoaderCircle className="spin" size={13} /> : <ScanSearch size={13} />}{t("Check Submission Readiness")}</button>
                 <button
                   type="button"
                   className="gov-action-btn primary"
                   onClick={handlePrepareSubmission}
                   disabled={isPreparingSubmission || isCheckingReadiness || readiness?.readiness_status === 'blocked'}
                 >
-                  {isPreparingSubmission ? <LoaderCircle className="spin" size={13} /> : <Sparkles size={13} />}
-                  Prepare Government Submission
-                </button>
+                  {isPreparingSubmission ? <LoaderCircle className="spin" size={13} /> : <Sparkles size={13} />}{t("Prepare Government Submission")}</button>
               </div>
 
               {caseData.government_submission?.package && (
                 <div className="gov-package-card">
-                  <h5>Prepared Government Submission Package</h5>
+                  <h5>{t("Prepared Government Submission Package")}</h5>
                   <div className="detail-grid" style={{ fontSize: '11px' }}>
-                    <p><span>Prepared At:</span> <strong>{formatDate(caseData.government_submission.prepared_at)}</strong></p>
-                    <p><span>Dispatch Status:</span> <strong>{caseData.government_submission.submission_status || 'NOT_SUBMITTED'}</strong></p>
-                    <p><span>Road Owner:</span> <strong>{caseData.government_submission.package.road_owner || 'Unassigned'}</strong></p>
-                    <p><span>Maintenance Body:</span> <strong>{caseData.government_submission.package.maintenance_authority || 'Unassigned'}</strong></p>
+                    <p><span>{t("Prepared At:")}</span> <strong>{formatDate(caseData.government_submission.prepared_at)}</strong></p>
+                    <p><span>{t("Dispatch Status:")}</span> <strong>{caseData.government_submission.submission_status || 'NOT_SUBMITTED'}</strong></p>
+                    <p><span>{t("Road Owner:")}</span> <strong>{caseData.government_submission.package.road_owner || 'Unassigned'}</strong></p>
+                    <p><span>{t("Maintenance Body:")}</span> <strong>{caseData.government_submission.package.maintenance_authority || 'Unassigned'}</strong></p>
                     {caseData.government_submission.package.builder_or_contractor && (
-                      <p><span>Verified Contractor:</span> <strong>{caseData.government_submission.package.builder_or_contractor}</strong></p>
+                      <p><span>{t("Verified Contractor:")}</span> <strong>{caseData.government_submission.package.builder_or_contractor}</strong></p>
                     )}
                   </div>
                   {caseData.government_submission.limitations?.length > 0 && (
                     <div style={{ marginTop: '6px' }}>
-                      <span style={{ fontSize: '10px', color: 'var(--muted)' }}>Limitations:</span>
+                      <span style={{ fontSize: '10px', color: 'var(--muted)' }}>{t("Limitations:")}</span>
                       <ul className="reasons-list" style={{ fontSize: '10px' }}>
                         {caseData.government_submission.limitations.map((lim, idx) => (
                           <li key={idx}>{lim}</li>
@@ -951,6 +957,8 @@ function CaseDetailModal({ referenceId, onClose }) {
 }
 
 function DetectionWorkspace({ currentUser, onOpenAuth }) {
+  const { t } = useLanguage();
+  const [cameraOpen, setCameraOpen] = useState(false);
   const [selectedFile, setSelectedFile] = useState(null);
   const [previewUrl, setPreviewUrl] = useState('');
   const [result, setResult] = useState(null);
@@ -1004,6 +1012,7 @@ function DetectionWorkspace({ currentUser, onOpenAuth }) {
   }, [previewUrl]);
 
   function handleFileChange(event) {
+    setCameraOpen(false);
     const file = event.target.files?.[0] || null;
     const validationError = validateFile(file);
     setResult(null);
@@ -1034,6 +1043,7 @@ function DetectionWorkspace({ currentUser, onOpenAuth }) {
   }
 
   function resetWorkspace() {
+    setCameraOpen(false);
     setSelectedFile(null);
     setResult(null);
     setError('');
@@ -1053,8 +1063,8 @@ function DetectionWorkspace({ currentUser, onOpenAuth }) {
     });
   }
 
-  async function handleAnalyze() {
-    const validationError = validateFile(selectedFile);
+  async function handleAnalyze(file = selectedFile) {
+    const validationError = validateFile(file);
     if (validationError) {
       setError(validationError);
       return;
@@ -1074,7 +1084,9 @@ function DetectionWorkspace({ currentUser, onOpenAuth }) {
     setIsLoadingIntelligence(false);
     setIntelligenceWarning('');
     try {
-      const payload = await predictImage(selectedFile);
+      const pixels = await getImagePixelCount(file);
+      if (pixels > 16000000) throw new DetectionApiError('Image dimensions exceed 16 megapixels.', 413);
+      const payload = await predictImage(file);
       setResult(payload);
       setComplaint(null);
       setComplaintText('');
@@ -1286,11 +1298,8 @@ function DetectionWorkspace({ currentUser, onOpenAuth }) {
     <section className="workspace" aria-labelledby="workspace-title">
       <div className="workspace-intro">
         <div>
-          <h1 id="workspace-title">Report a civic issue</h1>
-          <p className="intro-copy">
-            Analyze a photo for an open or damaged manhole, a damaged or missing road sign, or road waterlogging.
-            Report garbage overflow or open and blocked drains by choosing the category manually.
-          </p>
+          <h1 id="workspace-title">{t('Report a civic issue')}</h1>
+          <p className="intro-copy">{t("Analyze a photo for an open or damaged manhole, a damaged or missing road sign, or road waterlogging. Report garbage overflow or open and blocked drains by choosing the category manually.")}</p>
         </div>
       </div>
 
@@ -1300,14 +1309,14 @@ function DetectionWorkspace({ currentUser, onOpenAuth }) {
             <div className="panel-heading">
               <div className="icon-box"><Upload size={18} /></div>
               <div>
-                <h3>Inspect an image</h3>
-                <p>JPG, PNG, or WEBP · up to 10 MB</p>
+                <h3>{t("Inspect an image")}</h3>
+                <p>{t("JPG, PNG, or WEBP · up to 10 MB")}</p>
               </div>
             </div>
             <label className="file-drop" htmlFor="image-upload">
               <FileImage size={30} strokeWidth={1.5} />
-              <strong>{selectedFile ? 'Choose a different image' : 'Select an image'}</strong>
-              <span>{selectedFile ? selectedFile.name : 'Select an optional report photo'}</span>
+              <strong>{selectedFile ? t("Choose a different image") : t('Upload image')}</strong>
+              <span>{selectedFile ? selectedFile.name : t("Select an optional report photo")}</span>
               <input
                 id="image-upload"
                 type="file"
@@ -1316,45 +1325,51 @@ function DetectionWorkspace({ currentUser, onOpenAuth }) {
                 disabled={isAnalyzing}
               />
             </label>
+            <button type="button" className="secondary-button" disabled={isAnalyzing || cameraOpen} onClick={() => setCameraOpen(true)}>{t('Capture using camera')}</button>
+            {cameraOpen && <CameraCapture t={t} onClose={() => setCameraOpen(false)} onConfirm={file => {
+              setCameraOpen(false);
+              handleFileChange({ target: { files: [file] } });
+              handleAnalyze(file);
+            }} />}
             {previewUrl && (
               <div className="preview-frame">
-                <img src={previewUrl} alt="Selected civic inspection" />
+                <img src={previewUrl} alt={t("Selected civic inspection")} />
               </div>
             )}
             <div className="action-row">
-              <button className="primary-button" type="button" onClick={handleAnalyze} disabled={!selectedFile || isAnalyzing}>
+              <button className="primary-button" type="button" onClick={() => handleAnalyze()} disabled={!selectedFile || isAnalyzing || cameraOpen}>
                 {isAnalyzing ? <LoaderCircle className="spin" size={18} /> : <ScanSearch size={18} />}
-                {isAnalyzing ? 'Analyzing image' : 'Analyze image'}
+                {t(isAnalyzing ? 'Analyzing image' : 'Analyze image')}
                 {!isAnalyzing && <ArrowRight size={16} />}
               </button>
               {(selectedFile || result || error) && (
-                <button className="icon-button" type="button" onClick={resetWorkspace} disabled={isAnalyzing} title="Reset inspection">
+                <button className="icon-button" type="button" onClick={resetWorkspace} disabled={isAnalyzing} title={t("Reset inspection")}>
                   <RotateCcw size={18} />
-                  <span className="sr-only">Reset inspection</span>
+                  <span className="sr-only">{t("Reset inspection")}</span>
                 </button>
               )}
             </div>
             {error && (
               <div className="message error-message" role="alert">
-                <AlertCircle size={18} /> <span>{error}</span>
+                <AlertCircle size={18} /> <span>{t(error)}</span>
               </div>
             )}
           </div>
-          <div className="privacy-note"><Shield size={16} /> Submitted report photos are visible to you and authorized reviewers.</div>
+          <div className="privacy-note"><Shield size={16} />{" " + t("Submitted report photos are visible to you and authorized reviewers.")}</div>
           <div className="panel location-panel">
             <div className="panel-heading">
               <div className="icon-box"><LocateFixed size={18} /></div>
               <div>
-                <h3>Location</h3>
-                <p>Only requested when you choose to use it</p>
+                <h3>{t("Location")}</h3>
+                <p>{t("Only requested when you choose to use it")}</p>
               </div>
             </div>
             <button className="location-button" type="button" onClick={handleUseLocation} disabled={locationState === 'loading'}>
               {locationState === 'loading' ? <LoaderCircle className="spin" size={17} /> : <LocateFixed size={17} />}
-              {locationState === 'loading' ? 'Finding your location' : location ? 'Refresh current location' : 'Use My Current Location'}
+              {locationState === 'loading' ? t("Finding your location") : location ? t("Refresh current location") : t("Use My Current Location")}
             </button>
             <button className="text-button" type="button" onClick={() => setShowLocationPicker((show) => !show)} aria-expanded={showLocationPicker}>
-              <MapPin size={15} /> {showLocationPicker ? 'Hide map' : 'Choose location on map'}
+              <MapPin size={15} /> {showLocationPicker ? t("Hide map") : t("Choose location on map")}
             </button>
             {showLocationPicker && (
               <>
@@ -1364,50 +1379,50 @@ function DetectionWorkspace({ currentUser, onOpenAuth }) {
                   const values = new FormData(event.currentTarget);
                   handleMapLocation({ latitude: Number(values.get('latitude')), longitude: Number(values.get('longitude')) });
                 }}>
-                  <label className="form-label">Latitude<input className="form-input" name="latitude" type="number" step="any" min="-90" max="90" required /></label>
-                  <label className="form-label">Longitude<input className="form-input" name="longitude" type="number" step="any" min="-180" max="180" required /></label>
-                  <button className="secondary-button" type="submit">Use these coordinates</button>
+                  <label className="form-label">{t("Latitude")}<input className="form-input" name="latitude" type="number" step="any" min="-90" max="90" required /></label>
+                  <label className="form-label">{t("Longitude")}<input className="form-input" name="longitude" type="number" step="any" min="-180" max="180" required /></label>
+                  <button className="secondary-button" type="submit">{t("Use these coordinates")}</button>
                 </form>
               </>
             )}
             {location && (
               <div className="location-details">
-                <p><span>Road</span><strong>{location.address?.road || 'Unavailable'}</strong></p>
-                <p><span>Area</span><strong>{location.address?.area || 'Unavailable'}</strong></p>
-                <p><span>City</span><strong>{location.address?.city || 'Unavailable'}</strong></p>
-                <p><span>District</span><strong>{location.address?.district || 'Unavailable'}</strong></p>
-                <p><span>State</span><strong>{location.address?.state || 'Unavailable'}</strong></p>
-                <p><span>Country</span><strong>{location.address?.country || 'Unavailable'}</strong></p>
-                <p><span>Jurisdiction context</span><strong>{location.address?.jurisdiction?.name || 'Unknown'}</strong></p>
-                <p><span>Source</span><strong>{location.address?.source || 'Unavailable'}</strong></p>
-                <p><span>Resolution</span><strong>{location.address?.resolution_status || 'Unresolved'}</strong></p>
+                <p><span>{t("Road")}</span><strong>{location.address?.road || 'Unavailable'}</strong></p>
+                <p><span>{t("Area")}</span><strong>{location.address?.area || 'Unavailable'}</strong></p>
+                <p><span>{t("City")}</span><strong>{location.address?.city || 'Unavailable'}</strong></p>
+                <p><span>{t("District")}</span><strong>{location.address?.district || 'Unavailable'}</strong></p>
+                <p><span>{t("State")}</span><strong>{location.address?.state || 'Unavailable'}</strong></p>
+                <p><span>{t("Country")}</span><strong>{location.address?.country || 'Unavailable'}</strong></p>
+                <p><span>{t("Jurisdiction context")}</span><strong>{location.address?.jurisdiction?.name || 'Unknown'}</strong></p>
+                <p><span>{t("Source")}</span><strong>{location.address?.source || 'Unavailable'}</strong></p>
+                <p><span>{t("Resolution")}</span><strong>{location.address?.resolution_status || 'Unresolved'}</strong></p>
                 {!location.address?.road && <div className="location-inline-message">{location.address?.message || 'Coordinates available, but road information could not be resolved.'}</div>}
-                <p><span>Coordinates</span><strong>{location.coordinates.latitude.toFixed(5)}, {location.coordinates.longitude.toFixed(5)}</strong></p>
-                {Number.isFinite(location.coordinates.accuracy_meters) && <p><span>Accuracy</span><strong>±{Math.round(location.coordinates.accuracy_meters)} m</strong></p>}
+                <p><span>{t("Coordinates")}</span><strong>{location.coordinates.latitude.toFixed(5)}, {location.coordinates.longitude.toFixed(5)}</strong></p>
+                {Number.isFinite(location.coordinates.accuracy_meters) && <p><span>{t("Accuracy")}</span><strong>±{Math.round(location.coordinates.accuracy_meters)}{" " + t("m")}</strong></p>}
               </div>
             )}
-            {locationError && <div className="message error-message" role="alert"><AlertCircle size={17} /><span>{locationError}</span></div>}
+            {locationError && <div className="message error-message" role="alert"><AlertCircle size={17} /><span>{t(locationError)}</span></div>}
             {(locationState === 'error' || locationState === 'partial') && (
-              <button className="text-button" type="button" onClick={handleUseLocation}>Try again</button>
+              <button className="text-button" type="button" onClick={handleUseLocation}>{t("Try again")}</button>
             )}
             {authority && (
               <div className="authority-panel">
                 <div className="authority-title">
-                  <strong>Responsible Authority</strong>
+                  <strong>{t("Responsible Authority")}</strong>
                   <div className="authority-badges-wrap">
                     <span className={`authority-status ${authority.authority.authority_status}`}>
                       {authority.authority.authority_status.replaceAll('_', ' ')}
                     </span>
                     {authority.authority.source_status === 'conflict' ? (
-                      <span className="authority-badge conflict">Conflicting Official Sources</span>
+                      <span className="authority-badge conflict">{t("Conflicting Official Sources")}</span>
                     ) : authority.authority.freshness === 'stale' || authority.authority.source_status === 'cached_stale' ? (
-                      <span className="authority-badge stale">Stale Evidence</span>
+                      <span className="authority-badge stale">{t("Stale Evidence")}</span>
                     ) : authority.authority.source_status === 'cached_fresh' ? (
-                      <span className="authority-badge cached_fresh">Cached (Fresh)</span>
+                      <span className="authority-badge cached_fresh">{t("Cached (Fresh)")}</span>
                     ) : authority.authority.source_status === 'live' ? (
-                      <span className="authority-badge live">Live Source</span>
+                      <span className="authority-badge live">{t("Live Source")}</span>
                     ) : authority.authority.source_status === 'unavailable' ? (
-                      <span className="authority-badge unavailable">Source Unavailable</span>
+                      <span className="authority-badge unavailable">{t("Source Unavailable")}</span>
                     ) : null}
                   </div>
                 </div>
@@ -1418,27 +1433,25 @@ function DetectionWorkspace({ currentUser, onOpenAuth }) {
 
                 {authority.authority.conflicts && authority.authority.conflicts.length > 0 && (
                   <div className="authority-conflict-alert">
-                    <strong>Discrepancy in Official Records:</strong>
+                    <strong>{t("Discrepancy in Official Records:")}</strong>
                     {authority.authority.conflicts.map((conf, cIdx) => (
                       <p key={`conf-${cIdx}`}>
-                        {conf.conflicting_attribute?.replaceAll('_', ' ')} conflict between {conf.source_a} ({conf.claim_a}) and {conf.source_b} ({conf.claim_b}).
+                        {conf.conflicting_attribute?.replaceAll('_', ' ')}{" " + t("conflict between") + " "}{conf.source_a} ({conf.claim_a}{t(") and") + " "}{conf.source_b} ({conf.claim_b}).
                       </p>
                     ))}
                   </div>
                 )}
 
                 {authority.authority.authority_status === 'not_verified' && !authority.authority.conflicts?.length && (
-                  <p className="authority-warning">
-                    CVKI could not verify the responsible authority from available official sources. Please verify the authority before submitting a government complaint.
-                  </p>
+                  <p className="authority-warning">{t("CVKI could not verify the responsible authority from available official sources. Please verify the authority before submitting a government complaint.")}</p>
                 )}
 
                 <div className="authority-role-item">
-                  <span>Road Owner</span>
+                  <span>{t("Road Owner")}</span>
                   <strong>{authority.authority.road_owner?.name || 'Unverified'}</strong>
                 </div>
                 <div className="authority-role-item">
-                  <span>Maintenance Authority</span>
+                  <span>{t("Maintenance Authority")}</span>
                   <strong>
                     {authority.authority.maintenance_authority?.name || (
                       authority.authority.conflicts?.some((c) => c.conflicting_attribute === 'maintenance_authority')
@@ -1448,7 +1461,7 @@ function DetectionWorkspace({ currentUser, onOpenAuth }) {
                   </strong>
                 </div>
                 <div className="authority-role-item">
-                  <span>Builder / Contractor</span>
+                  <span>{t("Builder / Contractor")}</span>
                   <strong>
                     {authority.authority.builder_or_contractor?.name || 'None on record (Explicit tender/contract required)'}
                   </strong>
@@ -1456,10 +1469,10 @@ function DetectionWorkspace({ currentUser, onOpenAuth }) {
 
                 {(authority.authority.sources?.length > 0 || authority.authority.evidence?.length > 0) && (
                   <details className="authority-details">
-                    <summary>Official Source Provenance ({authority.authority.evidence?.length || 0} records)</summary>
+                    <summary>{t("Official Source Provenance (")}{authority.authority.evidence?.length || 0}{" " + t("records)")}</summary>
                     {authority.authority.sources && authority.authority.sources.length > 0 && (
                       <div className="authority-sources-block" style={{ marginTop: '8px' }}>
-                        <span className="section-mini-heading">Official Sources</span>
+                        <span className="section-mini-heading">{t("Official Sources")}</span>
                         {authority.authority.sources.map((src) => (
                           <div key={src.source_id} className="official-source-item">
                             <strong>{src.source_name}</strong>
@@ -1475,7 +1488,7 @@ function DetectionWorkspace({ currentUser, onOpenAuth }) {
                     )}
                     {authority.authority.evidence && authority.authority.evidence.length > 0 && (
                       <div className="authority-evidence" style={{ marginTop: '8px' }}>
-                        <span className="section-mini-heading">Evidence Trail</span>
+                        <span className="section-mini-heading">{t("Evidence Trail")}</span>
                         {authority.authority.evidence.map((item, idx) => (
                           <div className="authority-evidence-item" key={`${item.source_name}-${idx}`}>
                             <div className="authority-evidence-meta">
@@ -1486,7 +1499,7 @@ function DetectionWorkspace({ currentUser, onOpenAuth }) {
                               </span>
                             </div>
                             <strong>{item.source_name}: {item.claim}</strong>
-                            {item.reference && <small>Reference: {item.reference}</small>}
+                            {item.reference && <small>{t("Reference:") + " "}{item.reference}</small>}
                             {item.explanation && <p>{item.explanation}</p>}
                           </div>
                         ))}
@@ -1497,7 +1510,7 @@ function DetectionWorkspace({ currentUser, onOpenAuth }) {
 
                 {authority.authority.limitations && authority.authority.limitations.length > 0 && (
                   <div className="authority-limitations">
-                    <span className="section-mini-heading">Limitations</span>
+                    <span className="section-mini-heading">{t("Limitations")}</span>
                     {authority.authority.limitations.map((item) => (
                       <strong key={item}>{item}</strong>
                     ))}
@@ -1505,32 +1518,32 @@ function DetectionWorkspace({ currentUser, onOpenAuth }) {
                 )}
               </div>
             )}
-            {authorityError && <div className="message error-message" role="alert"><AlertCircle size={17} /><span>{authorityError}</span></div>}
+            {authorityError && <div className="message error-message" role="alert"><AlertCircle size={17} /><span>{t(authorityError)}</span></div>}
           </div>
         </div>
 
         <div className="panel result-panel">
           <div className="panel-heading result-heading">
             <div>
-              <p className="eyebrow">Analysis output</p>
-              <h3>{result ? `${result.total_detections} issue${result.total_detections === 1 ? '' : 's'} found` : 'Annotated result'}</h3>
+              <p className="eyebrow">{t("Analysis output")}</p>
+              <h3>{result ? `${result.total_detections} issue${result.total_detections === 1 ? '' : 's'} found` : t("Annotated result")}</h3>
             </div>
             {result && <span className="result-version">{result.model_version}</span>}
           </div>
           {result ? (
             <>
               <div className="annotated-frame">
-                <img src={result.annotated_image} alt="Annotated detection result" />
+                <img src={result.annotated_image} alt={t("Annotated detection result")} />
               </div>
               {result.total_detections === 0 ? (
-                <div className="message success-message"><CheckCircle2 size={18} /><span>No civic issue detected in this image.</span></div>
+                <div className="message success-message"><CheckCircle2 size={18} /><span>{t("No civic issue detected in this image.")}</span></div>
               ) : (
                 <div className="detection-list">
                   {result.detections.map((detection, index) => (
                     <div className="detection-row" key={`${detection.class_id}-${index}`}>
                       <div className="detection-marker" />
                       <div className="detection-info">
-                        <strong>{formatClassName(detection.class_name)}</strong>
+                        <strong>{t(formatClassName(detection.class_name))}</strong>
                         <span>{detection.class_name}</span>
                       </div>
                       <div className="confidence-value">{Math.round(detection.confidence * 100)}%</div>
@@ -1543,85 +1556,80 @@ function DetectionWorkspace({ currentUser, onOpenAuth }) {
           ) : (
             <div className="result-empty">
               <div className="empty-icon"><ScanSearch size={28} /></div>
-              <h4>Image analysis is optional</h4>
-              <p>Run analysis to see an annotated image or choose a reporting category below.</p>
+              <h4>{t("Image analysis is optional")}</h4>
+              <p>{t("Run analysis to see an annotated image or choose a reporting category below.")}</p>
             </div>
           )}
                 <div className="complaint-panel">
                   <div className="complaint-heading">
-                    <div><p className="eyebrow">Citizen draft</p><h3>Prepare a complaint</h3></div>
-                    <span className="draft-only-badge">Draft only</span>
+                    <div><p className="eyebrow">{t("Citizen draft")}</p><h3>{t("Prepare a complaint")}</h3></div>
+                    <span className="draft-only-badge">{t("Draft only")}</span>
                   </div>
                   <div className="civic-report-fields">
-                    <label className="form-label">Issue category
-                      <select className="form-input" value={category} disabled={isGeneratingComplaint || isCreatingCase} onChange={(event) => {
+                    <label className="form-label">{t("Issue category")}<select className="form-input" value={category} disabled={isGeneratingComplaint || isCreatingCase} onChange={(event) => {
                         setCategory(event.target.value);
                         setSubcategory('');
                         setComplaint(null);
                       }}>
-                        <option value="">{strongestDetection ? `Use AI suggestion – ${formatClassName(strongestDetection.class_name)}` : 'Select a category'}</option>
-                        {issueCategories.map((issue) => <option value={issue.id} key={issue.id}>{issue.name}</option>)}
+                        <option value="">{strongestDetection ? `${t("Use AI suggestion")} – ${t(formatClassName(strongestDetection.class_name))}` : t("Select a category")}</option>
+                        {issueCategories.map((issue) => <option value={issue.id} key={issue.id}>{t(issue.name)}</option>)}
                       </select>
                     </label>
                     {selectedIssue?.subcategories && (
                       <>
-                        <label className="form-label">Subcategory
-                          <select className="form-input" value={subcategory} disabled={isGeneratingComplaint || isCreatingCase} onChange={(event) => {
+                        <label className="form-label">{t("Subcategory")}<select className="form-input" value={subcategory} disabled={isGeneratingComplaint || isCreatingCase} onChange={(event) => {
                             setSubcategory(event.target.value);
                             setComplaint(null);
                           }}>
-                            <option value="">Select a subcategory</option>
-                            {selectedIssue.subcategories.map((item) => <option key={item}>{item}</option>)}
+                            <option value="">{t("Select a subcategory")}</option>
+                            {selectedIssue.subcategories.map((item) => <option key={item} value={item}>{t(item)}</option>)}
                           </select>
                         </label>
-                        <p>AI detection for this category is pending. You can submit a manual report.</p>
+                        <p>{t("AI detection for this category is pending. You can submit a manual report.")}</p>
                       </>
                     )}
                   </div>
                   <div className="complaint-controls">
-                    <label htmlFor="complaint-language">Language</label>
+                    <label htmlFor="complaint-language">{t("Language")}</label>
                     <select id="complaint-language" value={complaintLanguage} onChange={(event) => setComplaintLanguage(event.target.value)} disabled={isGeneratingComplaint}>
-                      <option value="en">English</option>
-                      <option value="hi">Hindi</option>
-                      <option value="hinglish">Hinglish</option>
+                      <option value="en">{t("English")}</option>
+                      <option value="hi">{t("Hindi")}</option>
+                      <option value="hinglish">{t("Hinglish")}</option>
                     </select>
                     <button className="secondary-button" type="button" onClick={handleGenerateComplaint} disabled={isGeneratingComplaint || isCreatingCase || locationState === 'loading' || (!category && !strongestDetection) || (Boolean(selectedIssue?.subcategories) && !subcategory)}>
                       {isGeneratingComplaint ? <LoaderCircle className="spin" size={16} /> : <FileImage size={16} />}
-                      {complaint ? 'Update draft' : 'Prepare report draft'}
+                      {complaint ? t("Update draft") : t("Prepare report draft")}
                     </button>
                   </div>
                   {complaint && (
                     <>
-                      <div className="complaint-meta"><span>{complaint.issue_label}</span><span>{complaint.severity} priority</span><span>{complaint.authority_status.replaceAll('_', ' ')}</span></div>
-                      <input className="complaint-title-input" value={complaintTitle} maxLength={250} onChange={(event) => setComplaintTitle(event.target.value)} aria-label="Editable complaint title" />
-                      <textarea className="complaint-text" value={complaintText} maxLength={5000} onChange={(event) => setComplaintText(event.target.value)} aria-label="Editable complaint draft" />
+                      <div className="complaint-meta"><span>{complaint.issue_label}</span><span>{t(complaint.severity)}{" " + t("priority")}</span><span>{complaint.authority_status.replaceAll('_', ' ')}</span></div>
+                      <input className="complaint-title-input" value={complaintTitle} maxLength={250} onChange={(event) => setComplaintTitle(event.target.value)} aria-label={t("Editable complaint title")} />
+                      <textarea className="complaint-text" value={complaintText} maxLength={5000} onChange={(event) => setComplaintText(event.target.value)} aria-label={t("Editable complaint draft")} />
                       <div className="complaint-actions">
                         <button className="secondary-button" type="button" onClick={handleCopyComplaint}>
                           <CheckCircle2 size={16} /> {copyStatus || 'Copy Complaint'}
                         </button>
                         <button className="secondary-button case-create-button" type="button" onClick={handleCreateCase} disabled={isCreatingCase || Boolean(cvkiCase)}>
                           {isCreatingCase ? <LoaderCircle className="spin" size={16} /> : <CheckCircle2 size={16} />}
-                          {isCreatingCase ? 'Submitting report' : cvkiCase ? 'Report submitted' : 'Submit CVKI report'}
+                          {isCreatingCase ? t("Submitting report") : cvkiCase ? t("Report submitted") : t("Submit CVKI report")}
                         </button>
                       </div>
-                      <span className="draft-note">For an official grievance, file separately using the government portal guidance.</span>
+                      <span className="draft-note">{t("For an official grievance, file separately using the government portal guidance.")}</span>
 
                       {isLoadingIntelligence && (
                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '11px', color: 'var(--muted)', marginTop: '8px' }}>
-                          <LoaderCircle className="spin" size={13} /> Analyzing complaint intelligence and priority triage...
-                        </div>
+                          <LoaderCircle className="spin" size={13} />{" " + t("Analyzing complaint intelligence and priority triage...")}</div>
                       )}
 
                       {liveIntelligence && (
                         <div className="intelligence-card">
                           <div className="intelligence-header-row">
                             <span className="intelligence-title">
-                              <Sparkles size={15} /> Civic Intelligence & Triage
-                            </span>
+                              <Sparkles size={15} />{" " + t("Civic Intelligence & Triage")}</span>
                             {liveIntelligence.prio && (
                               <span className={`priority-badge-tag ${liveIntelligence.prio.priority_level.toLowerCase()}`}>
-                                {liveIntelligence.prio.priority_level} — {liveIntelligence.prio.risk_level} Priority
-                              </span>
+                                {liveIntelligence.prio.priority_level} — {liveIntelligence.prio.risk_level}{" " + t("Priority")}</span>
                             )}
                             {intelligenceWarning && (
                               <div className="location-inline-message" role="status">{intelligenceWarning}</div>
@@ -1631,12 +1639,12 @@ function DetectionWorkspace({ currentUser, onOpenAuth }) {
                           {liveIntelligence.prio && (
                             <div className="priority-preview-block">
                               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                                <strong style={{ fontSize: '11px', color: 'var(--forest)' }}>Decision-Support Priority Score:</strong>
+                                <strong style={{ fontSize: '11px', color: 'var(--forest)' }}>{t("Decision-Support Priority Score:")}</strong>
                                 <span className="priority-score-pill">{liveIntelligence.prio.priority_score} / 100</span>
                               </div>
                               {liveIntelligence.prio.reasons?.length > 0 && (
                                 <div className="priority-reasons-box" style={{ marginTop: '6px' }}>
-                                  <span style={{ fontSize: '11px', fontWeight: '600' }}>Why this priority?</span>
+                                  <span style={{ fontSize: '11px', fontWeight: '600' }}>{t("Why this priority?")}</span>
                                   <ul className="reasons-list">
                                     {liveIntelligence.prio.reasons.map((r, idx) => (
                                       <li key={idx}>{r}</li>
@@ -1650,7 +1658,7 @@ function DetectionWorkspace({ currentUser, onOpenAuth }) {
                           {liveIntelligence.dup && (
                             <div className="duplicate-preview-block" style={{ borderTop: '1px solid #eef3ec', paddingTop: '8px' }}>
                               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                                <strong style={{ fontSize: '11px', color: 'var(--forest)' }}>Duplicate Report Analysis:</strong>
+                                <strong style={{ fontSize: '11px', color: 'var(--forest)' }}>{t("Duplicate Report Analysis:")}</strong>
                                 <span className={`duplicate-badge ${liveIntelligence.dup.classification}`}>
                                   {liveIntelligence.dup.classification.replaceAll('_', ' ')}
                                 </span>
@@ -1664,14 +1672,13 @@ function DetectionWorkspace({ currentUser, onOpenAuth }) {
                           {liveIntelligence.nlp && (
                             <div className="nlp-preview-block" style={{ borderTop: '1px solid #eef3ec', paddingTop: '8px' }}>
                               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
-                                <strong style={{ fontSize: '11px', color: 'var(--forest)' }}>NLP Text Intelligence:</strong>
-                                <span style={{ fontSize: '11px', color: 'var(--muted)', background: '#f1f5f9', padding: '2px 6px', borderRadius: '4px' }}>
-                                  Text analysis: {liveIntelligence.nlp.nlp_status?.replaceAll('_', ' ')}
+                                <strong style={{ fontSize: '11px', color: 'var(--forest)' }}>{t("NLP Text Intelligence:")}</strong>
+                                <span style={{ fontSize: '11px', color: 'var(--muted)', background: '#f1f5f9', padding: '2px 6px', borderRadius: '4px' }}>{t("Text analysis:") + " "}{liveIntelligence.nlp.nlp_status?.replaceAll('_', ' ')}
                                 </span>
                               </div>
                               {(liveIntelligence.nlp.severity_signals?.length > 0 || liveIntelligence.nlp.risk_signals?.length > 0) && (
                                 <div className="signals-tag-row" style={{ marginBottom: '6px' }}>
-                                  <span>Signals Detected:</span>
+                                  <span>{t("Signals Detected:")}</span>
                                   {liveIntelligence.nlp.severity_signals.map((s, idx) => (
                                     <span key={`sev-${idx}`} className="signal-chip severity">{s}</span>
                                   ))}
@@ -1682,7 +1689,7 @@ function DetectionWorkspace({ currentUser, onOpenAuth }) {
                               )}
                               {liveIntelligence.nlp.extracted_entities?.length > 0 && (
                                 <div className="extracted-entities-box" style={{ marginBottom: '6px' }}>
-                                  <span style={{ fontSize: '11px', color: 'var(--muted)' }}>Extracted Text Entities:</span>
+                                  <span style={{ fontSize: '11px', color: 'var(--muted)' }}>{t("Extracted Text Entities:")}</span>
                                   <div className="entity-chips">
                                     {liveIntelligence.nlp.extracted_entities.map((e, idx) => (
                                       <span key={idx} className="entity-chip">{e.name} ({e.type})</span>
@@ -1702,18 +1709,18 @@ function DetectionWorkspace({ currentUser, onOpenAuth }) {
                         <div className="official-guidance-card">
                           <div className="guidance-header-row">
                             <div>
-                              <span className="eyebrow-accent">M3.5 Citizen Guidance</span>
-                              <h4>Official Government Submission Process</h4>
+                              <span className="eyebrow-accent">{t("M3.5 Citizen Guidance")}</span>
+                              <h4>{t("Official Government Submission Process")}</h4>
                             </div>
-                            <span className="guidance-status-tag">Government Submission: Not Submitted</span>
+                            <span className="guidance-status-tag">{t("Government Submission: Not Submitted")}</span>
                           </div>
                           <p className="guidance-channel">
-                            <span>Recommended Channel:</span>
+                            <span>{t("Recommended Channel:")}</span>
                             <strong>{complaint.guidance.recommended_channel}</strong>
                           </p>
                           {complaint.guidance.official_portal_url && (
                             <p className="guidance-portal">
-                              <span>Official website</span>
+                              <span>{t("Official website")}</span>
                               <a
                                 href={complaint.guidance.official_portal_url}
                                 target="_blank"
@@ -1724,9 +1731,9 @@ function DetectionWorkspace({ currentUser, onOpenAuth }) {
                               </a>
                             </p>
                           )}
-                          <Link className="civic-text-link" to={`/directory?${new URLSearchParams({ state: complaint.location?.state || '', city: complaint.location?.city || '' })}`}>Browse official grievance portals <ArrowRight size={15} /></Link>
+                          <Link className="civic-text-link" to={`/directory?${new URLSearchParams({ state: complaint.location?.state || '', city: complaint.location?.city || '' })}`}>{t("Browse official grievance portals") + " "}<ArrowRight size={15} /></Link>
                           <div className="guidance-steps-box">
-                            <strong>Step-by-Step Instructions ({complaint.guidance.language?.toUpperCase()}):</strong>
+                            <strong>{t("Step-by-Step Instructions (")}{complaint.guidance.language?.toUpperCase()}):</strong>
                             <ol className="guidance-steps-ordered">
                               {complaint.guidance.steps.map((st, idx) => (
                                 <li key={idx}>{st}</li>
@@ -1735,7 +1742,7 @@ function DetectionWorkspace({ currentUser, onOpenAuth }) {
                           </div>
                           <div className="guidance-prep-columns">
                             <div className="guidance-prep-col">
-                              <strong>What to Attach:</strong>
+                              <strong>{t("What to Attach:")}</strong>
                               <ul>
                                 {complaint.guidance.what_to_attach.map((item, idx) => (
                                   <li key={idx}>{item}</li>
@@ -1743,7 +1750,7 @@ function DetectionWorkspace({ currentUser, onOpenAuth }) {
                               </ul>
                             </div>
                             <div className="guidance-prep-col">
-                              <strong>What to Write:</strong>
+                              <strong>{t("What to Write:")}</strong>
                               <ul>
                                 {complaint.guidance.what_to_write.map((item, idx) => (
                                   <li key={idx}>{item}</li>
@@ -1755,15 +1762,15 @@ function DetectionWorkspace({ currentUser, onOpenAuth }) {
                       )}
                       {cvkiCase && (
                         <div className="case-summary">
-                          <p><span>CVKI Reference ID</span><strong>{cvkiCase.reference_id}</strong></p>
-                          <p><span>Status</span><strong>Submitted to CVKI</strong></p>
-                          <p><span>External Government Submission</span><strong>Government Submission: Not Submitted</strong></p>
-                          <p><span>Follow-up</span><strong>{cvkiCase.follow_up?.guidance || 'Track status in My Complaints'}</strong></p>
-                          <button className="text-button" type="button" onClick={handleViewCaseStatus}>View Case Status</button>
-                          <Link className="civic-text-link" to={`/reports/${cvkiCase.reference_id}`}>Open saved report <ArrowRight size={15} /></Link>
+                          <p><span>{t("CVKI Reference ID")}</span><strong>{cvkiCase.reference_id}</strong></p>
+                          <p><span>{t("Status")}</span><strong>{t("Submitted to CVKI")}</strong></p>
+                          <p><span>{t("External Government Submission")}</span><strong>{t("Government Submission: Not Submitted")}</strong></p>
+                          <p><span>{t("Follow-up")}</span><strong>{cvkiCase.follow_up?.guidance || 'Track status in My Complaints'}</strong></p>
+                          <button className="text-button" type="button" onClick={handleViewCaseStatus}>{t("View Case Status")}</button>
+                          <Link className="civic-text-link" to={`/reports/${cvkiCase.reference_id}`}>{t("Open saved report") + " "}<ArrowRight size={15} /></Link>
                           {caseStatus && (
                             <div className="case-status-result">
-                              <strong>{caseStatus.status.replaceAll('_', ' ')}</strong>
+                              <strong>{t(caseStatus.status.replaceAll('_', ' '))}</strong>
                               <span>{caseStatus.status_description}</span>
                             </div>
                           )}
@@ -1771,8 +1778,8 @@ function DetectionWorkspace({ currentUser, onOpenAuth }) {
                       )}
                     </>
                   )}
-                  {complaintError && <div className="message error-message" role="alert"><AlertCircle size={17} /><span>{complaintError}</span></div>}
-                  {caseError && <div className="message error-message" role="alert"><AlertCircle size={17} /><span>{caseError}</span></div>}
+                  {complaintError && <div className="message error-message" role="alert"><AlertCircle size={17} /><span>{t(complaintError)}</span></div>}
+                  {caseError && <div className="message error-message" role="alert"><AlertCircle size={17} /><span>{t(caseError)}</span></div>}
                 </div>
         </div>
       </div>
@@ -1781,6 +1788,7 @@ function DetectionWorkspace({ currentUser, onOpenAuth }) {
 }
 
 function MyComplaintsView({ currentUser, onOpenAuth, onLogout, dashboard = false }) {
+  const { t } = useLanguage();
   const [cases, setCases] = useState([]);
   const [page, setPage] = useState(1);
   const [total, setTotal] = useState(0);
@@ -1844,18 +1852,14 @@ function MyComplaintsView({ currentUser, onOpenAuth, onLogout, dashboard = false
   if (!currentUser) {
     return (
       <div className="simple-page unauthorized-page">
-        <p className="eyebrow"><User size={16} /> Citizen Authentication Required</p>
-        <h2>{dashboard ? 'Your dashboard' : 'My Reports'}</h2>
-        <p className="intro-copy">
-          Please sign in to view your CVKI complaint history and track your reported cases.
-        </p>
+        <p className="eyebrow"><User size={16} />{" " + t("Citizen Authentication Required")}</p>
+        <h2>{dashboard ? t("Your dashboard") : t("My Reports")}</h2>
+        <p className="intro-copy">{t("Please sign in to view your CVKI complaint history and track your reported cases.")}</p>
         <div className="auth-prompt-actions">
           <button className="primary-button" type="button" onClick={() => onOpenAuth('login')}>
-            <LogIn size={16} /> Sign In
-          </button>
+            <LogIn size={16} />{" " + t("Sign In")}</button>
           <button className="secondary-button" type="button" onClick={() => onOpenAuth('register')}>
-            <UserPlus size={16} /> Register
-          </button>
+            <UserPlus size={16} />{" " + t("Register")}</button>
         </div>
       </div>
     );
@@ -1865,7 +1869,7 @@ function MyComplaintsView({ currentUser, onOpenAuth, onLogout, dashboard = false
     <div className="history-page">
       <div className="history-header">
         <div>
-          <h2>{dashboard ? 'Your dashboard' : 'My Reports'}</h2>
+          <h2>{dashboard ? t("Your dashboard") : t("My Reports")}</h2>
           <p className="user-indicator">{currentUser.full_name || currentUser.email}</p>
         </div>
         <div className="history-header-actions">
@@ -1874,55 +1878,52 @@ function MyComplaintsView({ currentUser, onOpenAuth, onLogout, dashboard = false
             type="button"
             onClick={() => fetchHistory(page)}
             disabled={loading}
-            title="Reload cases"
+            title={t("Reload cases")}
           >
             <RefreshCw className={loading ? 'spin' : ''} size={15} />
-            <span>Refresh</span>
+            <span>{t("Refresh")}</span>
           </button>
           <button
             className="secondary-button logout-btn"
             type="button"
             onClick={onLogout}
-            title="Sign out of your account"
+            title={t("Sign out of your account")}
           >
             <LogOut size={15} />
-            <span>Logout</span>
+            <span>{t("Logout")}</span>
           </button>
         </div>
       </div>
 
       {dashboard && (
         <div className="civic-dashboard-summary">
-          <div><strong>{loading ? '…' : error ? 'Unavailable' : total}</strong><span>Reports submitted</span></div>
-          <Link className="civic-button civic-button-primary" to="/report">Report an issue</Link>
-          <Link className="civic-button civic-button-light" to="/my-complaints">My Reports</Link>
-          <Link className="civic-button civic-button-light" to="/map">View report locations</Link>
-          <Link className="civic-button civic-button-light" to="/profile">Manage profile</Link>
+          <div><strong>{loading ? '…' : error ? t("Unavailable") : total}</strong><span>{t("Reports submitted")}</span></div>
+          <Link className="civic-button civic-button-primary" to="/report">{t('Report an issue')}</Link>
+          <Link className="civic-button civic-button-light" to="/my-complaints">{t("My Reports")}</Link>
+          <Link className="civic-button civic-button-light" to="/map">{t("View report locations")}</Link>
+          <Link className="civic-button civic-button-light" to="/profile">{t("Manage profile")}</Link>
         </div>
       )}
       {error && (
         <div className="message error-message" role="alert">
           <AlertCircle size={18} />
-          <span>{error}</span>
-          <button className="text-button retry-btn" type="button" onClick={() => fetchHistory(page)}>
-            Try again
-          </button>
+          <span>{t(error)}</span>
+          <button className="text-button retry-btn" type="button" onClick={() => fetchHistory(page)}>{t("Try again")}</button>
         </div>
       )}
 
       {loading && cases.length === 0 ? (
         <div className="history-loading">
           <LoaderCircle className="spin" size={32} />
-          <p>Loading your complaint history...</p>
+          <p>{t("Loading your complaint history...")}</p>
         </div>
       ) : cases.length === 0 && !error ? (
         <div className="history-empty-card">
           <div className="empty-icon"><ScanSearch size={28} /></div>
-          <h3>You have not created any CVKI cases yet.</h3>
-          <p>When you inspect a street problem and create a case, it will appear here for you to track.</p>
+          <h3>{t("You have not created any CVKI cases yet.")}</h3>
+          <p>{t("When you inspect a street problem and create a case, it will appear here for you to track.")}</p>
           <Link to="/report" className="primary-button empty-action">
-            <ScanSearch size={16} /> Report an issue
-          </Link>
+            <ScanSearch size={16} />{" " + t("Report an issue")}</Link>
         </div>
       ) : cases.length > 0 ? (
         <div className="history-table-container">
@@ -1935,7 +1936,7 @@ function MyComplaintsView({ currentUser, onOpenAuth, onLogout, dashboard = false
                 </div>
 
                 <div className="case-card-body">
-                  <h4 className="case-issue-title">{c.issue_label || formatClassName(c.issue_class || 'Civic Issue')}</h4>
+                  <h4 className="case-issue-title">{t(c.issue_label || formatClassName(c.issue_class || 'Civic Issue'))}</h4>
                   <p className="case-loc-summary">
                     📍 {formatLocationSummary(c.location_summary)}
                   </p>
@@ -1949,25 +1950,21 @@ function MyComplaintsView({ currentUser, onOpenAuth, onLogout, dashboard = false
                     <span className="status-pill submitted">
                       {formatReadinessStatus(c.status)}
                     </span>
-                    <span className="status-pill external-not-submitted">
-                      Government Submission: {formatReadinessStatus(c.external_submission_status)}
+                    <span className="status-pill external-not-submitted">{t("Government Submission:") + " "}{formatReadinessStatus(c.external_submission_status)}
                     </span>
                   </div>
                   <button
                     className="secondary-button view-detail-btn"
                     type="button"
                     onClick={() => setSelectedReferenceId(c.reference_id)}
-                  >
-                    View Details
-                  </button>
+                  >{t("View Details")}</button>
                 </div>
               </div>
             ))}
           </div>
 
           <div className="pagination-bar">
-            <span className="pagination-info">
-              Showing page <strong>{page}</strong> of <strong>{totalPages}</strong> ({total} total case{total === 1 ? '' : 's'})
+            <span className="pagination-info">{t("Showing page") + " "}<strong>{page}</strong>{" " + t("of") + " "}<strong>{totalPages}</strong> ({total}{" " + t("total case")}{total === 1 ? '' : t("s")})
             </span>
             <div className="pagination-buttons">
               <button
@@ -1975,20 +1972,20 @@ function MyComplaintsView({ currentUser, onOpenAuth, onLogout, dashboard = false
                 type="button"
                 onClick={() => fetchHistory(page - 1)}
                 disabled={page <= 1 || loading}
-                title="Previous page"
+                title={t("Previous page")}
               >
                 <ChevronLeft size={16} />
-                <span className="sr-only">Previous page</span>
+                <span className="sr-only">{t("Previous page")}</span>
               </button>
               <button
                 className="icon-button"
                 type="button"
                 onClick={() => fetchHistory(page + 1)}
                 disabled={page >= totalPages || loading}
-                title="Next page"
+                title={t("Next page")}
               >
                 <ChevronRight size={16} />
-                <span className="sr-only">Next page</span>
+                <span className="sr-only">{t("Next page")}</span>
               </button>
             </div>
           </div>
@@ -2006,24 +2003,23 @@ function MyComplaintsView({ currentUser, onOpenAuth, onLogout, dashboard = false
 }
 
 function RoleProtectedRoute({ currentUser, allowedRoles, children, onOpenAuth }) {
+  const { t } = useLanguage();
   if (!currentUser) {
     return (
       <div className="role-access-state auth-required">
         <div className="role-access-card">
           <AlertCircle size={44} className="role-access-icon warning" />
-          <h2>Sign In Required</h2>
-          <p>Authentication is required to access this portal.</p>
+          <h2>{t("Sign In Required")}</h2>
+          <p>{t("Authentication is required to access this portal.")}</p>
           <div className="role-access-actions">
             <button
               type="button"
               className="primary-button"
               onClick={() => onOpenAuth('login')}
             >
-              <LogIn size={15} /> Sign In
+              <LogIn size={15} /> {t("Sign In")}
             </button>
-            <Link to="/" className="ghost-button">
-              Return to Field Vision
-            </Link>
+            <Link to="/" className="ghost-button">{t("Return to Field Vision")}</Link>
           </div>
         </div>
       </div>
@@ -2036,17 +2032,12 @@ function RoleProtectedRoute({ currentUser, allowedRoles, children, onOpenAuth })
       <div className="role-access-state access-denied">
         <div className="role-access-card">
           <AlertCircle size={44} className="role-access-icon error" />
-          <h2>Access Denied</h2>
-          <p className="access-denied-message">
-            Your account (<strong>{currentUser.email}</strong>) has the <strong>{role}</strong> role and is not authorized to access this portal.
-          </p>
-          <p className="access-denied-subtext">
-            Required role: <strong>{allowedRoles.join(' or ')}</strong>.
+          <h2>{t("Access Denied")}</h2>
+          <p className="access-denied-message">{t("Your account (")}<strong>{currentUser.email}</strong>{t(") has the") + " "}<strong>{role}</strong>{" " + t("role and is not authorized to access this portal.")}</p>
+          <p className="access-denied-subtext">{t("Required role:") + " "}<strong>{allowedRoles.join(' or ')}</strong>.
           </p>
           <div className="role-access-actions">
-            <Link to="/" className="primary-button">
-              Return to Field Vision
-            </Link>
+            <Link to="/" className="primary-button">{t("Return to Field Vision")}</Link>
           </div>
         </div>
       </div>
@@ -2057,6 +2048,7 @@ function RoleProtectedRoute({ currentUser, allowedRoles, children, onOpenAuth })
 }
 
 function AdminCaseDetailModal({ referenceId, onClose, onAssignmentChanged }) {
+  const { t } = useLanguage();
   const [caseData, setCaseData] = useState(null);
   const [intelligence, setIntelligence] = useState(null);
   const [authorities, setAuthorities] = useState([]);
@@ -2199,10 +2191,10 @@ function AdminCaseDetailModal({ referenceId, onClose, onAssignmentChanged }) {
       <div className="modal-card admin-case-modal" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
           <div className="admin-modal-title-group">
-            <h3 id="admin-case-detail-title">Case Operational Review</h3>
+            <h3 id="admin-case-detail-title">{t("Case Operational Review")}</h3>
             <span className="reference-pill">{referenceId}</span>
           </div>
-          <button className="icon-close-btn" type="button" onClick={onClose} aria-label="Close dialog">
+          <button className="icon-close-btn" type="button" onClick={onClose} aria-label={t("Close dialog")}>
             <X size={18} />
           </button>
         </div>
@@ -2210,12 +2202,12 @@ function AdminCaseDetailModal({ referenceId, onClose, onAssignmentChanged }) {
         {loading ? (
           <div className="modal-loading-state">
             <LoaderCircle size={24} className="spin-slow" />
-            <span>Loading operational case details...</span>
+            <span>{t("Loading operational case details...")}</span>
           </div>
         ) : error && !caseData ? (
           <div className="error-banner">
             <AlertCircle size={16} />
-            <span>{error}</span>
+            <span>{t(error)}</span>
           </div>
         ) : caseData ? (
           <div className="admin-case-body">
@@ -2224,7 +2216,7 @@ function AdminCaseDetailModal({ referenceId, onClose, onAssignmentChanged }) {
             {error && (
               <div className="error-banner">
                 <AlertCircle size={16} />
-                <span>{error}</span>
+                <span>{t(error)}</span>
               </div>
             )}
             {actionMessage && (
@@ -2239,19 +2231,15 @@ function AdminCaseDetailModal({ referenceId, onClose, onAssignmentChanged }) {
               <div className="section-box-header">
                 <div className="section-title-wrap">
                   <Clock size={18} />
-                  <h4>Status Workflow &amp; Lifecycle Transition (M4.5)</h4>
+                  <h4>{t("Status Workflow & Lifecycle Transition (M4.5)")}</h4>
                 </div>
                 <span className="status-chip font-bold">{caseData.status}</span>
               </div>
 
               {caseData.status === 'closed' ? (
-                <p className="text-muted" style={{ margin: '8px 0 0', fontSize: '12px' }}>
-                  This case is closed (terminal state). Lifecycle is complete and immutable.
-                </p>
+                <p className="text-muted" style={{ margin: '8px 0 0', fontSize: '12px' }}>{t("This case is closed (terminal state). Lifecycle is complete and immutable.")}</p>
               ) : allowedTransitions.length === 0 ? (
-                <p className="text-muted" style={{ margin: '8px 0 0', fontSize: '12px' }}>
-                  No transitions currently available for this status.
-                </p>
+                <p className="text-muted" style={{ margin: '8px 0 0', fontSize: '12px' }}>{t("No transitions currently available for this status.")}</p>
               ) : (
                 <form onSubmit={handleStatusUpdate} className="status-controls-row">
                   <select
@@ -2261,10 +2249,9 @@ function AdminCaseDetailModal({ referenceId, onClose, onAssignmentChanged }) {
                     disabled={statusUpdating}
                     required
                   >
-                    <option value="">Choose Next Status...</option>
+                    <option value="">{t("Choose Next Status...")}</option>
                     {allowedTransitions.map((st) => (
-                      <option key={st} value={st}>
-                        Transition to: {st.replaceAll('_', ' ').toUpperCase()}
+                      <option key={st} value={st}>{t("Transition to:") + " "}{st.replaceAll('_', ' ').toUpperCase()}
                       </option>
                     ))}
                   </select>
@@ -2280,12 +2267,12 @@ function AdminCaseDetailModal({ referenceId, onClose, onAssignmentChanged }) {
                     <input
                       type="text"
                       className="status-reason-input"
-                      placeholder="Optional staff resolution note (not repair verification)..."
+                      placeholder={t("Optional staff resolution note (not repair verification)...")}
                       value={resolutionEvidence}
                       onChange={(e) => setResolutionEvidence(e.target.value)}
                       disabled={statusUpdating}
                       maxLength={500}
-                      aria-label="Optional staff-authored resolution note"
+                      aria-label={t("Optional staff-authored resolution note")}
                     />
                   )}
                   <button
@@ -2293,8 +2280,7 @@ function AdminCaseDetailModal({ referenceId, onClose, onAssignmentChanged }) {
                     className="primary-button small-btn"
                     disabled={statusUpdating || !targetStatus || (targetStatus === 'closed' && !statusReason.trim())}
                   >
-                    {statusUpdating ? <LoaderCircle size={14} className="spin-slow" /> : <CheckCircle2 size={14} />} Transition Status
-                  </button>
+                    {statusUpdating ? <LoaderCircle size={14} className="spin-slow" /> : <CheckCircle2 size={14} />}{" " + t("Transition Status")}</button>
                 </form>
               )}
             </div>
@@ -2304,10 +2290,10 @@ function AdminCaseDetailModal({ referenceId, onClose, onAssignmentChanged }) {
               <div className="section-box-header">
                 <div className="section-title-wrap">
                   <UserCheck size={18} />
-                  <h4>Case Assignment &amp; Routing (M4.4)</h4>
+                  <h4>{t("Case Assignment & Routing (M4.4)")}</h4>
                 </div>
                 <span className={`assignment-status-badge ${isAssigned ? 'assigned' : 'unassigned'}`}>
-                  {isAssigned ? 'Assigned' : 'Unassigned'}
+                  {isAssigned ? t("Assigned") : t("Unassigned")}
                 </span>
               </div>
 
@@ -2315,17 +2301,17 @@ function AdminCaseDetailModal({ referenceId, onClose, onAssignmentChanged }) {
                 <div className="assignment-current-info">
                   <div className="info-grid-2">
                     <div>
-                      <span className="info-label">Assigned Authority:</span>
+                      <span className="info-label">{t("Assigned Authority:")}</span>
                       <strong className="info-value text-accent">{caseData.assignment.assigned_to_email || caseData.assignment.assigned_to_user_id}</strong>
                     </div>
                     <div>
-                      <span className="info-label">Assigned At:</span>
+                      <span className="info-label">{t("Assigned At:")}</span>
                       <span className="info-value">{formatDate(caseData.assignment.assigned_at)}</span>
                     </div>
                   </div>
 
                   <div className="reassign-controls">
-                    <label htmlFor="reassign-authority-select" className="control-label">Reassign to another Authority:</label>
+                    <label htmlFor="reassign-authority-select" className="control-label">{t("Reassign to another Authority:")}</label>
                     <div className="inline-action-row">
                       <select
                         id="reassign-authority-select"
@@ -2346,22 +2332,20 @@ function AdminCaseDetailModal({ referenceId, onClose, onAssignmentChanged }) {
                         onClick={handleAssign}
                         disabled={actionLoading || authorities.length === 0 || selectedAuthorityId === caseData.assignment.assigned_to_user_id}
                       >
-                        {actionLoading ? <LoaderCircle size={14} className="spin-slow" /> : <RefreshCw size={14} />} Reassign
-                      </button>
+                        {actionLoading ? <LoaderCircle size={14} className="spin-slow" /> : <RefreshCw size={14} />}{" " + t("Reassign")}</button>
                       <button
                         type="button"
                         className="ghost-button danger small-btn"
                         onClick={handleUnassign}
                         disabled={actionLoading}
                       >
-                        {actionLoading ? <LoaderCircle size={14} className="spin-slow" /> : <UserX size={14} />} Unassign
-                      </button>
+                        {actionLoading ? <LoaderCircle size={14} className="spin-slow" /> : <UserX size={14} />}{" " + t("Unassign")}</button>
                     </div>
                   </div>
                 </div>
               ) : (
                 <div className="assignment-assign-form">
-                  <p className="section-hint">This case is currently unassigned. Route to an operational authority team member:</p>
+                  <p className="section-hint">{t("This case is currently unassigned. Route to an operational authority team member:")}</p>
                   <div className="inline-action-row">
                     <select
                       id="assign-authority-select"
@@ -2370,7 +2354,7 @@ function AdminCaseDetailModal({ referenceId, onClose, onAssignmentChanged }) {
                       onChange={(e) => setSelectedAuthorityId(e.target.value)}
                       disabled={actionLoading || authorities.length === 0}
                     >
-                      {authorities.length === 0 && <option value="">No authority accounts available</option>}
+                      {authorities.length === 0 && <option value="">{t("No authority accounts available")}</option>}
                       {authorities.map((a) => (
                         <option key={a.user_id} value={a.user_id}>
                           {a.email} ({a.user_id})
@@ -2383,8 +2367,7 @@ function AdminCaseDetailModal({ referenceId, onClose, onAssignmentChanged }) {
                       onClick={handleAssign}
                       disabled={actionLoading || authorities.length === 0 || !selectedAuthorityId}
                     >
-                      {actionLoading ? <LoaderCircle size={14} className="spin-slow" /> : <UserCheck size={14} />} Assign Case
-                    </button>
+                      {actionLoading ? <LoaderCircle size={14} className="spin-slow" /> : <UserCheck size={14} />}{" " + t("Assign Case")}</button>
                   </div>
                 </div>
               )}
@@ -2395,49 +2378,49 @@ function AdminCaseDetailModal({ referenceId, onClose, onAssignmentChanged }) {
               {/* Left Column: Issue & Complaint */}
               <div className="details-col">
                 <div className="admin-section-box">
-                  <h4>Civic Issue</h4>
+                  <h4>{t("Civic Issue")}</h4>
                   <div className="detail-row">
-                    <span className="detail-key">Category:</span>
-                    <strong className="detail-val">{formatClassName(caseData.issue.class_name)}</strong>
+                    <span className="detail-key">{t("Category:")}</span>
+                    <strong className="detail-val">{t(formatClassName(caseData.issue.class_name))}</strong>
                   </div>
                   <div className="detail-row">
-                    <span className="detail-key">Label:</span>
+                    <span className="detail-key">{t("Label:")}</span>
                     <span className="detail-val">{caseData.issue.label}</span>
                   </div>
                   <div className="detail-row">
-                    <span className="detail-key">CV Confidence:</span>
-                    <span className="detail-val">{caseData.issue.source === 'manual' ? 'Citizen-selected category' : `${(caseData.issue.confidence * 100).toFixed(1)}%`}</span>
+                    <span className="detail-key">{t("CV Confidence:")}</span>
+                    <span className="detail-val">{caseData.issue.source === 'manual' ? t("Citizen-selected category") : `${(caseData.issue.confidence * 100).toFixed(1)}%`}</span>
                   </div>
                   <div className="detail-row">
-                    <span className="detail-key">Reported Severity:</span>
+                    <span className="detail-key">{t("Reported Severity:")}</span>
                     <span className="detail-val">{caseData.issue.severity}</span>
                   </div>
                   <div className="detail-row">
-                    <span className="detail-key">Status:</span>
+                    <span className="detail-key">{t("Status:")}</span>
                     <span className="detail-val"><strong className="status-chip">{caseData.status}</strong></span>
                   </div>
                 </div>
 
                 <div className="admin-section-box">
-                  <h4>Citizen Complaint</h4>
+                  <h4>{t("Citizen Complaint")}</h4>
                   <p className="complaint-title-text">{caseData.complaint.title}</p>
-                  {caseData.has_photo && <img className="civic-evidence-photo" src={getCasePhotoUrl(caseData.reference_id)} alt="Photo provided with the civic report" />}
+                  {caseData.has_photo && <img className="civic-evidence-photo" src={getCasePhotoUrl(caseData.reference_id)} alt={t("Photo provided with the civic report")} />}
                   <p className="complaint-desc-text">{caseData.complaint.description}</p>
                   <div className="detail-row">
-                    <span className="detail-key">Language:</span>
+                    <span className="detail-key">{t("Language:")}</span>
                     <span className="detail-val">{caseData.complaint.language?.toUpperCase() || 'EN'}</span>
                   </div>
                 </div>
 
                 <div className="admin-section-box">
-                  <h4>Location &amp; Authority</h4>
+                  <h4>{t("Location & Authority")}</h4>
                   <p className="location-text">{formatLocationSummary(caseData.location)}</p>
                   <div className="detail-row">
-                    <span className="detail-key">Jurisdiction:</span>
+                    <span className="detail-key">{t("Jurisdiction:")}</span>
                     <span className="detail-val">{caseData.authority?.authority_name || 'Unassigned Jurisdiction'}</span>
                   </div>
                   <div className="detail-row">
-                    <span className="detail-key">Department:</span>
+                    <span className="detail-key">{t("Department:")}</span>
                     <span className="detail-val">{caseData.authority?.department || 'Municipal Operations'}</span>
                   </div>
                 </div>
@@ -2446,15 +2429,14 @@ function AdminCaseDetailModal({ referenceId, onClose, onAssignmentChanged }) {
               {/* Right Column: AI Intelligence & Submission */}
               <div className="details-col">
                 <div className="admin-section-box">
-                  <h4>Triage Priority (M3.8)</h4>
+                  <h4>{t("Triage Priority (M3.8)")}</h4>
                   {caseData.priority_analysis ? (
                     <div>
                       <div className="priority-indicator-row">
                         <span className={`priority-badge priority-${caseData.priority_analysis.priority_level}`}>
                           {caseData.priority_analysis.priority_level}
                         </span>
-                        <span className="priority-score-text">
-                          Score: <strong>{caseData.priority_analysis.priority_score.toFixed(1)}/100</strong> ({caseData.priority_analysis.risk_level})
+                        <span className="priority-score-text">{t("Score:") + " "}<strong>{caseData.priority_analysis.priority_score.toFixed(1)}/100</strong> ({caseData.priority_analysis.risk_level})
                         </span>
                       </div>
                       {caseData.priority_analysis.reasons?.length > 0 && (
@@ -2466,31 +2448,31 @@ function AdminCaseDetailModal({ referenceId, onClose, onAssignmentChanged }) {
                       )}
                     </div>
                   ) : (
-                    <p className="text-muted">No priority analysis recorded.</p>
+                    <p className="text-muted">{t("No priority analysis recorded.")}</p>
                   )}
                 </div>
 
                 <div className="admin-section-box">
-                  <h4>Duplicate Intelligence (M3.7)</h4>
+                  <h4>{t("Duplicate Intelligence (M3.7)")}</h4>
                   {caseData.duplicate_analysis ? (
                     <div>
                       <div className="detail-row">
-                        <span className="detail-key">Classification:</span>
+                        <span className="detail-key">{t("Classification:")}</span>
                         <span className="detail-val"><strong>{caseData.duplicate_analysis.classification}</strong></span>
                       </div>
                       <div className="detail-row">
-                        <span className="detail-key">Similarity:</span>
+                        <span className="detail-key">{t("Similarity:")}</span>
                         <span className="detail-val">{(caseData.duplicate_analysis.similarity_score * 100).toFixed(1)}%</span>
                       </div>
                       {caseData.duplicate_analysis.matched_reference_id && (
                         <div className="detail-row">
-                          <span className="detail-key">Matched Reference:</span>
+                          <span className="detail-key">{t("Matched Reference:")}</span>
                           <span className="detail-val font-mono">{caseData.duplicate_analysis.matched_reference_id}</span>
                         </div>
                       )}
                     </div>
                   ) : (
-                    <p className="text-muted">No duplicate evaluation stored.</p>
+                    <p className="text-muted">{t("No duplicate evaluation stored.")}</p>
                   )}
                 </div>
 
@@ -2527,25 +2509,25 @@ function AdminCaseDetailModal({ referenceId, onClose, onAssignmentChanged }) {
                 />
 
                 <div className="admin-section-box">
-                  <h4>Advanced Civic Intelligence (M5.2)</h4>
+                  <h4>{t("Advanced Civic Intelligence (M5.2)")}</h4>
                   {intelligence ? (
                     <div className="case-intelligence-content">
-                      <p><strong>Recurrence:</strong> {intelligence.recurrence.recurrence_detected ? `${intelligence.recurrence.recurrence_count}${intelligence.recurrence.history_scan_complete ? '' : '+'} historical case(s)` : 'Not detected'}</p>
+                      <p><strong>{t("Recurrence:")}</strong> {intelligence.recurrence.recurrence_detected ? `${intelligence.recurrence.recurrence_count}${intelligence.recurrence.history_scan_complete ? '' : '+'} historical case(s)` : t("Not detected")}</p>
                       <p className="intelligence-explanation">{intelligence.recurrence.recurrence_explanation}</p>
                       {intelligence.recurrence.related_historical_case_ids?.length > 0 && (
-                        <p><strong>Related case references:</strong> {intelligence.recurrence.related_historical_case_ids.join(', ')}</p>
+                        <p><strong>{t("Related case references:")}</strong> {intelligence.recurrence.related_historical_case_ids.join(', ')}</p>
                       )}
-                      <p><strong>Local concentration:</strong> {intelligence.hotspot_detected ? `${intelligence.recent_location_case_count} reports in ${intelligence.hotspot_window_days} days; ${intelligence.recent_location_unresolved_count} open` : 'No hotspot indicated'}</p>
+                      <p><strong>{t("Local concentration:")}</strong> {intelligence.hotspot_detected ? `${intelligence.recent_location_case_count} reports in ${intelligence.hotspot_window_days} days; ${intelligence.recent_location_unresolved_count} open` : t("No hotspot indicated")}</p>
                       <p className="intelligence-explanation">{intelligence.hotspot_explanation}</p>
-                      <p><strong>Resolution evidence:</strong> {intelligence.resolution_evidence_state.replaceAll('_', ' ')}</p>
+                      <p><strong>{t("Resolution evidence:")}</strong> {intelligence.resolution_evidence_state.replaceAll('_', ' ')}</p>
                       <p className="intelligence-explanation">{intelligence.resolution_evidence_explanation}</p>
                       {intelligence.recommendations?.length > 0 && (
                         <div>
-                          <strong>Recommendations for review</strong>
+                          <strong>{t("Recommendations for review")}</strong>
                           <ul className="reasons-list">
                             {intelligence.recommendations.map((item, index) => (
                               <li key={`${item.kind}-${index}`}>
-                                {item.message}<small className="recommendation-basis">Basis: {item.basis}</small>
+                                {item.message}<small className="recommendation-basis">{t("Basis:") + " "}{item.basis}</small>
                               </li>
                             ))}
                           </ul>
@@ -2560,18 +2542,18 @@ function AdminCaseDetailModal({ referenceId, onClose, onAssignmentChanged }) {
                       )}
                     </div>
                   ) : (
-                    <p className="text-muted">Case intelligence is unavailable for this case.</p>
+                    <p className="text-muted">{t("Case intelligence is unavailable for this case.")}</p>
                   )}
                 </div>
 
                 <div className="admin-section-box">
-                  <h4>Government Dispatch (M3.10)</h4>
+                  <h4>{t("Government Dispatch (M3.10)")}</h4>
                   <div className="detail-row">
-                    <span className="detail-key">Dispatch Status:</span>
-                    <span className="detail-val">{caseData.government_submission ? 'Prepared' : 'Not Prepared'}</span>
+                    <span className="detail-key">{t("Dispatch Status:")}</span>
+                    <span className="detail-val">{caseData.government_submission ? t("Prepared") : t("Not Prepared")}</span>
                   </div>
                   <div className="detail-row">
-                    <span className="detail-key">External Portal Status:</span>
+                    <span className="detail-key">{t("External Portal Status:")}</span>
                     <span className="detail-val">{caseData.external_submission_status || 'not_submitted'}</span>
                   </div>
                 </div>
@@ -2590,6 +2572,7 @@ function AdminCaseDetailModal({ referenceId, onClose, onAssignmentChanged }) {
 }
 
 function AdminMapView({ onInspectCase, fetchCases = fetchMapCases }) {
+  const { t } = useLanguage();
   const [mapCases, setMapCases] = useState([]);
   const [totalMapped, setTotalMapped] = useState(0);
   const [unmappedCount, setUnmappedCount] = useState(0);
@@ -2800,13 +2783,12 @@ function AdminMapView({ onInspectCase, fetchCases = fetchMapCases }) {
       <div className="map-controls-card">
         <div className="section-head-bar" style={{ margin: 0 }}>
           <div>
-            <h3>Civic Operations Spatial Map (M4.6)</h3>
-            <p className="section-desc">Real-time geospatial dispatch map plotting confirmed civic complaints with coordinate validation.</p>
+            <h3>{t("Civic Operations Spatial Map (M4.6)")}</h3>
+            <p className="section-desc">{t("Real-time geospatial dispatch map plotting confirmed civic complaints with coordinate validation.")}</p>
           </div>
           <div className="map-stats-row">
-            <span className="map-stat-badge">Plotted: <strong>{totalMapped}</strong></span>
-            <span className="map-stat-badge" title="Cases missing GPS or coordinates outside valid bounding box">
-              Unmapped / No GPS: <strong>{unmappedCount}</strong>
+            <span className="map-stat-badge">{t("Plotted:") + " "}<strong>{totalMapped}</strong></span>
+            <span className="map-stat-badge" title={t("Cases missing GPS or coordinates outside valid bounding box")}>{t("Unmapped / No GPS:") + " "}<strong>{unmappedCount}</strong>
             </span>
           </div>
         </div>
@@ -2817,11 +2799,11 @@ function AdminMapView({ onInspectCase, fetchCases = fetchMapCases }) {
             value={priorityFilter}
             onChange={(e) => setPriorityFilter(e.target.value)}
           >
-            <option value="">All Priorities</option>
-            <option value="P1">P1 Critical</option>
-            <option value="P2">P2 High</option>
-            <option value="P3">P3 Medium</option>
-            <option value="P4">P4 Low</option>
+            <option value="">{t("All Priorities")}</option>
+            <option value="P1">{t("P1 Critical")}</option>
+            <option value="P2">{t("P2 High")}</option>
+            <option value="P3">{t("P3 Medium")}</option>
+            <option value="P4">{t("P4 Low")}</option>
           </select>
 
           <select
@@ -2829,13 +2811,13 @@ function AdminMapView({ onInspectCase, fetchCases = fetchMapCases }) {
             value={issueFilter}
             onChange={(e) => setIssueFilter(e.target.value)}
           >
-            <option value="">All Issues</option>
-            <option value="open_damaged_manhole">Open Manhole</option>
-            <option value="damaged_missing_road_sign">Road Sign</option>
-            <option value="road_waterlogging">Waterlogging</option>
-            <option value="garbage_overflow">Garbage overflow / dumping</option>
-            <option value="open_blocked_drain">Open / blocked drains</option>
-            <option value="other_civic_issue">Other</option>
+            <option value="">{t("All Issues")}</option>
+            <option value="open_damaged_manhole">{t("Open Manhole")}</option>
+            <option value="damaged_missing_road_sign">{t("Road Sign")}</option>
+            <option value="road_waterlogging">{t("Waterlogging")}</option>
+            <option value="garbage_overflow">{t("Garbage overflow / dumping")}</option>
+            <option value="open_blocked_drain">{t("Open / blocked drains")}</option>
+            <option value="other_civic_issue">{t("Other")}</option>
           </select>
 
           <select
@@ -2843,13 +2825,13 @@ function AdminMapView({ onInspectCase, fetchCases = fetchMapCases }) {
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
           >
-            <option value="">All Statuses</option>
-            <option value="submitted_to_cvki">Submitted</option>
-            <option value="assigned">Assigned</option>
-            <option value="in_progress">In Progress</option>
-            <option value="resolved">Resolved</option>
-            <option value="closed">Closed</option>
-            <option value="under_review">Under Review</option>
+            <option value="">{t("All Statuses")}</option>
+            <option value="submitted_to_cvki">{t("Submitted")}</option>
+            <option value="assigned">{t("Assigned")}</option>
+            <option value="in_progress">{t("In Progress")}</option>
+            <option value="resolved">{t("Resolved")}</option>
+            <option value="closed">{t("Closed")}</option>
+            <option value="under_review">{t("Under Review")}</option>
           </select>
 
           <select
@@ -2857,10 +2839,10 @@ function AdminMapView({ onInspectCase, fetchCases = fetchMapCases }) {
             value={daysBack}
             onChange={(e) => setDaysBack(e.target.value)}
           >
-            <option value="">All Time</option>
-            <option value="7">Last 7 Days</option>
-            <option value="30">Last 30 Days</option>
-            <option value="90">Last 90 Days</option>
+            <option value="">{t("All Time")}</option>
+            <option value="7">{t("Last 7 Days")}</option>
+            <option value="30">{t("Last 30 Days")}</option>
+            <option value="90">{t("Last 90 Days")}</option>
           </select>
 
           {(priorityFilter || issueFilter || statusFilter || daysBack) && (
@@ -2868,9 +2850,7 @@ function AdminMapView({ onInspectCase, fetchCases = fetchMapCases }) {
               type="button"
               className="ghost-button small-btn"
               onClick={handleResetFilters}
-            >
-              Reset Filters
-            </button>
+            >{t("Reset Filters")}</button>
           )}
 
           {loading && <LoaderCircle size={16} className="spin-slow" />}
@@ -2880,7 +2860,7 @@ function AdminMapView({ onInspectCase, fetchCases = fetchMapCases }) {
       {error && (
         <div className="error-banner">
           <AlertCircle size={16} />
-          <span>{error}</span>
+          <span>{t(error)}</span>
         </div>
       )}
 
@@ -2890,8 +2870,8 @@ function AdminMapView({ onInspectCase, fetchCases = fetchMapCases }) {
       {!loading && !error && !mapCases.some(hasUsableMapCoordinates) && (
         <div className="cases-empty-state">
           <MapPin size={28} className="text-muted" />
-          <h3>No mappable cases found</h3>
-          <p>No cases with valid coordinates match the selected filters.</p>
+          <h3>{t("No mappable cases found")}</h3>
+          <p>{t("No cases with valid coordinates match the selected filters.")}</p>
         </div>
       )}
     </div>
@@ -2899,6 +2879,7 @@ function AdminMapView({ onInspectCase, fetchCases = fetchMapCases }) {
 }
 
 function AnalyticsBars({ title, items = [], displayPercentage = true }) {
+  const { t } = useLanguage();
   return (
     <div className="chart-card">
       <h4>{title}</h4>
@@ -2911,12 +2892,13 @@ function AnalyticsBars({ title, items = [], displayPercentage = true }) {
             </div>
           ))}
         </div>
-      ) : <p className="text-muted">No reports in this view.</p>}
+      ) : <p className="text-muted">{t("No reports in this view.")}</p>}
     </div>
   );
 }
 
 function AdminAnalyticsView() {
+  const { t } = useLanguage();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -2953,7 +2935,7 @@ function AdminAnalyticsView() {
     return (
       <div className="summary-loading-placeholder">
         <LoaderCircle size={28} className="spin-slow" />
-        <span>Aggregating analytics across MongoDB collections...</span>
+        <span>{t("Aggregating analytics across MongoDB collections...")}</span>
       </div>
     );
   }
@@ -2974,8 +2956,8 @@ function AdminAnalyticsView() {
     <div className="analytics-view-container">
       <div className="analytics-header-actions">
         <div>
-          <h3>Report analytics</h3>
-          <p className="section-desc">Counts are calculated from saved CVKI cases.</p>
+          <h3>{t("Report analytics")}</h3>
+          <p className="section-desc">{t("Counts are calculated from saved CVKI cases.")}</p>
         </div>
         <button
           type="button"
@@ -2983,8 +2965,7 @@ function AdminAnalyticsView() {
           onClick={handleExportCsv}
           disabled={exporting}
         >
-          {exporting ? <LoaderCircle size={14} className="spin-slow" /> : <Download size={14} />} Export Clean CSV
-        </button>
+          {exporting ? <LoaderCircle size={14} className="spin-slow" /> : <Download size={14} />}{" " + t("Export Clean CSV")}</button>
       </div>
 
       <div className="stats-kpi-grid">
@@ -2999,30 +2980,30 @@ function AdminAnalyticsView() {
       </div>
 
       <div className="analytics-charts-grid">
-        <AnalyticsBars title="Reports by category" items={data.issue_distribution} />
-        <AnalyticsBars title="Report severity" items={data.severity_distribution} />
-        <AnalyticsBars title="Priority distribution" items={data.priority_distribution} />
-        <AnalyticsBars title="Case status" items={data.status_distribution} />
-        <AnalyticsBars title="Reports by city" items={data.city_distribution} />
-        <AnalyticsBars title="Duplicate review" items={data.duplicate_distribution} />
-        <AnalyticsBars title="Report trend" items={data.time_series.slice(-14).map((point) => ({
+        <AnalyticsBars title={t("Reports by category")} items={data.issue_distribution} />
+        <AnalyticsBars title={t("Report severity")} items={data.severity_distribution} />
+        <AnalyticsBars title={t("Priority distribution")} items={data.priority_distribution} />
+        <AnalyticsBars title={t("Case status")} items={data.status_distribution} />
+        <AnalyticsBars title={t("Reports by city")} items={data.city_distribution} />
+        <AnalyticsBars title={t("Duplicate review")} items={data.duplicate_distribution} />
+        <AnalyticsBars title={t("Report trend")} items={data.time_series.slice(-14).map((point) => ({
           key: point.date, label: point.date, count: point.count, percentage: point.count / trendMax * 100,
         }))} displayPercentage={false} />
       </div>
 
       {(
         <div className="chart-card">
-          <h4>Recent Road/City Concentrations · {data.hotspots?.[0]?.time_window_days || 30} days</h4>
+          <h4>{t("Recent Road/City Concentrations ·") + " "}{data.hotspots?.[0]?.time_window_days || 30}{" " + t("days")}</h4>
           {data.hotspots?.length > 0 ? (
             <table className="hotspot-table">
               <thead>
                 <tr>
-                  <th>Road / Corridor</th>
-                  <th>City</th>
-                  <th>Reports</th>
-                  <th>Leading category</th>
-                  <th>Open</th>
-                  <th>Interpretation</th>
+                  <th>{t("Road / Corridor")}</th>
+                  <th>{t("City")}</th>
+                  <th>{t("Reports")}</th>
+                  <th>{t("Leading category")}</th>
+                  <th>{t("Open")}</th>
+                  <th>{t("Interpretation")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -3031,7 +3012,7 @@ function AdminAnalyticsView() {
                     <td>{hotspot.road}</td>
                     <td>{hotspot.city || 'City unavailable'}</td>
                     <td><strong>{hotspot.count}</strong></td>
-                    <td>{formatClassName(hotspot.dominant_issue_category)}</td>
+                    <td>{t(formatClassName(hotspot.dominant_issue_category))}</td>
                     <td>{hotspot.unresolved_count}</td>
                     <td>{hotspot.explanation}</td>
                   </tr>
@@ -3039,7 +3020,7 @@ function AdminAnalyticsView() {
               </tbody>
             </table>
           ) : (
-            <p className="text-muted">No road/city group met the minimum recent-report threshold. Sparse reports are not labeled as hotspots.</p>
+            <p className="text-muted">{t("No road/city group met the minimum recent-report threshold. Sparse reports are not labeled as hotspots.")}</p>
           )}
         </div>
       )}
@@ -3048,6 +3029,7 @@ function AdminAnalyticsView() {
 }
 
 function AdminAuditView() {
+  const { t } = useLanguage();
   const [overview, setOverview] = useState(null);
   const [logs, setLogs] = useState([]);
   const [page, setPage] = useState(1);
@@ -3108,34 +3090,33 @@ function AdminAuditView() {
     <div className="audit-view-container">
       <div className="section-head-bar" style={{ margin: 0 }}>
         <div>
-          <h3>Audit Trail &amp; Security Monitoring (M4.8)</h3>
-          <p className="section-desc">Tamper-evident system activity log with recursive credential redaction.</p>
+          <h3>{t("Audit Trail & Security Monitoring (M4.8)")}</h3>
+          <p className="section-desc">{t("Tamper-evident system activity log with recursive credential redaction.")}</p>
         </div>
-        <span className="cases-total-counter">
-          Total Logged Events: <strong>{totalLogs}</strong>
+        <span className="cases-total-counter">{t("Total Logged Events:") + " "}<strong>{totalLogs}</strong>
         </span>
       </div>
 
       {overview && (
         <div className="audit-kpi-grid">
           <div className="audit-kpi-card">
-            <span className="audit-kpi-title">Total Audit Events</span>
+            <span className="audit-kpi-title">{t("Total Audit Events")}</span>
             <span className="audit-kpi-num">{overview.total_events}</span>
           </div>
           <div className={`audit-kpi-card ${overview.failed_events > 0 ? 'alert-card' : ''}`}>
-            <span className="audit-kpi-title">Failed Actions</span>
+            <span className="audit-kpi-title">{t("Failed Actions")}</span>
             <span className={`audit-kpi-num ${overview.failed_events > 0 ? 'danger' : ''}`}>
               {overview.failed_events}
             </span>
           </div>
           <div className={`audit-kpi-card ${overview.access_denied_events > 0 ? 'alert-card' : ''}`}>
-            <span className="audit-kpi-title">Access Denied (403)</span>
+            <span className="audit-kpi-title">{t("Access Denied (403)")}</span>
             <span className={`audit-kpi-num ${overview.access_denied_events > 0 ? 'danger' : ''}`}>
               {overview.access_denied_events}
             </span>
           </div>
           <div className="audit-kpi-card">
-            <span className="audit-kpi-title">Auth Logins</span>
+            <span className="audit-kpi-title">{t("Auth Logins")}</span>
             <span className="audit-kpi-num">{overview.login_events}</span>
           </div>
         </div>
@@ -3144,35 +3125,35 @@ function AdminAuditView() {
       <div className="admin-filters-card" style={{ padding: '12px 16px' }}>
         <div className="filter-dropdowns-row">
           <div className="filter-item">
-            <label htmlFor="audit-action-filter">Action:</label>
+            <label htmlFor="audit-action-filter">{t("Action:")}</label>
             <select
               id="audit-action-filter"
               className="admin-filter-select"
               value={actionFilter}
               onChange={(e) => { setActionFilter(e.target.value); setPage(1); }}
             >
-              <option value="">All Actions</option>
-              <option value="login">Login</option>
-              <option value="access_denied">Access Denied</option>
-              <option value="case_status_change">Case Status Change</option>
-              <option value="case_assigned">Case Assigned</option>
-              <option value="case_unassigned">Case Unassigned</option>
-              <option value="submission_prepared">Submission Prepared</option>
+              <option value="">{t("All Actions")}</option>
+              <option value="login">{t("Login")}</option>
+              <option value="access_denied">{t("Access Denied")}</option>
+              <option value="case_status_change">{t("Case Status Change")}</option>
+              <option value="case_assigned">{t("Case Assigned")}</option>
+              <option value="case_unassigned">{t("Case Unassigned")}</option>
+              <option value="submission_prepared">{t("Submission Prepared")}</option>
             </select>
           </div>
 
           <div className="filter-item">
-            <label htmlFor="audit-result-filter">Result:</label>
+            <label htmlFor="audit-result-filter">{t("Result:")}</label>
             <select
               id="audit-result-filter"
               className="admin-filter-select"
               value={resultFilter}
               onChange={(e) => { setResultFilter(e.target.value); setPage(1); }}
             >
-              <option value="">All Results</option>
-              <option value="success">Success</option>
-              <option value="failure">Failure</option>
-              <option value="denied">Denied</option>
+              <option value="">{t("All Results")}</option>
+              <option value="success">{t("Success")}</option>
+              <option value="failure">{t("Failure")}</option>
+              <option value="denied">{t("Denied")}</option>
             </select>
           </div>
 
@@ -3181,9 +3162,7 @@ function AdminAuditView() {
               type="button"
               className="ghost-button small-btn reset-filters-btn"
               onClick={handleReset}
-            >
-              Reset Filters
-            </button>
+            >{t("Reset Filters")}</button>
           )}
         </div>
       </div>
@@ -3191,34 +3170,34 @@ function AdminAuditView() {
       {error && (
         <div className="error-banner">
           <AlertCircle size={16} />
-          <span>{error}</span>
+          <span>{t(error)}</span>
         </div>
       )}
 
       {loading ? (
         <div className="cases-loading-state">
           <LoaderCircle size={28} className="spin-slow" />
-          <span>Loading audit log entries...</span>
+          <span>{t("Loading audit log entries...")}</span>
         </div>
       ) : logs.length === 0 ? (
         <div className="cases-empty-state">
           <ShieldAlert size={32} className="text-muted" />
-          <h3>No Audit Records Found</h3>
-          <p>No logged security actions matched the selected filters.</p>
+          <h3>{t("No Audit Records Found")}</h3>
+          <p>{t("No logged security actions matched the selected filters.")}</p>
         </div>
       ) : (
         <div className="cases-table-wrap">
           <table className="admin-cases-table">
             <thead>
               <tr>
-                <th>Timestamp</th>
-                <th>Actor</th>
-                <th>Action</th>
-                <th>Result</th>
-                <th>Resource Reference</th>
-                <th>IP Address</th>
-                <th>Request ID</th>
-                <th>Metadata</th>
+                <th>{t("Timestamp")}</th>
+                <th>{t("Actor")}</th>
+                <th>{t("Action")}</th>
+                <th>{t("Result")}</th>
+                <th>{t("Resource Reference")}</th>
+                <th>{t("IP Address")}</th>
+                <th>{t("Request ID")}</th>
+                <th>{t("Metadata")}</th>
               </tr>
             </thead>
             <tbody>
@@ -3258,7 +3237,7 @@ function AdminAuditView() {
                       className="table-action-btn"
                       onClick={() => setSelectedLog(selectedLog?.event_id === item.event_id ? null : item)}
                     >
-                      {selectedLog?.event_id === item.event_id ? 'Hide' : 'Inspect'}
+                      {selectedLog?.event_id === item.event_id ? t("Hide") : t("Inspect")}
                     </button>
                   </td>
                 </tr>
@@ -3269,18 +3248,18 @@ function AdminAuditView() {
           {selectedLog && (
             <div style={{ marginTop: '14px', background: '#f8fafc', border: '1px solid #cbd5e1', borderRadius: '8px', padding: '14px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-                <strong style={{ fontSize: '13px' }}>Redacted Audit Metadata ({selectedLog.event_id}):</strong>
+                <strong style={{ fontSize: '13px' }}>{t("Redacted Audit Metadata (")}{selectedLog.event_id}):</strong>
                 <button
                   type="button"
                   className="icon-close-btn"
                   onClick={() => setSelectedLog(null)}
-                  aria-label="Close metadata"
+                  aria-label={t("Close metadata")}
                 >
                   <X size={14} />
                 </button>
               </div>
-              <p><strong>Request ID:</strong> {selectedLog.request_id || '—'}</p>
-              <p><strong>User-Agent:</strong> {selectedLog.user_agent || '—'}</p>
+              <p><strong>{t("Request ID:")}</strong> {selectedLog.request_id || '—'}</p>
+              <p><strong>{t("User-Agent:")}</strong> {selectedLog.user_agent || '—'}</p>
               <pre className="metadata-code-block">
                 {JSON.stringify(selectedLog.metadata || {}, null, 2)}
               </pre>
@@ -3289,8 +3268,7 @@ function AdminAuditView() {
 
           {totalPages > 1 && (
             <div className="pagination-bar">
-              <span className="pagination-page-indicator">
-                Page <strong>{page}</strong> of <strong>{totalPages}</strong>
+              <span className="pagination-page-indicator">{t("Page") + " "}<strong>{page}</strong>{" " + t("of") + " "}<strong>{totalPages}</strong>
               </span>
               <div className="pagination-buttons">
                 <button
@@ -3319,6 +3297,7 @@ function AdminAuditView() {
 }
 
 function AdminDashboardView({ currentUser }) {
+  const { t } = useLanguage();
   const [activeTab, setActiveTab] = useState('overview');
   const [summary, setSummary] = useState(null);
   const [loadingSummary, setLoadingSummary] = useState(true);
@@ -3438,11 +3417,9 @@ function AdminDashboardView({ currentUser }) {
       <div className="admin-banner-card">
         <div className="admin-banner-left">
           <div className="portal-badge admin-badge">
-            <Shield size={14} /> Admin Command Center (M4.2 - M4.8)
-          </div>
-          <h1>Operational Administration &amp; Case Routing</h1>
-          <p className="admin-banner-desc">
-            Signed in as <strong>{currentUser?.email}</strong> · Role: <span className="role-tag admin">admin</span>
+            <Shield size={14} />{" " + t("Admin Command Center (M4.2 - M4.8)")}</div>
+          <h1>{t("Operational Administration & Case Routing")}</h1>
+          <p className="admin-banner-desc">{t("Signed in as") + " "}<strong>{currentUser?.email}</strong>{" " + t("· Role:") + " "}<span className="role-tag admin">{t("admin")}</span>
           </p>
         </div>
         <div className="admin-banner-actions">
@@ -3455,10 +3432,9 @@ function AdminDashboardView({ currentUser }) {
               setRefreshTrigger((c) => c + 1);
             }}
             disabled={loadingSummary || loadingCases}
-            title="Refresh dashboard data"
+            title={t("Refresh dashboard data")}
           >
-            <RefreshCw size={14} className={loadingSummary || loadingCases ? 'spin-slow' : ''} /> Refresh
-          </button>
+            <RefreshCw size={14} className={loadingSummary || loadingCases ? 'spin-slow' : ''} />{" " + t("Refresh")}</button>
         </div>
       </div>
 
@@ -3469,29 +3445,25 @@ function AdminDashboardView({ currentUser }) {
           className={`admin-tab-btn ${activeTab === 'overview' ? 'active' : ''}`}
           onClick={() => setActiveTab('overview')}
         >
-          <BarChart3 size={15} /> Overview &amp; Cases
-        </button>
+          <BarChart3 size={15} />{" " + t("Overview & Cases")}</button>
         <button
           type="button"
           className={`admin-tab-btn ${activeTab === 'map' ? 'active' : ''}`}
           onClick={() => setActiveTab('map')}
         >
-          <MapPin size={15} /> Operations Map (M4.6)
-        </button>
+          <MapPin size={15} />{" " + t("Operations Map (M4.6)")}</button>
         <button
           type="button"
           className={`admin-tab-btn ${activeTab === 'analytics' ? 'active' : ''}`}
           onClick={() => setActiveTab('analytics')}
         >
-          <Layers size={15} /> Operational Analytics (M4.7)
-        </button>
+          <Layers size={15} />{" " + t("Operational Analytics (M4.7)")}</button>
         <button
           type="button"
           className={`admin-tab-btn ${activeTab === 'audit' ? 'active' : ''}`}
           onClick={() => setActiveTab('audit')}
         >
-          <ShieldAlert size={15} /> Audit &amp; Security (M4.8)
-        </button>
+          <ShieldAlert size={15} />{" " + t("Audit & Security (M4.8)")}</button>
       </div>
 
       {activeTab === 'overview' && (
@@ -3500,35 +3472,35 @@ function AdminDashboardView({ currentUser }) {
       {summaryError ? (
         <div className="error-banner">
           <AlertCircle size={16} />
-          <span>{summaryError}</span>
+          <span>{t(summaryError)}</span>
         </div>
       ) : loadingSummary ? (
         <div className="summary-loading-placeholder">
           <LoaderCircle size={24} className="spin-slow" />
-          <span>Aggregating operational statistics from MongoDB...</span>
+          <span>{t("Aggregating operational statistics from MongoDB...")}</span>
         </div>
       ) : summary ? (
         <>
           <div className="stats-kpi-grid">
             <div className="kpi-card">
-              <span className="kpi-label">Total Cases</span>
+              <span className="kpi-label">{t("Total Cases")}</span>
               <span className="kpi-value">{summary.total_cases}</span>
-              <span className="kpi-subtext">All submitted civic reports</span>
+              <span className="kpi-subtext">{t("All submitted civic reports")}</span>
             </div>
             <div className="kpi-card kpi-open">
-              <span className="kpi-label">Open Cases</span>
+              <span className="kpi-label">{t("Open Cases")}</span>
               <span className="kpi-value text-amber">{summary.open_cases}</span>
-              <span className="kpi-subtext">Active triage / under review</span>
+              <span className="kpi-subtext">{t("Active triage / under review")}</span>
             </div>
             <div className="kpi-card kpi-resolved">
-              <span className="kpi-label">Resolved Cases</span>
+              <span className="kpi-label">{t("Resolved Cases")}</span>
               <span className="kpi-value text-emerald">{summary.resolved_cases}</span>
-              <span className="kpi-subtext">Closed / completed</span>
+              <span className="kpi-subtext">{t("Closed / completed")}</span>
             </div>
             <div className="kpi-card kpi-unassigned">
-              <span className="kpi-label">Unassigned Cases</span>
+              <span className="kpi-label">{t("Unassigned Cases")}</span>
               <span className="kpi-value text-rose">{summary.unassigned_cases}</span>
-              <span className="kpi-subtext">Awaiting authority routing</span>
+              <span className="kpi-subtext">{t("Awaiting authority routing")}</span>
             </div>
           </div>
 
@@ -3536,22 +3508,22 @@ function AdminDashboardView({ currentUser }) {
           <div className="distribution-cards-grid">
             {/* Priority Overview */}
             <div className="admin-breakdown-card">
-              <h3>Priority Overview (M3.8 Triage)</h3>
+              <h3>{t("Priority Overview (M3.8 Triage)")}</h3>
               <div className="pill-metric-grid">
                 <div className="metric-pill p1">
-                  <span className="pill-name">P1 Critical</span>
+                  <span className="pill-name">{t("P1 Critical")}</span>
                   <span className="pill-count">{summary.priority_counts?.P1 || 0}</span>
                 </div>
                 <div className="metric-pill p2">
-                  <span className="pill-name">P2 High</span>
+                  <span className="pill-name">{t("P2 High")}</span>
                   <span className="pill-count">{summary.priority_counts?.P2 || 0}</span>
                 </div>
                 <div className="metric-pill p3">
-                  <span className="pill-name">P3 Medium</span>
+                  <span className="pill-name">{t("P3 Medium")}</span>
                   <span className="pill-count">{summary.priority_counts?.P3 || 0}</span>
                 </div>
                 <div className="metric-pill p4">
-                  <span className="pill-name">P4 Low</span>
+                  <span className="pill-name">{t("P4 Low")}</span>
                   <span className="pill-count">{summary.priority_counts?.P4 || 0}</span>
                 </div>
               </div>
@@ -3559,23 +3531,23 @@ function AdminDashboardView({ currentUser }) {
 
             {/* Issue Distribution */}
             <div className="admin-breakdown-card">
-              <h3>Reports by category</h3>
+              <h3>{t("Reports by category")}</h3>
               <div className="pill-metric-grid">
                 <div className="metric-pill issue">
-                  <span className="pill-name">Manholes</span>
+                  <span className="pill-name">{t("Manholes")}</span>
                   <span className="pill-count">{summary.issue_counts?.open_damaged_manhole || 0}</span>
                 </div>
                 <div className="metric-pill issue">
-                  <span className="pill-name">Road Signs</span>
+                  <span className="pill-name">{t("Road Signs")}</span>
                   <span className="pill-count">{summary.issue_counts?.damaged_missing_road_sign || 0}</span>
                 </div>
                 <div className="metric-pill issue">
-                  <span className="pill-name">Waterlogging</span>
+                  <span className="pill-name">{t("Waterlogging")}</span>
                   <span className="pill-count">{summary.issue_counts?.road_waterlogging || 0}</span>
                 </div>
                 {issueCategories.slice(3).map(({ id, name }) => <div key={id} className="metric-pill issue"><span className="pill-name">{name}</span><span className="pill-count">{summary.issue_counts?.[id] || 0}</span></div>)}
                 <div className="metric-pill issue">
-                  <span className="pill-name">Other Civic</span>
+                  <span className="pill-name">{t("Other Civic")}</span>
                   <span className="pill-count">{summary.issue_counts?.other_civic_issue || 0}</span>
                 </div>
               </div>
@@ -3583,22 +3555,22 @@ function AdminDashboardView({ currentUser }) {
 
             {/* Case Status Overview */}
             <div className="admin-breakdown-card">
-              <h3>Status Overview</h3>
+              <h3>{t("Status Overview")}</h3>
               <div className="pill-metric-grid">
                 <div className="metric-pill status">
-                  <span className="pill-name">Submitted</span>
+                  <span className="pill-name">{t("Submitted")}</span>
                   <span className="pill-count">{summary.status_counts?.submitted_to_cvki || 0}</span>
                 </div>
                 <div className="metric-pill status">
-                  <span className="pill-name">Under Review</span>
+                  <span className="pill-name">{t("Under Review")}</span>
                   <span className="pill-count">{summary.status_counts?.under_review || 0}</span>
                 </div>
                 <div className="metric-pill status">
-                  <span className="pill-name">Resolved</span>
+                  <span className="pill-name">{t("Resolved")}</span>
                   <span className="pill-count">{summary.status_counts?.resolved || 0}</span>
                 </div>
                 <div className="metric-pill status">
-                  <span className="pill-name">Duplicates</span>
+                  <span className="pill-name">{t("Duplicates")}</span>
                   <span className="pill-count">{(summary.duplicate_counts?.duplicate || 0) + (summary.duplicate_counts?.possible_duplicate || 0)}</span>
                 </div>
               </div>
@@ -3611,11 +3583,10 @@ function AdminDashboardView({ currentUser }) {
       <div className="case-management-section">
         <div className="section-head-bar">
           <div>
-            <h2>Case Management &amp; Assignment (M4.3 - M4.4)</h2>
-            <p className="section-desc">Search, inspect, filter, and assign cases across the platform.</p>
+            <h2>{t("Case Management & Assignment (M4.3 - M4.4)")}</h2>
+            <p className="section-desc">{t("Search, inspect, filter, and assign cases across the platform.")}</p>
           </div>
-          <span className="cases-total-counter">
-            Total Matching Cases: <strong>{totalCases}</strong>
+          <span className="cases-total-counter">{t("Total Matching Cases:") + " "}<strong>{totalCases}</strong>
           </span>
         </div>
 
@@ -3627,7 +3598,7 @@ function AdminDashboardView({ currentUser }) {
               <input
                 type="text"
                 className="admin-search-input"
-                placeholder="Search reference ID, title, road, city..."
+                placeholder={t("Search reference ID, title, road, city...")}
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
               />
@@ -3636,93 +3607,91 @@ function AdminDashboardView({ currentUser }) {
                   type="button"
                   className="clear-search-btn"
                   onClick={() => { setSearch(''); }}
-                  aria-label="Clear search"
+                  aria-label={t("Clear search")}
                 >
                   <X size={14} />
                 </button>
               )}
             </div>
-            <button type="submit" className="primary-button small-btn">
-              Search
-            </button>
+            <button type="submit" className="primary-button small-btn">{t("Search")}</button>
           </form>
 
           <div className="filter-dropdowns-row">
             <div className="filter-item">
-              <label htmlFor="filter-priority">Priority:</label>
+              <label htmlFor="filter-priority">{t("Priority:")}</label>
               <select
                 id="filter-priority"
                 className="admin-filter-select"
                 value={priorityFilter}
                 onChange={(e) => handleFilterChange(setPriorityFilter, e.target.value)}
               >
-                <option value="">All Priorities</option>
-                <option value="P1">P1 Critical</option>
-                <option value="P2">P2 High</option>
-                <option value="P3">P3 Medium</option>
-                <option value="P4">P4 Low</option>
+                <option value="">{t("All Priorities")}</option>
+                <option value="P1">{t("P1 Critical")}</option>
+                <option value="P2">{t("P2 High")}</option>
+                <option value="P3">{t("P3 Medium")}</option>
+                <option value="P4">{t("P4 Low")}</option>
               </select>
             </div>
 
             <div className="filter-item">
-              <label htmlFor="filter-issue">Issue:</label>
+              <label htmlFor="filter-issue">{t("Issue:")}</label>
               <select
                 id="filter-issue"
                 className="admin-filter-select"
                 value={issueFilter}
                 onChange={(e) => handleFilterChange(setIssueFilter, e.target.value)}
               >
-                <option value="">All Issues</option>
-                <option value="open_damaged_manhole">Open Manhole</option>
-                <option value="damaged_missing_road_sign">Road Sign</option>
-                <option value="road_waterlogging">Waterlogging</option>
-                <option value="garbage_overflow">Garbage overflow / dumping</option>
-                <option value="open_blocked_drain">Open / blocked drains</option>
-                <option value="other_civic_issue">Other</option>
+                <option value="">{t("All Issues")}</option>
+                <option value="open_damaged_manhole">{t("Open Manhole")}</option>
+                <option value="damaged_missing_road_sign">{t("Road Sign")}</option>
+                <option value="road_waterlogging">{t("Waterlogging")}</option>
+                <option value="garbage_overflow">{t("Garbage overflow / dumping")}</option>
+                <option value="open_blocked_drain">{t("Open / blocked drains")}</option>
+                <option value="other_civic_issue">{t("Other")}</option>
               </select>
             </div>
 
             <div className="filter-item">
-              <label htmlFor="filter-status">Status:</label>
+              <label htmlFor="filter-status">{t("Status:")}</label>
               <select
                 id="filter-status"
                 className="admin-filter-select"
                 value={statusFilter}
                 onChange={(e) => handleFilterChange(setStatusFilter, e.target.value)}
               >
-                <option value="">All Statuses</option>
-                <option value="submitted_to_cvki">Submitted</option>
-                <option value="under_review">Under Review</option>
-                <option value="resolved">Resolved</option>
-                <option value="closed">Closed</option>
+                <option value="">{t("All Statuses")}</option>
+                <option value="submitted_to_cvki">{t("Submitted")}</option>
+                <option value="under_review">{t("Under Review")}</option>
+                <option value="resolved">{t("Resolved")}</option>
+                <option value="closed">{t("Closed")}</option>
               </select>
             </div>
 
             <div className="filter-item">
-              <label htmlFor="filter-assignment">Assignment:</label>
+              <label htmlFor="filter-assignment">{t("Assignment:")}</label>
               <select
                 id="filter-assignment"
                 className="admin-filter-select"
                 value={assignmentFilter}
                 onChange={(e) => handleFilterChange(setAssignmentFilter, e.target.value)}
               >
-                <option value="">All Assignments</option>
-                <option value="assigned">Assigned</option>
-                <option value="unassigned">Unassigned</option>
+                <option value="">{t("All Assignments")}</option>
+                <option value="assigned">{t("Assigned")}</option>
+                <option value="unassigned">{t("Unassigned")}</option>
               </select>
             </div>
 
             <div className="filter-item">
-              <label htmlFor="filter-sort">Sort:</label>
+              <label htmlFor="filter-sort">{t("Sort:")}</label>
               <select
                 id="filter-sort"
                 className="admin-filter-select"
                 value={sortBy}
                 onChange={(e) => handleFilterChange(setSortBy, e.target.value)}
               >
-                <option value="newest">Newest First</option>
-                <option value="oldest">Oldest First</option>
-                <option value="highest_priority">Highest Priority</option>
+                <option value="newest">{t("Newest First")}</option>
+                <option value="oldest">{t("Oldest First")}</option>
+                <option value="highest_priority">{t("Highest Priority")}</option>
               </select>
             </div>
 
@@ -3731,9 +3700,7 @@ function AdminDashboardView({ currentUser }) {
                 type="button"
                 className="ghost-button small-btn reset-filters-btn"
                 onClick={handleResetFilters}
-              >
-                Reset Filters
-              </button>
+              >{t("Reset Filters")}</button>
             )}
           </div>
         </div>
@@ -3742,26 +3709,24 @@ function AdminDashboardView({ currentUser }) {
         {casesError ? (
           <div className="error-banner">
             <AlertCircle size={16} />
-            <span>{casesError}</span>
+            <span>{t(casesError)}</span>
           </div>
         ) : loadingCases ? (
           <div className="cases-loading-state">
             <LoaderCircle size={28} className="spin-slow" />
-            <span>Loading cases...</span>
+            <span>{t("Loading cases...")}</span>
           </div>
         ) : cases.length === 0 ? (
           <div className="cases-empty-state">
             <AlertCircle size={32} className="text-muted" />
-            <h3>No Complaint Cases Found</h3>
-            <p>No operational cases matched the specified criteria or no cases exist in the database yet.</p>
+            <h3>{t("No Complaint Cases Found")}</h3>
+            <p>{t("No operational cases matched the specified criteria or no cases exist in the database yet.")}</p>
             {(search || priorityFilter || issueFilter || statusFilter || assignmentFilter) && (
               <button
                 type="button"
                 className="ghost-button small-btn"
                 onClick={handleResetFilters}
-              >
-                Clear all filters
-              </button>
+              >{t("Clear all filters")}</button>
             )}
           </div>
         ) : (
@@ -3769,14 +3734,14 @@ function AdminDashboardView({ currentUser }) {
             <table className="admin-cases-table">
               <thead>
                 <tr>
-                  <th>Reference</th>
-                  <th>Date</th>
-                  <th>Issue</th>
-                  <th>Location</th>
-                  <th>Priority</th>
-                  <th>Assignment (M4.4)</th>
-                  <th>Status</th>
-                  <th>Actions</th>
+                  <th>{t("Reference")}</th>
+                  <th>{t("Date")}</th>
+                  <th>{t("Issue")}</th>
+                  <th>{t("Location")}</th>
+                  <th>{t("Priority")}</th>
+                  <th>{t("Assignment (M4.4)")}</th>
+                  <th>{t("Status")}</th>
+                  <th>{t("Actions")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -3801,11 +3766,11 @@ function AdminDashboardView({ currentUser }) {
                       </td>
                       <td>
                         <span className={`assignment-pill ${isAssigned ? 'assigned' : 'unassigned'}`}>
-                          {isAssigned ? (c.assignment?.assigned_to_email || 'Assigned') : 'Unassigned'}
+                          {isAssigned ? (c.assignment?.assigned_to_email || 'Assigned') : t("Unassigned")}
                         </span>
                       </td>
                       <td>
-                        <span className="table-status-tag">{c.status}</span>
+                        <span className="table-status-tag">{t(c.status.replaceAll("_", " "))}</span>
                       </td>
                       <td>
                         <button
@@ -3815,9 +3780,7 @@ function AdminDashboardView({ currentUser }) {
                             e.stopPropagation();
                             setSelectedCaseRef(c.reference_id);
                           }}
-                        >
-                          Inspect
-                        </button>
+                        >{t("Inspect")}</button>
                       </td>
                     </tr>
                   );
@@ -3828,9 +3791,7 @@ function AdminDashboardView({ currentUser }) {
             {/* Pagination Controls */}
             {totalPages > 1 && (
               <div className="pagination-bar">
-                <span className="pagination-page-indicator">
-                  Page <strong>{page}</strong> of <strong>{totalPages}</strong> ({totalCases} total)
-                </span>
+                <span className="pagination-page-indicator">{t("Page") + " "}<strong>{page}</strong>{" " + t("of") + " "}<strong>{totalPages}</strong> ({totalCases}{" " + t("total)")}</span>
                 <div className="pagination-buttons">
                   <button
                     type="button"
@@ -3882,6 +3843,7 @@ function AdminDashboardView({ currentUser }) {
 }
 
 function AuthorityCaseSummaryModal({ caseData, onClose }) {
+  const { t } = useLanguage();
   const [intelligenceState, setIntelligenceState] = useState(null);
   const referenceId = caseData?.reference_id;
 
@@ -3901,36 +3863,36 @@ function AuthorityCaseSummaryModal({ caseData, onClose }) {
       <div className="modal-card" onClick={(event) => event.stopPropagation()}>
         <div className="modal-header">
           <div>
-            <p className="eyebrow">Authority case summary</p>
+            <p className="eyebrow">{t("Authority case summary")}</p>
             <h3 id="authority-case-summary-title">{caseData?.reference_id || 'Case summary unavailable'}</h3>
           </div>
-          <button className="icon-close-btn" type="button" onClick={onClose} aria-label="Close case summary">
+          <button className="icon-close-btn" type="button" onClick={onClose} aria-label={t("Close case summary")}>
             <X size={18} />
           </button>
         </div>
         {caseData ? (
           <div className="admin-case-body">
             <div className="admin-section-box">
-              <h4>Assigned case</h4>
-              <p><strong>Issue:</strong> {caseData.issue_label || caseData.issue}</p>
-              <p><strong>Status:</strong> {formatReadinessStatus(caseData.status)}</p>
-              <p><strong>Priority:</strong> {caseData.priority || 'Unavailable'}</p>
-              <p><strong>Location:</strong> {formatLocationSummary([caseData.road, caseData.city].filter(Boolean).join(', '))}</p>
-              <p><strong>Coordinates:</strong> {caseData.latitude}, {caseData.longitude}</p>
-              <p><strong>Created:</strong> {formatDate(caseData.created_at)}</p>
+              <h4>{t("Assigned case")}</h4>
+              <p><strong>{t("Issue:")}</strong> {caseData.issue_label || caseData.issue}</p>
+              <p><strong>{t("Status:")}</strong> {formatReadinessStatus(caseData.status)}</p>
+              <p><strong>{t("Priority:")}</strong> {caseData.priority || 'Unavailable'}</p>
+              <p><strong>{t("Location:")}</strong> {formatLocationSummary([caseData.road, caseData.city].filter(Boolean).join(', '))}</p>
+              <p><strong>{t("Coordinates:")}</strong> {caseData.latitude}, {caseData.longitude}</p>
+              <p><strong>{t("Created:")}</strong> {formatDate(caseData.created_at)}</p>
             </div>
             <div className="admin-section-box">
-              <h4>Case Intelligence</h4>
-              {intelligenceLoading ? <p className="text-muted">Loading assigned-case intelligence...</p> : intelligence ? (
+              <h4>{t("Case Intelligence")}</h4>
+              {intelligenceLoading ? <p className="text-muted">{t("Loading assigned-case intelligence...")}</p> : intelligence ? (
                 <>
-                  <p><strong>Recurrence:</strong> {intelligence.recurrence.recurrence_detected ? `${intelligence.recurrence.recurrence_count}${intelligence.recurrence.history_scan_complete ? '' : '+'} historical case(s)` : 'Not detected'}</p>
+                  <p><strong>{t("Recurrence:")}</strong> {intelligence.recurrence.recurrence_detected ? `${intelligence.recurrence.recurrence_count}${intelligence.recurrence.history_scan_complete ? '' : '+'} historical case(s)` : t("Not detected")}</p>
                   <p className="intelligence-explanation">{intelligence.recurrence.recurrence_explanation}</p>
-                  <p><strong>Resolution evidence:</strong> {intelligence.resolution_evidence_state.replaceAll('_', ' ')}</p>
+                  <p><strong>{t("Resolution evidence:")}</strong> {intelligence.resolution_evidence_state.replaceAll('_', ' ')}</p>
                   <p className="intelligence-explanation">{intelligence.resolution_evidence_explanation}</p>
                   {intelligence.recommendations?.map((item, index) => (
                     <div className="intelligence-explanation" key={`${item.kind}-${index}`}>
-                      <p style={{ margin: 0 }}><strong>Recommendation:</strong> {item.message}</p>
-                      {item.basis && <small className="recommendation-basis">Basis: {item.basis}</small>}
+                      <p style={{ margin: 0 }}><strong>{t("Recommendation:")}</strong> {item.message}</p>
+                      {item.basis && <small className="recommendation-basis">{t("Basis:") + " "}{item.basis}</small>}
                     </div>
                   ))}
                   {intelligence.limitations?.length > 0 && (
@@ -3941,12 +3903,12 @@ function AuthorityCaseSummaryModal({ caseData, onClose }) {
                     </div>
                   )}
                 </>
-              ) : <p className="text-muted">No intelligence is available for this assigned case.</p>}
+              ) : <p className="text-muted">{t("No intelligence is available for this assigned case.")}</p>}
             </div>
           </div>
         ) : (
           <div className="admin-case-body">
-            <div className="error-banner" role="alert">This case is no longer available in the assigned-case list. Refresh and try again.</div>
+            <div className="error-banner" role="alert">{t("This case is no longer available in the assigned-case list. Refresh and try again.")}</div>
           </div>
         )}
       </div>
@@ -3955,6 +3917,7 @@ function AuthorityCaseSummaryModal({ caseData, onClose }) {
 }
 
 function AuthorityPortalView({ currentUser }) {
+  const { t } = useLanguage();
   const [activeTab, setActiveTab] = useState('cases');
   const [cases, setCases] = useState([]);
   const [totalAssigned, setTotalAssigned] = useState(0);
@@ -4019,11 +3982,9 @@ function AuthorityPortalView({ currentUser }) {
       <div className="admin-banner-card">
         <div className="admin-banner-left">
           <div className="portal-badge authority-badge">
-            <Shield size={14} /> Authority Operations Portal (M4.5)
-          </div>
-          <h1>Assigned Field Cases &amp; Remediation Workflow</h1>
-          <p className="admin-banner-desc">
-            Signed in as <strong>{currentUser?.email}</strong> · Role: <span className="role-tag authority">authority</span>
+            <Shield size={14} />{" " + t("Authority Operations Portal (M4.5)")}</div>
+          <h1>{t("Assigned Field Cases & Remediation Workflow")}</h1>
+          <p className="admin-banner-desc">{t("Signed in as") + " "}<strong>{currentUser?.email}</strong>{" " + t("· Role:") + " "}<span className="role-tag authority">{t("authority")}</span>
           </p>
         </div>
         <div className="admin-banner-actions">
@@ -4033,8 +3994,7 @@ function AuthorityPortalView({ currentUser }) {
             onClick={loadAuthorityCases}
             disabled={loading || actionLoading}
           >
-            <RefreshCw size={14} className={loading ? 'spin-slow' : ''} /> Refresh
-          </button>
+            <RefreshCw size={14} className={loading ? 'spin-slow' : ''} />{" " + t("Refresh")}</button>
         </div>
       </div>
 
@@ -4045,15 +4005,14 @@ function AuthorityPortalView({ currentUser }) {
           className={`admin-tab-btn ${activeTab === 'cases' ? 'active' : ''}`}
           onClick={() => setActiveTab('cases')}
         >
-          <Clock size={15} /> My Assigned Cases ({totalAssigned})
+          <Clock size={15} />{" " + t("My Assigned Cases (")}{totalAssigned})
         </button>
         <button
           type="button"
           className={`admin-tab-btn ${activeTab === 'map' ? 'active' : ''}`}
           onClick={() => setActiveTab('map')}
         >
-          <MapPin size={15} /> Authority Field Map
-        </button>
+          <MapPin size={15} />{" " + t("Authority Field Map")}</button>
       </div>
 
       {actionMessage && (
@@ -4066,7 +4025,7 @@ function AuthorityPortalView({ currentUser }) {
       {error && (
         <div className="error-banner">
           <AlertCircle size={16} />
-          <span>{error}</span>
+          <span>{t(error)}</span>
         </div>
       )}
 
@@ -4075,35 +4034,34 @@ function AuthorityPortalView({ currentUser }) {
           {loading ? (
             <div className="cases-loading-state">
               <LoaderCircle size={28} className="spin-slow" />
-              <span>Loading assigned cases...</span>
+              <span>{t("Loading assigned cases...")}</span>
             </div>
           ) : cases.length === 0 && !error ? (
             <div className="cases-empty-state">
               <CheckCircle2 size={32} className="text-muted" />
-              <h3>{totalAssigned > 0 ? 'No Mappable Assigned Cases' : 'No Assigned Cases Pending'}</h3>
+              <h3>{totalAssigned > 0 ? t("No Mappable Assigned Cases") : t("No Assigned Cases Pending")}</h3>
               <p>
                 {totalAssigned > 0
                   ? `${unmappedCount} assigned case${unmappedCount === 1 ? '' : 's'} in this response lack valid coordinates and are not shown in the map-based queue.`
-                  : 'You have no cases currently assigned to your authority profile.'}
+                  : t("You have no cases currently assigned to your authority profile.")}
               </p>
             </div>
           ) : cases.length > 0 ? (
             <div className="cases-table-wrap">
               {unmappedCount > 0 && (
                 <div className="location-inline-message" role="status">
-                  {unmappedCount} assigned case{unmappedCount === 1 ? '' : 's'} without valid coordinates are omitted from this map-based queue.
-                </div>
+                  {unmappedCount}{" " + t("assigned case")}{unmappedCount === 1 ? '' : t("s")}{" " + t("without valid coordinates are omitted from this map-based queue.")}</div>
               )}
               <table className="admin-cases-table">
                 <thead>
                   <tr>
-                    <th>Reference</th>
-                    <th>Issue</th>
-                    <th>Location</th>
-                    <th>Priority</th>
-                    <th>Status</th>
-                    <th>Workflow Action</th>
-                    <th>Details</th>
+                    <th>{t("Reference")}</th>
+                    <th>{t("Issue")}</th>
+                    <th>{t("Location")}</th>
+                    <th>{t("Priority")}</th>
+                    <th>{t("Status")}</th>
+                    <th>{t("Workflow Action")}</th>
+                    <th>{t("Details")}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -4126,7 +4084,7 @@ function AuthorityPortalView({ currentUser }) {
                           </span>
                         </td>
                         <td>
-                          <span className="table-status-tag">{c.status}</span>
+                          <span className="table-status-tag">{t(c.status.replaceAll("_", " "))}</span>
                         </td>
                         <td>
                           {canStart ? (
@@ -4135,9 +4093,7 @@ function AuthorityPortalView({ currentUser }) {
                               className="table-action-btn primary"
                               onClick={() => handleStatusTransition(c.reference_id, 'in_progress')}
                               disabled={actionLoading}
-                            >
-                              Start Work
-                            </button>
+                            >{t("Start Work")}</button>
                           ) : canResolve ? (
                             <button
                               type="button"
@@ -4145,11 +4101,9 @@ function AuthorityPortalView({ currentUser }) {
                               style={{ background: '#16a34a' }}
                               onClick={() => handleStatusTransition(c.reference_id, 'resolved')}
                               disabled={actionLoading}
-                            >
-                              Mark Resolved
-                            </button>
+                            >{t("Mark Resolved")}</button>
                           ) : (
-                            <span className="text-muted" style={{ fontSize: '11px' }}>{c.status === 'resolved' ? 'Resolved' : 'No Action'}</span>
+                            <span className="text-muted" style={{ fontSize: '11px' }}>{c.status === 'resolved' ? t("Resolved") : t("No Action")}</span>
                           )}
                         </td>
                         <td>
@@ -4157,9 +4111,7 @@ function AuthorityPortalView({ currentUser }) {
                             type="button"
                             className="table-action-btn"
                             onClick={() => setSelectedCaseRef(c.reference_id)}
-                          >
-                            Inspect
-                          </button>
+                          >{t("Inspect")}</button>
                         </td>
                       </tr>
                     );
@@ -4187,33 +4139,35 @@ function AuthorityPortalView({ currentUser }) {
 }
 
 function NavLinks({ currentUser }) {
+  const { t } = useLanguage();
   const role = currentUser?.role || 'citizen';
   return (
-    <nav className="site-nav" aria-label="Primary navigation">
-      <NavLink to="/" end>Home</NavLink>
-      <NavLink to="/report">Report an issue</NavLink>
-      <NavLink to={currentUser ? '/dashboard' : '/my-complaints'}>{currentUser ? 'Dashboard' : 'My Reports'}</NavLink>
-      {currentUser && <NavLink to="/map">Map</NavLink>}
-      <NavLink to="/directory">Grievance directory</NavLink>
+    <nav className="site-nav" aria-label={t("Primary navigation")}>
+      <NavLink to="/" end>{t('Home')}</NavLink>
+      <NavLink to="/report">{t('Report an issue')}</NavLink>
+      <NavLink to={currentUser ? '/dashboard' : '/my-complaints'}>{t(currentUser ? 'Dashboard' : 'My Reports')}</NavLink>
+      {currentUser && <NavLink to="/map">{t('Map')}</NavLink>}
+      <NavLink to="/directory">{t('Grievance directory')}</NavLink>
       {role === 'admin' && (
-        <NavLink to="/admin">Admin</NavLink>
+        <NavLink to="/admin">{t('Admin')}</NavLink>
       )}
       {role === 'authority' && (
-        <NavLink to="/authority">Authority</NavLink>
+        <NavLink to="/authority">{t('Authority')}</NavLink>
       )}
     </nav>
   );
 }
 
 function AccountPage({ currentUser, mode, onSuccess }) {
+  const { t } = useLanguage();
   const navigate = useNavigate();
   const isSignup = mode === 'register';
   if (currentUser) return <Navigate to="/dashboard" replace />;
   return (
-    <PageIntro title={isSignup ? 'Create an account' : 'Sign in'} description="Save civic reports and follow their status in CVKI.">
+    <PageIntro title={t(isSignup ? 'Create an account' : 'Sign in')} description={t("Save civic reports and follow their status in CVKI.")}>
       <AuthModal key={mode} initialMode={mode} inline onSuccess={onSuccess} onClose={() => navigate('/dashboard', { replace: true })} />
       <Link className="civic-text-link civic-section" to={isSignup ? '/login' : '/signup'}>
-        {isSignup ? 'Already have an account? Sign in' : 'Create an account'}
+        {isSignup ? t("Already have an account? Sign in") : t("Create an account")}
       </Link>
     </PageIntro>
   );
@@ -4226,13 +4180,17 @@ function ComplaintDetailsRoute() {
 }
 
 function CitizenMapPage() {
+  const { t } = useLanguage();
   const navigate = useNavigate();
-  return <PageIntro title="My civic map" description="Explore locations from the reports you submitted.">
+  return <PageIntro title={t("My civic map")} description={t("Explore locations from the reports you submitted.")}>
     <AdminMapView fetchCases={getMyReportMap} onInspectCase={(referenceId) => navigate(`/reports/${referenceId}`)} />
   </PageIntro>;
 }
 
 function App() {
+  const { language, setLanguage, t } = useLanguage();
+  const [languageError, setLanguageError] = useState('');
+  const [languageSaving, setLanguageSaving] = useState(false);
   const [currentUser, setCurrentUser] = useState(null);
   const [authReady, setAuthReady] = useState(false);
   const [authRestoreError, setAuthRestoreError] = useState('');
@@ -4252,6 +4210,22 @@ function App() {
       })
       .finally(() => setAuthReady(true));
   }, []);
+
+  useEffect(() => {
+    if (currentUser?.preferred_language) setLanguage(currentUser.preferred_language === "hinglish" ? "en" : currentUser.preferred_language);
+  }, [currentUser?.preferred_language, setLanguage]);
+
+  async function changeWebsiteLanguage(code) {
+    setLanguageError('');
+    if (languageSaving) return;
+    if (currentUser) {
+      setLanguageSaving(true);
+      try { setCurrentUser(await updateProfile({ preferred_language: code })); }
+      catch (error) { setLanguageError(error.message); return; }
+      finally { setLanguageSaving(false); }
+    }
+    setLanguage(code);
+  }
 
   function handleOpenAuth(mode = 'login') {
     setAuthModalMode(mode);
@@ -4274,14 +4248,16 @@ function App() {
   return (
     <Router>
       <div className="app-shell">
-        <a className="civic-skip" href="#main-content">Skip to content</a>
+        <a className="civic-skip" href="#main-content">{t("Skip to content")}</a>
         <header className="site-header">
           <Link to="/" className="brand">
             <span className="brand-mark">C</span>
-            <span>CVKI <small>Civic reporting</small></span>
+            <span>CVKI <small>{t("Civic reporting")}</small></span>
           </Link>
 
           <NavLinks currentUser={currentUser} />
+          <label className="website-language"><span>{t('Language')}</span><select value={language} disabled={languageSaving} onChange={event => changeWebsiteLanguage(event.target.value)}>{languages.map(item => <option key={item.code} value={item.code}>{item.name}{item.partial ? t("· Beta") : ""}</option>)}</select></label>
+          {languageError && <span role="alert">{t(languageError)}</span>}
 
           <div className="header-auth-section">
             {currentUser ? (
@@ -4292,8 +4268,7 @@ function App() {
                 />
                 <Link to="/profile" className="user-email-chip" title={currentUser.email}>
                   <User size={13} />
-                  <span className="user-email-text">
-                    Logged in as: <strong>{currentUser.email}</strong>
+                  <span className="user-email-text">{t("Logged in as:") + " "}<strong>{currentUser.email}</strong>
                     {currentUser.role && currentUser.role !== 'citizen' && (
                       <span className={`role-chip role-chip-${currentUser.role}`}>[{currentUser.role}]</span>
                     )}
@@ -4303,19 +4278,19 @@ function App() {
                   className="icon-button logout-header-btn"
                   type="button"
                   onClick={handleLogout}
-                  title="Logout"
+                  title={t("Logout")}
                 >
                   <LogOut size={15} />
-                  <span className="sr-only">Logout</span>
+                  <span className="sr-only">{t("Logout")}</span>
                 </button>
               </div>
             ) : (
               <div className="auth-nav-buttons">
                 <Link className="text-auth-button" to="/login">
-                  <LogIn size={14} /> Sign In
+                  <LogIn size={14} /> {t("Sign In")}
                 </Link>
                 <Link className="civic-button civic-button-primary" to="/signup">
-                  <UserPlus size={14} /> Register
+                  <UserPlus size={14} /> {t("Register")}
                 </Link>
               </div>
             )}
@@ -4402,25 +4377,25 @@ function App() {
             />
             <Route path="/analytics" element={
               <RoleProtectedRoute currentUser={currentUser} allowedRoles={['admin']} onOpenAuth={handleOpenAuth}>
-                <PageIntro title="Operational analytics" description="Report volume, trends, and issue distribution from CVKI case records."><AdminAnalyticsView /></PageIntro>
+                <PageIntro title={t("Operational analytics")} description={t("Report volume, trends, and issue distribution from CVKI case records.")}><AdminAnalyticsView /></PageIntro>
               </RoleProtectedRoute>
             } />
-            <Route path="*" element={<PageIntro title="Page not found" description="This address has no CVKI page."><Link className="civic-text-link" to="/">Go to the home page</Link></PageIntro>} />
+            <Route path="*" element={<PageIntro title={t("Page not found")} description={t("This address has no CVKI page.")}><Link className="civic-text-link" to="/">{t("Go to the home page")}</Link></PageIntro>} />
           </Routes>
           {authReady && authRestoreError && (
             <div className="error-banner" role="alert">
               <AlertCircle size={16} />
-              <span>{authRestoreError} Protected features remain unavailable until your session can be verified.</span>
+              <span>{authRestoreError}{" " + t("Protected features remain unavailable until your session can be verified.")}</span>
             </div>
           )}
         </main>
 
         <footer className="site-footer civic-footer">
-          <span>CVKI / Civic Vision &amp; Knowledge Intelligence</span>
-          <nav aria-label="Footer navigation">
-            <Link to="/about">About</Link><Link to="/features">Features</Link>
-            <Link to="/technology">Technology</Link><Link to="/help">Help</Link>
-            <Link to="/privacy">Privacy</Link>
+          <span>{t("CVKI / Civic Vision & Knowledge Intelligence")}</span>
+          <nav aria-label={t("Footer navigation")}>
+            <Link to="/about">{t("About")}</Link><Link to="/features">{t("Features")}</Link>
+            <Link to="/technology">{t("Technology")}</Link><Link to="/help">{t("Help")}</Link>
+            <Link to="/privacy">{t("Privacy")}</Link>
           </nav>
         </footer>
 

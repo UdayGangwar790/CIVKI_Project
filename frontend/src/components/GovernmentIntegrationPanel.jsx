@@ -1,3 +1,4 @@
+import { useLanguage } from "../i18n/LanguageProvider";
 import { useEffect, useState } from 'react';
 import {
   AlertCircle,
@@ -38,6 +39,7 @@ export function GovernmentIntegrationPanel({
   isStaff = false,
   onStateChange = null,
 }) {
+  const { t } = useLanguage();
   const [summary, setSummary] = useState(null);
   const [references, setReferences] = useState([]);
   const [statusData, setStatusData] = useState(null);
@@ -233,7 +235,7 @@ export function GovernmentIntegrationPanel({
     return (
       <div className="gov-integration-card loading-state" style={{ padding: '16px', textAlign: 'center' }}>
         <LoaderCircle size={20} className="spin" style={{ margin: '0 auto 8px' }} />
-        <p style={{ fontSize: '12px', color: 'var(--muted)' }}>Loading government integration status...</p>
+        <p style={{ fontSize: '12px', color: 'var(--muted)' }}>{t("Loading government integration status...")}</p>
       </div>
     );
   }
@@ -255,12 +257,12 @@ export function GovernmentIntegrationPanel({
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
           <Building2 size={18} style={{ color: 'var(--accent, #1e40af)' }} />
-          <h4 style={{ margin: 0, fontSize: '14px', fontWeight: 600 }}>Government Integration Layer</h4>
+          <h4 style={{ margin: 0, fontSize: '14px', fontWeight: 600 }}>{t("Government Integration Layer")}</h4>
         </div>
         <button
           type="button"
           onClick={() => fetchSummary(referenceId)}
-          title="Refresh Integration State"
+          title={t("Refresh Integration State")}
           style={{ background: 'transparent', border: 'none', cursor: 'pointer', padding: '4px' }}
         >
           <RefreshCw size={14} className={actionLoading ? 'spin' : ''} />
@@ -277,7 +279,7 @@ export function GovernmentIntegrationPanel({
           fontSize: '12px',
           color: 'var(--error, #b91c1c)',
         }}>
-          <strong>Error:</strong> {error}
+          <strong>{t("Error:")}</strong> {error}
         </div>
       )}
 
@@ -334,7 +336,7 @@ export function GovernmentIntegrationPanel({
             <Shield size={12} />
           )}
           {summary?.integration_name ? `${summary.integration_name}: ` : ''}
-          {isNotConfigured ? 'NOT CONFIGURED' : isStaging ? 'CONFIGURED (STAGING)' : isProduction ? 'CONFIGURED (PRODUCTION)' : summary?.submission_state || 'READY'}
+          {isNotConfigured ? t("NOT CONFIGURED") : isStaging ? t("CONFIGURED (STAGING)") : isProduction ? t("CONFIGURED (PRODUCTION)") : summary?.submission_state || 'READY'}
         </span>
 
         {summary?.authority && (
@@ -344,8 +346,7 @@ export function GovernmentIntegrationPanel({
             borderRadius: '12px',
             background: 'var(--badge-bg, #f1f5f9)',
             color: 'var(--foreground, #334155)',
-          }}>
-            Target Authority: {summary.authority}
+          }}>{t("Target Authority:") + " "}{summary.authority}
           </span>
         )}
       </div>
@@ -367,12 +368,11 @@ export function GovernmentIntegrationPanel({
         marginBottom: '12px',
       }}>
         <p style={{ margin: 0, fontSize: '12px', lineHeight: 1.5, color: '#1e293b' }}>
-          {isNotConfigured && <strong>Government portal integration is not configured. </strong>}
+          {isNotConfigured && <strong>{t("Government portal integration is not configured.") + " "}</strong>}
           {summary?.notice}
         </p>
         {summary?.diagnostic_message && summary.diagnostic_message !== summary.notice && (
-          <p style={{ margin: '6px 0 0', fontSize: '11px', lineHeight: 1.4, color: '#64748b', fontStyle: 'italic' }}>
-            Diagnostic: {summary.diagnostic_message}
+          <p style={{ margin: '6px 0 0', fontSize: '11px', lineHeight: 1.4, color: '#64748b', fontStyle: 'italic' }}>{t("Diagnostic:") + " "}{summary.diagnostic_message}
           </p>
         )}
       </div>
@@ -386,29 +386,29 @@ export function GovernmentIntegrationPanel({
         marginBottom: '12px',
       }}>
         <div>
-          <span style={{ color: 'var(--muted, #64748b)' }}>External Reference ID: </span>
+          <span style={{ color: 'var(--muted, #64748b)' }}>{t("External Reference ID:") + " "}</span>
           <strong>{summary?.external_reference_id || 'None (Unsubmitted)'}</strong>
         </div>
 
         <div>
-          <span style={{ color: 'var(--muted, #64748b)' }}>Government Status: </span>
+          <span style={{ color: 'var(--muted, #64748b)' }}>{t("Government Status:") + " "}</span>
           <strong>
             {summary?.normalized_status
               ? `${summary.normalized_status} (${summary.external_status || 'raw'})`
-              : 'Not Synchronized'}
+              : t("Not Synchronized")}
           </strong>
         </div>
 
         {summary?.submitted_at && (
           <div>
-            <span style={{ color: 'var(--muted, #64748b)' }}>Submitted At: </span>
+            <span style={{ color: 'var(--muted, #64748b)' }}>{t("Submitted At:") + " "}</span>
             <strong>{new Date(summary.submitted_at).toLocaleString()}</strong>
           </div>
         )}
 
         {summary?.last_status_sync_at && (
           <div>
-            <span style={{ color: 'var(--muted, #64748b)' }}>Last Synchronized: </span>
+            <span style={{ color: 'var(--muted, #64748b)' }}>{t("Last Synchronized:") + " "}</span>
             <strong>{new Date(summary.last_status_sync_at).toLocaleString()}</strong>
           </div>
         )}
@@ -424,21 +424,14 @@ export function GovernmentIntegrationPanel({
         border: '1px solid #e2e8f0',
       }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-          <h5 style={{ margin: 0, fontSize: '12px', fontWeight: 700, color: '#1e293b' }}>
-            Government Reference-ID Mapping (M7.3)
-          </h5>
-          <span style={{ fontSize: '11px', color: '#64748b' }}>
-            CVKI Case Reference: <strong>{referenceId}</strong>
+          <h5 style={{ margin: 0, fontSize: '12px', fontWeight: 700, color: '#1e293b' }}>{t("Government Reference-ID Mapping (M7.3)")}</h5>
+          <span style={{ fontSize: '11px', color: '#64748b' }}>{t("CVKI Case Reference:") + " "}<strong>{referenceId}</strong>
           </span>
         </div>
-        <p style={{ margin: '0 0 10px', fontSize: '11px', color: '#64748b' }}>
-          Strict separation of identities: CVKI reference IDs are immutable and are never replaced by external government docket numbers.
-        </p>
+        <p style={{ margin: '0 0 10px', fontSize: '11px', color: '#64748b' }}>{t("Strict separation of identities: CVKI reference IDs are immutable and are never replaced by external government docket numbers.")}</p>
 
         {references.length === 0 ? (
-          <div style={{ padding: '8px', background: '#f8fafc', borderRadius: '4px', fontSize: '11px', color: '#64748b' }}>
-            No external government reference mappings recorded yet for this case.
-          </div>
+          <div style={{ padding: '8px', background: '#f8fafc', borderRadius: '4px', fontSize: '11px', color: '#64748b' }}>{t("No external government reference mappings recorded yet for this case.")}</div>
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
             {references.map((m) => {
@@ -500,20 +493,20 @@ export function GovernmentIntegrationPanel({
 
                   <div style={{ marginTop: '6px', display: 'flex', gap: '16px', flexWrap: 'wrap' }}>
                     <div>
-                      <span style={{ color: '#64748b' }}>External Tracking ID: </span>
+                      <span style={{ color: '#64748b' }}>{t("External Tracking ID:") + " "}</span>
                       <strong style={{ color: isConfirmed ? '#166534' : '#1e293b' }}>
                         {m.government_reference_id || 'None (Unassigned)'}
                       </strong>
                     </div>
                     {m.first_observed_at && (
                       <div>
-                        <span style={{ color: '#64748b' }}>First Seen: </span>
+                        <span style={{ color: '#64748b' }}>{t("First Seen:") + " "}</span>
                         <span>{new Date(m.first_observed_at).toLocaleString()}</span>
                       </div>
                     )}
                     {m.last_confirmed_at && (
                       <div>
-                        <span style={{ color: '#64748b' }}>Last Confirmed: </span>
+                        <span style={{ color: '#64748b' }}>{t("Last Confirmed:") + " "}</span>
                         <span>{new Date(m.last_confirmed_at).toLocaleString()}</span>
                       </div>
                     )}
@@ -537,9 +530,7 @@ export function GovernmentIntegrationPanel({
                       alignItems: 'center',
                       gap: '4px',
                     }}>
-                      <AlertTriangle size={12} />
-                      Warning: Identity conflict detected. This reference is not marked as confirmed.
-                    </div>
+                      <AlertTriangle size={12} />{t("Warning: Identity conflict detected. This reference is not marked as confirmed.")}</div>
                   )}
                 </div>
               );
@@ -560,9 +551,7 @@ export function GovernmentIntegrationPanel({
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
             <RefreshCw size={14} style={{ color: '#2563eb' }} />
-            <h5 style={{ margin: 0, fontSize: '12px', fontWeight: 700, color: '#1e293b' }}>
-              Government Status Synchronization (M7.4)
-            </h5>
+            <h5 style={{ margin: 0, fontSize: '12px', fontWeight: 700, color: '#1e293b' }}>{t("Government Status Synchronization (M7.4)")}</h5>
           </div>
           <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
             <span style={{
@@ -600,7 +589,7 @@ export function GovernmentIntegrationPanel({
               }}
             >
               <History size={11} />
-              {showStatusHistory ? 'Hide History' : 'Status History'}
+              {showStatusHistory ? t("Hide History") : t("Status History")}
               {showStatusHistory ? <ChevronUp size={11} /> : <ChevronDown size={11} />}
             </button>
           </div>
@@ -616,27 +605,27 @@ export function GovernmentIntegrationPanel({
           borderRadius: '4px',
         }}>
           <div>
-            <span style={{ color: '#64748b' }}>Normalized Status: </span>
+            <span style={{ color: '#64748b' }}>{t("Normalized Status:") + " "}</span>
             <strong style={{ color: '#1e293b' }}>
               {(statusData?.normalized_status || summary?.normalized_status || 'UNKNOWN').toUpperCase()}
             </strong>
           </div>
           <div>
-            <span style={{ color: '#64748b' }}>Raw Upstream Status: </span>
+            <span style={{ color: '#64748b' }}>{t("Raw Upstream Status:") + " "}</span>
             <span style={{ fontStyle: 'italic' }}>
               {statusData?.latest_raw_status || summary?.external_status || 'None'}
             </span>
           </div>
           <div>
-            <span style={{ color: '#64748b' }}>Last Checked: </span>
+            <span style={{ color: '#64748b' }}>{t("Last Checked:") + " "}</span>
             <span>
               {statusData?.last_checked_at
                 ? new Date(statusData.last_checked_at).toLocaleTimeString()
-                : (summary?.last_status_sync_at ? new Date(summary.last_status_sync_at).toLocaleTimeString() : 'Not checked')}
+                : (summary?.last_status_sync_at ? new Date(summary.last_status_sync_at).toLocaleTimeString() : t("Not checked"))}
             </span>
           </div>
           <div>
-            <span style={{ color: '#64748b' }}>Sync State: </span>
+            <span style={{ color: '#64748b' }}>{t("Sync State:") + " "}</span>
             <span style={{ fontWeight: 600 }}>
               {statusData?.synchronization_state || (summary?.submission_state === 'SUBMITTED' ? 'SYNCED' : 'PENDING')}
             </span>
@@ -646,11 +635,9 @@ export function GovernmentIntegrationPanel({
         {/* Expandable Status Observation History */}
         {showStatusHistory && (
           <div style={{ marginTop: '10px', paddingTop: '8px', borderTop: '1px solid #e2e8f0' }}>
-            <span style={{ fontSize: '11px', fontWeight: 600, color: '#334155', display: 'block', marginBottom: '6px' }}>
-              Append-Oriented Status History:
-            </span>
+            <span style={{ fontSize: '11px', fontWeight: 600, color: '#334155', display: 'block', marginBottom: '6px' }}>{t("Append-Oriented Status History:")}</span>
             {statusHistory.length === 0 ? (
-              <p style={{ margin: 0, fontSize: '11px', color: '#64748b' }}>No historical status transitions recorded yet.</p>
+              <p style={{ margin: 0, fontSize: '11px', color: '#64748b' }}>{t("No historical status transitions recorded yet.")}</p>
             ) : (
               <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                 {statusHistory.map((h) => (
@@ -667,12 +654,10 @@ export function GovernmentIntegrationPanel({
                   }}>
                     <div>
                       <strong>{(h.normalized_external_status || 'UNKNOWN').toUpperCase()}</strong>
-                      <span style={{ color: '#64748b', marginLeft: '6px' }}>
-                        (Raw: '{h.raw_external_status || 'none'}')
+                      <span style={{ color: '#64748b', marginLeft: '6px' }}>{t("(Raw: '")}{h.raw_external_status || 'none'}')
                       </span>
                     </div>
-                    <div style={{ color: '#64748b', fontSize: '10px' }}>
-                      Seen: {new Date(h.first_seen_at).toLocaleString()}
+                    <div style={{ color: '#64748b', fontSize: '10px' }}>{t("Seen:") + " "}{new Date(h.first_seen_at).toLocaleString()}
                     </div>
                   </div>
                 ))}
@@ -694,9 +679,7 @@ export function GovernmentIntegrationPanel({
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
             <TrendingUp size={14} style={{ color: '#ea580c' }} />
-            <h5 style={{ margin: 0, fontSize: '12px', fontWeight: 700, color: '#1e293b' }}>
-              Evidence-Based Escalation Engine (M7.5)
-            </h5>
+            <h5 style={{ margin: 0, fontSize: '12px', fontWeight: 700, color: '#1e293b' }}>{t("Evidence-Based Escalation Engine (M7.5)")}</h5>
           </div>
           <span style={{
             fontSize: '9px',
@@ -706,14 +689,10 @@ export function GovernmentIntegrationPanel({
             background: '#f1f5f9',
             color: '#64748b',
             letterSpacing: '0.3px',
-          }}>
-            CONFIGURABLE POLICY
-          </span>
+          }}>{t("CONFIGURABLE POLICY")}</span>
         </div>
 
-        <p style={{ margin: '0 0 10px', fontSize: '11px', color: '#64748b' }}>
-          Deterministic, policy-driven evaluation linking verified government docket status, status age, and evidentiary provenance.
-        </p>
+        <p style={{ margin: '0 0 10px', fontSize: '11px', color: '#64748b' }}>{t("Deterministic, policy-driven evaluation linking verified government docket status, status age, and evidentiary provenance.")}</p>
 
         {/* Escalation Evaluation Summary */}
         <div style={{
@@ -758,11 +737,10 @@ export function GovernmentIntegrationPanel({
                   ? '#7e22ce'
                   : '#475569',
               }}>
-                {escalationData?.decision ? `DECISION: ${escalationData.decision}` : 'NOT EVALUATED'}
+                {escalationData?.decision ? `DECISION: ${escalationData.decision}` : t("NOT EVALUATED")}
               </span>
               {escalationData?.escalation_level && escalationData.escalation_level !== 'NONE' && (
-                <span style={{ fontSize: '10px', color: '#64748b' }}>
-                  Level: <strong>{escalationData.escalation_level}</strong>
+                <span style={{ fontSize: '10px', color: '#64748b' }}>{t("Level:") + " "}<strong>{escalationData.escalation_level}</strong>
                 </span>
               )}
             </div>
@@ -780,11 +758,9 @@ export function GovernmentIntegrationPanel({
                   alignItems: 'center',
                   gap: '3px',
                 }}>
-                  <Clock size={10} /> Cooldown Active
-                </span>
+                  <Clock size={10} />{" " + t("Cooldown Active")}</span>
               )}
-              <span style={{ fontSize: '10px', color: '#64748b' }}>
-                Reason: <strong>{escalationData?.reason_code || 'Awaiting Evaluation'}</strong>
+              <span style={{ fontSize: '10px', color: '#64748b' }}>{t("Reason:") + " "}<strong>{escalationData?.reason_code || 'Awaiting Evaluation'}</strong>
               </span>
             </div>
           </div>
@@ -802,14 +778,13 @@ export function GovernmentIntegrationPanel({
               color: '#334155',
               fontSize: '11px',
             }}>
-              <strong>Recommended Action: </strong>
+              <strong>{t("Recommended Action:") + " "}</strong>
               {escalationData.recommended_action}
             </div>
           )}
 
           {escalationData?.status_age_hours !== undefined && escalationData?.status_age_hours !== null && (
-            <div style={{ marginTop: '6px', fontSize: '10px', color: '#64748b' }}>
-              External Status Age: <strong>{escalationData.status_age_hours.toFixed(1)} hours</strong>
+            <div style={{ marginTop: '6px', fontSize: '10px', color: '#64748b' }}>{t("External Status Age:") + " "}<strong>{escalationData.status_age_hours.toFixed(1)}{" " + t("hours")}</strong>
               {escalationData?.policy_id && ` | Matched Policy: ${escalationData.policy_id}`}
             </div>
           )}
@@ -835,7 +810,7 @@ export function GovernmentIntegrationPanel({
             }}
           >
             <TrendingUp size={12} className={escalating ? 'spin' : ''} />
-            {escalating ? 'Evaluating Policy...' : 'Evaluate Escalation'}
+            {escalating ? t("Evaluating Policy...") : t("Evaluate Escalation")}
           </button>
 
           <button
@@ -855,7 +830,7 @@ export function GovernmentIntegrationPanel({
             }}
           >
             <History size={11} />
-            {showEscalationHistory ? 'Hide Decision History' : 'Decision History'}
+            {showEscalationHistory ? t("Hide Decision History") : t("Decision History")}
             {showEscalationHistory ? <ChevronUp size={11} /> : <ChevronDown size={11} />}
           </button>
         </div>
@@ -863,11 +838,9 @@ export function GovernmentIntegrationPanel({
         {/* Expandable Escalation Decision History */}
         {showEscalationHistory && (
           <div style={{ marginTop: '10px', paddingTop: '8px', borderTop: '1px solid #e2e8f0' }}>
-            <span style={{ fontSize: '11px', fontWeight: 600, color: '#334155', display: 'block', marginBottom: '6px' }}>
-              Past Escalation Evaluations:
-            </span>
+            <span style={{ fontSize: '11px', fontWeight: 600, color: '#334155', display: 'block', marginBottom: '6px' }}>{t("Past Escalation Evaluations:")}</span>
             {escalationHistory.length === 0 ? (
-              <p style={{ margin: 0, fontSize: '11px', color: '#64748b' }}>No prior escalation evaluations recorded for this case.</p>
+              <p style={{ margin: 0, fontSize: '11px', color: '#64748b' }}>{t("No prior escalation evaluations recorded for this case.")}</p>
             ) : (
               <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                 {escalationHistory.map((d) => (
@@ -906,7 +879,7 @@ export function GovernmentIntegrationPanel({
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
             <CheckCircle2 size={16} color="#059669" />
-            <h5 style={{ margin: 0, fontSize: '13px', fontWeight: 600 }}>Citizen Resolution Verification (M7.6)</h5>
+            <h5 style={{ margin: 0, fontSize: '13px', fontWeight: 600 }}>{t("Citizen Resolution Verification (M7.6)")}</h5>
           </div>
           <span style={{
             fontSize: '11px',
@@ -928,9 +901,7 @@ export function GovernmentIntegrationPanel({
           </span>
         </div>
 
-        <p style={{ margin: '0 0 10px', fontSize: '11px', color: '#64748b' }}>
-          External portal status &apos;RESOLVED&apos; is an observed claim. Physical resolution requires verified citizen feedback.
-        </p>
+        <p style={{ margin: '0 0 10px', fontSize: '11px', color: '#64748b' }}>{t("External portal status 'RESOLVED' is an observed claim. Physical resolution requires verified citizen feedback.")}</p>
 
         {verificationData ? (
           <div style={{
@@ -942,7 +913,7 @@ export function GovernmentIntegrationPanel({
             marginBottom: '10px',
           }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '4px' }}>
-              <span><strong>Citizen Response:</strong> {verificationData.citizen_response}</span>
+              <span><strong>{t("Citizen Response:")}</strong> {verificationData.citizen_response}</span>
               <span style={{ color: '#64748b', fontSize: '10px' }}>
                 {new Date(verificationData.submitted_at).toLocaleString()}
               </span>
@@ -952,8 +923,7 @@ export function GovernmentIntegrationPanel({
                 &ldquo;{verificationData.citizen_notes}&rdquo;
               </div>
             )}
-            <div style={{ fontSize: '10px', color: '#64748b' }}>
-              Physical Resolution Ground Truth: {verificationData.is_physical_resolution_verified ? 'CONFIRMED' : 'UNCONFIRMED / DISPUTED'}
+            <div style={{ fontSize: '10px', color: '#64748b' }}>{t("Physical Resolution Ground Truth:") + " "}{verificationData.is_physical_resolution_verified ? t("CONFIRMED") : t("UNCONFIRMED / DISPUTED")}
             </div>
           </div>
         ) : null}
@@ -966,9 +936,7 @@ export function GovernmentIntegrationPanel({
           border: '1px dashed #cbd5e1',
           marginBottom: '8px',
         }}>
-          <span style={{ fontSize: '11px', fontWeight: 600, color: '#334155', display: 'block', marginBottom: '6px' }}>
-            Submit Ground Truth Verification:
-          </span>
+          <span style={{ fontSize: '11px', fontWeight: 600, color: '#334155', display: 'block', marginBottom: '6px' }}>{t("Submit Ground Truth Verification:")}</span>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginBottom: '6px' }}>
             <select
               value={verifResponse}
@@ -981,14 +949,14 @@ export function GovernmentIntegrationPanel({
                 background: '#ffffff',
               }}
             >
-              <option value="CONFIRMED_RESOLVED">Confirm Resolved (Defect Repaired)</option>
-              <option value="STILL_UNRESOLVED">Dispute (Still Unresolved)</option>
-              <option value="PARTIALLY_RESOLVED">Partially Resolved (Incomplete Work)</option>
-              <option value="CANNOT_VERIFY">Cannot Verify (Inaccessible / Unsure)</option>
+              <option value="CONFIRMED_RESOLVED">{t("Confirm Resolved (Defect Repaired)")}</option>
+              <option value="STILL_UNRESOLVED">{t("Dispute (Still Unresolved)")}</option>
+              <option value="PARTIALLY_RESOLVED">{t("Partially Resolved (Incomplete Work)")}</option>
+              <option value="CANNOT_VERIFY">{t("Cannot Verify (Inaccessible / Unsure)")}</option>
             </select>
             <input
               type="text"
-              placeholder="Optional observations on repair..."
+              placeholder={t("Optional observations on repair...")}
               value={verifNotes}
               onChange={(e) => setVerifNotes(e.target.value)}
               style={{
@@ -1002,7 +970,7 @@ export function GovernmentIntegrationPanel({
             />
             <input
               type="text"
-              placeholder="Evidence photo URL (optional)..."
+              placeholder={t("Evidence photo URL (optional)...")}
               value={verifPhotoUrl}
               onChange={(e) => setVerifPhotoUrl(e.target.value)}
               style={{
@@ -1047,7 +1015,7 @@ export function GovernmentIntegrationPanel({
               fontWeight: 600,
             }}
           >
-            {verifSubmitting ? 'Submitting...' : 'Submit Resolution Feedback'}
+            {verifSubmitting ? t("Submitting...") : t("Submit Resolution Feedback")}
           </button>
         </div>
 
@@ -1075,14 +1043,14 @@ export function GovernmentIntegrationPanel({
           }}
         >
           <History size={11} />
-          {showVerifHistory ? 'Hide Verification History' : 'Verification History'}
+          {showVerifHistory ? t("Hide Verification History") : t("Verification History")}
           {showVerifHistory ? <ChevronUp size={11} /> : <ChevronDown size={11} />}
         </button>
 
         {showVerifHistory && (
           <div style={{ marginTop: '8px', paddingTop: '6px', borderTop: '1px solid #e2e8f0' }}>
             {verificationHistory.length === 0 ? (
-              <p style={{ margin: 0, fontSize: '10px', color: '#64748b' }}>No prior verification submissions recorded.</p>
+              <p style={{ margin: 0, fontSize: '10px', color: '#64748b' }}>{t("No prior verification submissions recorded.")}</p>
             ) : (
               <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
                 {verificationHistory.map((v) => (
@@ -1138,7 +1106,7 @@ export function GovernmentIntegrationPanel({
           }}
         >
           <Clock size={12} />
-          {showTimeline ? 'Hide Case Timeline' : 'Inspect Case Lifecycle Timeline (M7.7)'}
+          {showTimeline ? t("Hide Case Timeline") : t("Inspect Case Lifecycle Timeline (M7.7)")}
           {showTimeline ? <ChevronUp size={11} /> : <ChevronDown size={11} />}
         </button>
 
@@ -1168,7 +1136,7 @@ export function GovernmentIntegrationPanel({
             }}
           >
             <TrendingUp size={12} />
-            {showAnalytics ? 'Hide Government Analytics' : 'Government Response Analytics Dashboard'}
+            {showAnalytics ? t("Hide Government Analytics") : t("Government Response Analytics Dashboard")}
             {showAnalytics ? <ChevronUp size={11} /> : <ChevronDown size={11} />}
           </button>
         )}
@@ -1185,9 +1153,8 @@ export function GovernmentIntegrationPanel({
           fontSize: '11px',
         }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
-            <strong>Case Lifecycle Timeline: {referenceId}</strong>
-            <span style={{ color: '#64748b' }}>
-              Duration: {timelineData.total_duration_hours !== null ? `${timelineData.total_duration_hours}h` : 'In Progress'}
+            <strong>{t("Case Lifecycle Timeline:") + " "}{referenceId}</strong>
+            <span style={{ color: '#64748b' }}>{t("Duration:") + " "}{timelineData.total_duration_hours !== null ? `${timelineData.total_duration_hours}h` : t("In Progress")}
             </span>
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
@@ -1202,7 +1169,7 @@ export function GovernmentIntegrationPanel({
                   <span>{evt.label}</span>
                   <span style={{ fontSize: '10px', color: '#64748b' }}>{new Date(evt.timestamp).toLocaleString()}</span>
                 </div>
-                <div style={{ fontSize: '10px', color: '#64748b' }}>Source: {evt.source}</div>
+                <div style={{ fontSize: '10px', color: '#64748b' }}>{t("Source:") + " "}{evt.source}</div>
               </div>
             ))}
           </div>
@@ -1220,7 +1187,7 @@ export function GovernmentIntegrationPanel({
           fontSize: '11px',
         }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-            <h5 style={{ margin: 0, fontSize: '13px', color: '#166534' }}>Government Response Analytics (M7.7)</h5>
+            <h5 style={{ margin: 0, fontSize: '13px', color: '#166534' }}>{t("Government Response Analytics (M7.7)")}</h5>
             <span style={{
               fontSize: '10px',
               padding: '2px 6px',
@@ -1228,33 +1195,31 @@ export function GovernmentIntegrationPanel({
               background: '#dcfce7',
               color: '#15803d',
               fontWeight: 600,
-            }}>
-              SYSTEM-DERIVED • NOT OFFICIAL SLA
-            </span>
+            }}>{t("SYSTEM-DERIVED • NOT OFFICIAL SLA")}</span>
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '8px', marginBottom: '10px' }}>
             <div style={{ padding: '8px', background: '#ffffff', borderRadius: '4px', border: '1px solid #e2e8f0' }}>
-              <span style={{ color: '#64748b', fontSize: '10px' }}>Linked Cases</span>
+              <span style={{ color: '#64748b', fontSize: '10px' }}>{t("Linked Cases")}</span>
               <div style={{ fontSize: '16px', fontWeight: 700 }}>{analyticsData.total_government_linked_cases}</div>
             </div>
             <div style={{ padding: '8px', background: '#ffffff', borderRadius: '4px', border: '1px solid #e2e8f0' }}>
-              <span style={{ color: '#64748b', fontSize: '10px' }}>Gov Resolved</span>
+              <span style={{ color: '#64748b', fontSize: '10px' }}>{t("Gov Resolved")}</span>
               <div style={{ fontSize: '16px', fontWeight: 700 }}>{analyticsData.resolution_verification.total_government_resolved_cases}</div>
             </div>
             <div style={{ padding: '8px', background: '#ffffff', borderRadius: '4px', border: '1px solid #e2e8f0' }}>
-              <span style={{ color: '#64748b', fontSize: '10px' }}>Citizen Verified</span>
+              <span style={{ color: '#64748b', fontSize: '10px' }}>{t("Citizen Verified")}</span>
               <div style={{ fontSize: '16px', fontWeight: 700, color: '#15803d' }}>
                 {analyticsData.resolution_verification.verified_resolved_count}
               </div>
             </div>
             <div style={{ padding: '8px', background: '#ffffff', borderRadius: '4px', border: '1px solid #e2e8f0' }}>
-              <span style={{ color: '#64748b', fontSize: '10px' }}>Citizen Disputed</span>
+              <span style={{ color: '#64748b', fontSize: '10px' }}>{t("Citizen Disputed")}</span>
               <div style={{ fontSize: '16px', fontWeight: 700, color: '#dc2626' }}>
                 {analyticsData.resolution_verification.citizen_disputed_count}
               </div>
             </div>
             <div style={{ padding: '8px', background: '#ffffff', borderRadius: '4px', border: '1px solid #e2e8f0' }}>
-              <span style={{ color: '#64748b', fontSize: '10px' }}>Dispute Rate</span>
+              <span style={{ color: '#64748b', fontSize: '10px' }}>{t("Dispute Rate")}</span>
               <div style={{ fontSize: '16px', fontWeight: 700, color: '#b45309' }}>
                 {analyticsData.resolution_verification.dispute_rate !== null
                   ? `${(analyticsData.resolution_verification.dispute_rate * 100).toFixed(1)}%`
@@ -1262,7 +1227,7 @@ export function GovernmentIntegrationPanel({
               </div>
             </div>
             <div style={{ padding: '8px', background: '#ffffff', borderRadius: '4px', border: '1px solid #e2e8f0' }}>
-              <span style={{ color: '#64748b', fontSize: '10px' }}>Escalations Triggered</span>
+              <span style={{ color: '#64748b', fontSize: '10px' }}>{t("Escalations Triggered")}</span>
               <div style={{ fontSize: '16px', fontWeight: 700, color: '#ea580c' }}>
                 {analyticsData.escalation.follow_up_recommended_count + analyticsData.escalation.escalation_recommended_count}
               </div>
@@ -1294,7 +1259,7 @@ export function GovernmentIntegrationPanel({
             }}
           >
             <Send size={13} />
-            {actionLoading ? 'Dispatching...' : 'Submit to Government Integration'}
+            {actionLoading ? t("Dispatching...") : t("Submit to Government Integration")}
           </button>
         )}
 
@@ -1316,9 +1281,7 @@ export function GovernmentIntegrationPanel({
               cursor: actionLoading ? 'not-allowed' : 'pointer',
             }}
           >
-            <RefreshCw size={13} className={actionLoading ? 'spin' : ''} />
-            Reconcile Outcome
-          </button>
+            <RefreshCw size={13} className={actionLoading ? 'spin' : ''} />{t("Reconcile Outcome")}</button>
         )}
 
         {isSubmitted && (
@@ -1338,9 +1301,7 @@ export function GovernmentIntegrationPanel({
               cursor: actionLoading ? 'not-allowed' : 'pointer',
             }}
           >
-            <RefreshCw size={13} className={actionLoading ? 'spin' : ''} />
-            Sync Government Status
-          </button>
+            <RefreshCw size={13} className={actionLoading ? 'spin' : ''} />{t("Sync Government Status")}</button>
         )}
 
         {isStaff && (
@@ -1361,7 +1322,7 @@ export function GovernmentIntegrationPanel({
             }}
           >
             <Building2 size={13} />
-            {showIntegrationsRegistry ? 'Hide Registry' : 'Inspect Registered Integrations'}
+            {showIntegrationsRegistry ? t("Hide Registry") : t("Inspect Registered Integrations")}
           </button>
         )}
       </div>
@@ -1375,9 +1336,9 @@ export function GovernmentIntegrationPanel({
           borderRadius: '6px',
           border: '1px solid var(--border)',
         }}>
-          <h5 style={{ margin: '0 0 8px', fontSize: '13px' }}>Government Integration Catalog (Admin Inspection)</h5>
+          <h5 style={{ margin: '0 0 8px', fontSize: '13px' }}>{t("Government Integration Catalog (Admin Inspection)")}</h5>
           {integrationsList.length === 0 ? (
-            <p style={{ fontSize: '11px', color: 'var(--muted)' }}>No integrations registered.</p>
+            <p style={{ fontSize: '11px', color: 'var(--muted)' }}>{t("No integrations registered.")}</p>
           ) : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
               {integrationsList.map((item) => (
@@ -1397,8 +1358,7 @@ export function GovernmentIntegrationPanel({
                       {item.configuration_status}
                     </span>
                   </div>
-                  <div style={{ color: '#64748b', marginTop: '2px' }}>
-                    Authority: {item.authority} | Domain: {item.official_domain} | Adapter: {item.adapter_type} | Verification: {item.verification_state}
+                  <div style={{ color: '#64748b', marginTop: '2px' }}>{t("Authority:") + " "}{item.authority}{" " + t("| Domain:") + " "}{item.official_domain}{" " + t("| Adapter:") + " "}{item.adapter_type}{" " + t("| Verification:") + " "}{item.verification_state}
                   </div>
                   {item.diagnostic_message && (
                     <div style={{ color: '#475569', marginTop: '3px', fontStyle: 'italic' }}>
@@ -1414,7 +1374,7 @@ export function GovernmentIntegrationPanel({
                         color: supported ? '#15803d' : '#94a3b8',
                         fontSize: '10px',
                       }}>
-                        {cap.replace('_supported', '')}: {supported ? 'Yes' : 'No'}
+                        {cap.replace('_supported', '')}: {supported ? t("Yes") : t("No")}
                       </span>
                     ))}
                   </div>

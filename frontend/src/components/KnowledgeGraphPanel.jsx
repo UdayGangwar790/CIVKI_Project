@@ -1,3 +1,4 @@
+import { useLanguage } from "../i18n/LanguageProvider";
 import { useEffect, useState } from 'react';
 import {
   AlertTriangle,
@@ -18,6 +19,7 @@ import {
 } from '../services/knowledgeGraphApi';
 
 export function KnowledgeGraphPanel({ referenceId, isStaff = false }) {
+  const { t } = useLanguage();
   const [subgraph, setSubgraph] = useState(null);
   const [loading, setLoading] = useState(true);
   const [rebuilding, setRebuilding] = useState(false);
@@ -80,7 +82,7 @@ export function KnowledgeGraphPanel({ referenceId, isStaff = false }) {
     return (
       <div className="detail-section geospatial-panel-loading">
         <LoaderCircle size={18} className="spin-slow" />
-        <span>Synthesizing Civic Knowledge Graph &amp; connecting entity claims...</span>
+        <span>{t("Synthesizing Civic Knowledge Graph & connecting entity claims...")}</span>
       </div>
     );
   }
@@ -88,7 +90,7 @@ export function KnowledgeGraphPanel({ referenceId, isStaff = false }) {
   if (error || !subgraph) {
     return (
       <div className="detail-section">
-        <h4>Civic Knowledge Graph</h4>
+        <h4>{t("Civic Knowledge Graph")}</h4>
         <p className="text-muted" style={{ fontSize: '12px' }}>
           {error || 'Knowledge graph records are currently unavailable for this record.'}
         </p>
@@ -116,11 +118,9 @@ export function KnowledgeGraphPanel({ referenceId, isStaff = false }) {
       <div className="kg-header-row">
         <div className="kg-title-group">
           <h4>
-            <Network size={18} className="text-primary" /> Civic Knowledge Graph
-          </h4>
+            <Network size={18} className="text-primary" />{" " + t("Civic Knowledge Graph")}</h4>
           <span className="kg-stats-tag">
-            {nodes.length} entities &bull; {edges.length} verified relationships
-          </span>
+            {nodes.length}{" " + t("entities •") + " "}{edges.length}{" " + t("verified relationships")}</span>
         </div>
         <div className="kg-actions">
           <div className="kg-tab-pill-group">
@@ -128,17 +128,13 @@ export function KnowledgeGraphPanel({ referenceId, isStaff = false }) {
               type="button"
               className={`kg-tab-pill ${activeTab === 'explorer' ? 'active' : ''}`}
               onClick={() => setActiveTab('explorer')}
-            >
-              Relationship Explorer
-            </button>
+            >{t("Relationship Explorer")}</button>
             {isStaff && (
               <button
                 type="button"
                 className={`kg-tab-pill ${activeTab === 'visual' ? 'active' : ''}`}
                 onClick={() => setActiveTab('visual')}
-              >
-                Visual Topology
-              </button>
+              >{t("Visual Topology")}</button>
             )}
           </div>
           {isStaff && (
@@ -147,10 +143,10 @@ export function KnowledgeGraphPanel({ referenceId, isStaff = false }) {
               className="kg-btn-secondary"
               onClick={handleRebuild}
               disabled={rebuilding}
-              title="Deterministically rebuild knowledge graph from authoritative records"
+              title={t("Deterministically rebuild knowledge graph from authoritative records")}
             >
               <RefreshCw size={13} className={rebuilding ? 'spin-slow' : ''} />
-              <span>{rebuilding ? 'Rebuilding...' : 'Rebuild'}</span>
+              <span>{rebuilding ? t("Rebuilding...") : t("Rebuild")}</span>
             </button>
           )}
         </div>
@@ -159,10 +155,7 @@ export function KnowledgeGraphPanel({ referenceId, isStaff = false }) {
       {/* Explorer Mode */}
       {activeTab === 'explorer' && (
         <div className="kg-explorer-view">
-          <p className="kg-section-desc">
-            Trace the verified entity relationships connecting this civic incident to road infrastructure,
-            responsible authorities, external context, and resolution evidence.
-          </p>
+          <p className="kg-section-desc">{t("Trace the verified entity relationships connecting this civic incident to road infrastructure, responsible authorities, external context, and resolution evidence.")}</p>
 
           <div className="kg-relationship-chain">
             {edges.map((edge) => {
@@ -210,8 +203,7 @@ export function KnowledgeGraphPanel({ referenceId, isStaff = false }) {
                         handleExplainEdge(edge.edge_id);
                       }}
                     >
-                      <HelpCircle size={11} /> Explain Link
-                    </button>
+                      <HelpCircle size={11} />{" " + t("Explain Link")}</button>
                   </div>
                 </div>
               );
@@ -356,9 +348,9 @@ export function KnowledgeGraphPanel({ referenceId, isStaff = false }) {
                 </button>
               </div>
               <div className="kg-node-details-grid">
-                <div><span>Canonical Key:</span> <code>{selectedNode.canonical_key}</code></div>
-                <div><span>Type:</span> <em>{selectedNode.node_type}</em></div>
-                <div><span>Associated Cases:</span> {selectedNode.case_references?.join(', ') || 'N/A'}</div>
+                <div><span>{t("Canonical Key:")}</span> <code>{selectedNode.canonical_key}</code></div>
+                <div><span>{t("Type:")}</span> <em>{selectedNode.node_type}</em></div>
+                <div><span>{t("Associated Cases:")}</span> {selectedNode.case_references?.join(', ') || 'N/A'}</div>
               </div>
             </div>
           )}
@@ -371,7 +363,7 @@ export function KnowledgeGraphPanel({ referenceId, isStaff = false }) {
           <div className="kg-drawer-header">
             <div className="kg-drawer-title">
               <HelpCircle size={16} className="text-primary" />
-              <strong>Relationship Explainability Inspector</strong>
+              <strong>{t("Relationship Explainability Inspector")}</strong>
             </div>
             <button
               type="button"
@@ -388,7 +380,7 @@ export function KnowledgeGraphPanel({ referenceId, isStaff = false }) {
           {explaining ? (
             <div className="kg-drawer-loading">
               <LoaderCircle size={16} className="spin-slow" />
-              <span>Hydrating evidence records and provenance chain...</span>
+              <span>{t("Hydrating evidence records and provenance chain...")}</span>
             </div>
           ) : explanation?.error ? (
             <p className="text-danger" style={{ fontSize: '12px' }}>{explanation.error}</p>
@@ -401,26 +393,26 @@ export function KnowledgeGraphPanel({ referenceId, isStaff = false }) {
               </div>
 
               <div className="kg-explanation-callout">
-                <p><strong>Rationale:</strong> {explanation.explanation}</p>
+                <p><strong>{t("Rationale:")}</strong> {explanation.explanation}</p>
               </div>
 
               <div className="kg-meta-matrix">
                 <div className="kg-meta-item">
-                  <span className="kg-meta-label">Verification State</span>
+                  <span className="kg-meta-label">{t("Verification State")}</span>
                   <span className={`kg-verification-badge state-${explanation.verification_state}`}>
                     {explanation.verification_state.replaceAll('_', ' ')}
                   </span>
                 </div>
                 <div className="kg-meta-item">
-                  <span className="kg-meta-label">Evidence Source</span>
+                  <span className="kg-meta-label">{t("Evidence Source")}</span>
                   <span className="kg-meta-val">{explanation.source || 'Official Registry'}</span>
                 </div>
                 <div className="kg-meta-item">
-                  <span className="kg-meta-label">Source Type</span>
+                  <span className="kg-meta-label">{t("Source Type")}</span>
                   <span className="kg-meta-val">{explanation.source_type?.replaceAll('_', ' ') || 'SYSTEM'}</span>
                 </div>
                 <div className="kg-meta-item">
-                  <span className="kg-meta-label">Freshness</span>
+                  <span className="kg-meta-label">{t("Freshness")}</span>
                   <span className={`kg-freshness-tag ${explanation.freshness || 'FRESH'}`}>
                     {explanation.freshness || 'FRESH'}
                   </span>
@@ -429,7 +421,7 @@ export function KnowledgeGraphPanel({ referenceId, isStaff = false }) {
 
               {explanation.evidence_ids?.length > 0 && (
                 <div className="kg-evidence-refs">
-                  <span className="kg-meta-label">Supporting Evidence References</span>
+                  <span className="kg-meta-label">{t("Supporting Evidence References")}</span>
                   <div className="kg-evidence-tag-list">
                     {explanation.evidence_ids.map((id) => (
                       <span key={id} className="kg-evidence-tag">
@@ -442,7 +434,7 @@ export function KnowledgeGraphPanel({ referenceId, isStaff = false }) {
 
               {explanation.limitations?.length > 0 && (
                 <div className="kg-limitations-box">
-                  <span className="kg-limitations-title"><AlertTriangle size={12} /> Epistemological Caveats</span>
+                  <span className="kg-limitations-title"><AlertTriangle size={12} />{" " + t("Epistemological Caveats")}</span>
                   <ul>
                     {explanation.limitations.map((lim, idx) => (
                       <li key={idx}>{lim}</li>
@@ -459,10 +451,7 @@ export function KnowledgeGraphPanel({ referenceId, isStaff = false }) {
       <div className="kg-footer-disclaimer">
         <Info size={13} className="text-muted" />
         <span>
-          <strong>Epistemological Disclaimer:</strong> The knowledge graph is an integration and
-          explainability layer. It connects verified system claims with explicit uncertainty and does
-          not independently establish the truth of underlying external claims.
-        </span>
+          <strong>{t("Epistemological Disclaimer:")}</strong>{" " + t("The knowledge graph is an integration and explainability layer. It connects verified system claims with explicit uncertainty and does not independently establish the truth of underlying external claims.")}</span>
       </div>
     </div>
   );

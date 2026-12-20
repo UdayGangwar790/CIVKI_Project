@@ -4,7 +4,7 @@ import logging
 import warnings
 
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile, status
-from PIL import Image, UnidentifiedImageError
+from PIL import Image, ImageOps, UnidentifiedImageError
 from starlette.concurrency import run_in_threadpool
 
 from app.core.config import settings
@@ -72,7 +72,7 @@ def _analyze_image(content: bytes) -> DetectionResponse:
                 verified_image.verify()
             with Image.open(BytesIO(content)) as image:
                 result, annotated_data_url = cv_runtime_service.predict_image(
-                    image.convert("RGB"), confidence_override=settings.YOLO_CONFIDENCE_THRESHOLD,
+                    ImageOps.exif_transpose(image).convert("RGB"), confidence_override=settings.YOLO_CONFIDENCE_THRESHOLD,
                 )
     except HTTPException:
         raise
