@@ -205,17 +205,23 @@ test('every locale renders public pages, account forms and the camera workflow',
     ['/directory', 'Grievance directory'], ['/login', 'Sign in'], ['/signup', 'Create an account'],
   ];
   await page.goto('/');
+  async function navigate(path) {
+    await page.evaluate(url => {
+      history.pushState(null, '', url);
+      dispatchEvent(new PopStateEvent('popstate'));
+    }, path);
+  }
   for (const { code } of languages) {
     const catalog = readJson(code);
     await page.locator('.website-language select').selectOption(code);
     await expect(page.locator('header nav a[href="/"]')).toHaveText(catalog.Home);
     for (const [path, heading] of routes) {
-      await page.goto(path, { waitUntil: 'domcontentloaded' });
+      await navigate(path);
       await expect(page.locator('main h1').first(), `${code} ${path}`).toHaveText(catalog[heading]);
       await page.evaluate(() => document.fonts.ready);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `${code} ${path} overflow`).toBe(true);
     }
-    await page.goto('/report', { waitUntil: 'domcontentloaded' });
+    await navigate('/report');
     await page.getByRole('button', { name: catalog['Capture using camera'], exact: true }).click();
     const capture = page.getByRole('button', { name: catalog['Capture photo'], exact: true });
     await expect(capture).toBeEnabled();
