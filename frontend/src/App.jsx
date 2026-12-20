@@ -4298,7 +4298,7 @@ function App() {
                   <User size={13} />
                   <span className="user-email-text">{t("Logged in as:") + " "}<strong>{currentUser.email}</strong>
                     {currentUser.role && currentUser.role !== 'citizen' && (
-                      <span className={`role-chip role-chip-${currentUser.role}`}>[{currentUser.role}]</span>
+                      <span className={`role-chip role-chip-${currentUser.role}`}>[{t(currentUser.role)}]</span>
                     )}
                   </span>
                 </Link>
@@ -4413,7 +4413,7 @@ function App() {
           {authReady && authRestoreError && (
             <div className="error-banner" role="alert">
               <AlertCircle size={16} />
-              <span>{authRestoreError}{" " + t("Protected features remain unavailable until your session can be verified.")}</span>
+              <span>{t(authRestoreError)}{" " + t("Protected features remain unavailable until your session can be verified.")}</span>
             </div>
           )}
         </main>

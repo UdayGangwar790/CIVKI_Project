@@ -194,3 +194,53 @@ test('empty, unsupported, and corrupted files are rejected before calling infere
   await expect(page.locator('.upload-panel [role="alert"]')).toContainText('image could not be read');
   expect(requests).toHaveLength(0);
 });
+
+test('every locale renders public pages, account forms and the camera workflow', async ({ page }) => {
+  test.setTimeout(240000);
+  await mockApi(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  const routes = [
+    ['/about', 'About CVKI'], ['/features', 'Features'], ['/technology', 'Technology'],
+    ['/architecture', 'System architecture'], ['/help', 'Help with CVKI'], ['/privacy', 'Privacy'],
+    ['/directory', 'Grievance directory'], ['/login', 'Sign in'], ['/signup', 'Create an account'],
+  ];
+  await page.goto('/');
+  for (const { code } of languages) {
+    const catalog = readJson(code);
+    await page.locator('.website-language select').selectOption(code);
+    await expect(page.locator('header nav a[href="/"]')).toHaveText(catalog.Home);
+    for (const [path, heading] of routes) {
+      await page.goto(path, { waitUntil: 'domcontentloaded' });
+      await expect(page.locator('main h1').first(), `${code} ${path}`).toHaveText(catalog[heading]);
+      await page.evaluate(() => document.fonts.ready);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `${code} ${path} overflow`).toBe(true);
+    }
+    await page.goto('/report', { waitUntil: 'domcontentloaded' });
+    await page.getByRole('button', { name: catalog['Capture using camera'], exact: true }).click();
+    const capture = page.getByRole('button', { name: catalog['Capture photo'], exact: true });
+    await expect(capture).toBeEnabled();
+    await capture.click();
+    await expect(page.getByAltText(catalog['Captured photograph'], { exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: catalog['Confirm and inspect'], exact: true })).toBeVisible();
+    await page.locator('.camera-capture').getByRole('button', { name: catalog.Cancel, exact: true }).click();
+  }
+});
+
+test('a disconnected camera releases its stream and preserves the upload fallback', async ({ page }) => {
+  await mockApi(page);
+  await page.addInitScript(() => {
+    const get = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+    navigator.mediaDevices.getUserMedia = async constraints => {
+      window.activeCamera = await get(constraints);
+      return window.activeCamera;
+    };
+  });
+  await page.goto('/report');
+  await page.getByRole('button', { name: 'Capture using camera' }).click();
+  await expect(page.getByRole('button', { name: 'Capture photo', exact: true })).toBeEnabled();
+  await page.evaluate(() => window.activeCamera.getVideoTracks()[0].dispatchEvent(new Event('ended')));
+  await expect(page.locator('.camera-capture [role="alert"]')).toHaveText('Camera unavailable. You can upload a photo instead.');
+  await expect(page.getByRole('button', { name: 'Capture photo', exact: true })).toBeDisabled();
+  expect(await page.evaluate(() => window.activeCamera.getTracks().every(track => track.readyState === 'ended'))).toBe(true);
+  await expect(page.locator('#image-upload')).toBeEnabled();
+});

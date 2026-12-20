@@ -87,7 +87,7 @@ export default function DirectoryPage({ currentUser }) {
       </form>
       <div className="civic-section">
         {loading && <p role="status">{t("Loading the grievance directory…")}</p>}
-        {!loading && loadError && <p role="alert">{loadError}</p>}
+        {!loading && loadError && <p role="alert">{t(loadError)}</p>}
         {!loading && !loadError && (
           <div className="civic-grid">
             {entries.map((entry) => <article className="civic-card" key={entry.slug}>
@@ -112,7 +112,7 @@ export default function DirectoryPage({ currentUser }) {
           <label className="form-label">{t("Official filing URL")}<input className="form-input" name="portal_url" type="url" defaultValue={editing.portal_url || ''} required /></label>
           <label className="form-label">{t("Verification source URL")}<input className="form-input" name="source_url" type="url" defaultValue={editing.source_url || ''} required /></label>
           <label className="form-label">{t("Date you verified the filing URL")}<input className="form-input" name="checked_on" type="date" defaultValue={editing.checked_on || new Date().toISOString().slice(0, 10)} required /></label>
-          {saveError && <p role="alert">{saveError}</p>}
+          {saveError && <p role="alert">{t(saveError)}</p>}
           <div className="civic-actions">
             <button className="civic-button civic-button-primary" disabled={saving}>{saving ? t("Saving…") : t("Save directory entry")}</button>
             <button className="civic-button civic-button-light" type="button" onClick={() => setEditing(null)}>{t("Cancel")}</button>

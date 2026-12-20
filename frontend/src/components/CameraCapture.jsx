@@ -34,9 +34,19 @@ export default function CameraCapture({ onConfirm, onClose, t = text => text }) 
           return;
         }
         stream.current = acquired;
+        for (const track of acquired.getVideoTracks()) {
+          track.addEventListener('ended', () => {
+            if (cancelled || generation.current !== request || stream.current !== acquired) return;
+            stop();
+            setReady(false);
+            setLoading(false);
+            setCapturing(false);
+            setError('Camera unavailable. You can upload a photo instead.');
+          });
+        }
         video.current.srcObject = acquired;
         await video.current.play();
-        if (cancelled) return;
+        if (cancelled || stream.current !== acquired) return;
         setReady(true);
         setLoading(false);
         const devices = await navigator.mediaDevices.enumerateDevices().catch(() => []);
@@ -80,15 +90,16 @@ export default function CameraCapture({ onConfirm, onClose, t = text => text }) 
     if (!ready || capturing || !source?.videoWidth || !source.videoHeight) return;
     setCapturing(true);
     const canvas = document.createElement('canvas');
-    canvas.width = source.videoWidth;
-    canvas.height = source.videoHeight;
+    const scale = Math.min(1, Math.sqrt(16000000 / (source.videoWidth * source.videoHeight)));
+    canvas.width = Math.floor(source.videoWidth * scale);
+    canvas.height = Math.floor(source.videoHeight * scale);
     const context = canvas.getContext('2d');
     if (!context) {
       setError('Unable to capture image. Try again.');
       setCapturing(false);
       return;
     }
-    context.drawImage(source, 0, 0);
+    context.drawImage(source, 0, 0, canvas.width, canvas.height);
     const request = generation.current;
     canvas.toBlob(blob => {
       if (generation.current !== request) return;
