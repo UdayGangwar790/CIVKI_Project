@@ -149,6 +149,7 @@ class MongoComplaintCaseRepository(ComplaintCaseRepository):
             "nlp_analysis": case.nlp_analysis.model_dump(mode="python") if case.nlp_analysis else None,
             "duplicate_analysis": case.duplicate_analysis.model_dump(mode="python") if case.duplicate_analysis else None,
             "priority_analysis": case.priority_analysis.model_dump(mode="python") if case.priority_analysis else None,
+            "government_submission": case.government_submission.model_dump(mode="python") if case.government_submission else None,
             "recurrence_analysis": case.recurrence_analysis.model_dump(mode="python") if case.recurrence_analysis else None,
             "resolution_evidence": [item.model_dump(mode="python") for item in case.resolution_evidence],
             "resolution_evidence_recorded_at": case.resolution_evidence_recorded_at,
