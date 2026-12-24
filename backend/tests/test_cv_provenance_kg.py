@@ -101,6 +101,24 @@ class TestCVProvenanceAndKnowledgeGraph(unittest.TestCase):
         self.kg_repo = InMemoryKnowledgeGraphRepository()
         self.kg = CivicKnowledgeGraphService(repository=self.kg_repo)
 
+    def test_overall_provenance_tracks_authority_verification(self):
+        case = build_sample_case()
+        case.authority.authority_status = "not_verified"
+        case.authority.maintenance_authority = None
+        case.authority.road_owner = None
+        response = self.provenance.generate_case_provenance_chain(case)
+        self.assertEqual(response.summary_verification_state, VerificationState.PARTIALLY_VERIFIED)
+
+        case.authority.maintenance_authority = AuthorityParty(
+            name="New Delhi Municipal Council (NDMC)",
+            type="municipal_corporation",
+            source="Official Road Register",
+            official_portal_url="https://ndmc.gov.in",
+        )
+        case.authority.authority_status = "verified"
+        response = self.provenance.generate_case_provenance_chain(case)
+        self.assertEqual(response.summary_verification_state, VerificationState.VERIFIED)
+
     def test_01_provenance_detection_evidence_contract(self):
         case = build_sample_case()
         resp = self.provenance.generate_case_provenance_chain(case)

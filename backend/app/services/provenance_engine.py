@@ -628,6 +628,9 @@ class EvidenceProvenanceEngine:
             claim_groups.setdefault(r.claim_type.value, []).append(r)
 
         # Determine overall summary state
+        has_maintenance_record = any(
+            r.claim_type == ClaimType.MAINTENANCE_AUTHORITY for r in records
+        )
         has_verified_auth = any(
             r.claim_type == ClaimType.MAINTENANCE_AUTHORITY and r.verification_state == VerificationState.VERIFIED
             for r in records
@@ -636,10 +639,12 @@ class EvidenceProvenanceEngine:
             r.claim_type == ClaimType.DETECTION and r.verification_state == VerificationState.VERIFIED
             for r in records
         )
-        if has_verified_auth and has_verified_det:
+        if has_verified_det and has_verified_auth:
             summary_state = VerificationState.VERIFIED
-        elif has_verified_det:
+        elif has_verified_det and has_maintenance_record:
             summary_state = VerificationState.PARTIALLY_VERIFIED
+        elif has_verified_det:
+            summary_state = VerificationState.VERIFIED
         else:
             summary_state = VerificationState.NOT_VERIFIED
 
