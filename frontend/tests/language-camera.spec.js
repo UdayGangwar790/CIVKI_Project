@@ -325,3 +325,46 @@ test('staff dashboard and authority workflow render and send the expected status
   await page.goto('/admin');
   await expect(page.getByRole('heading', { name: 'Access Denied' })).toBeVisible();
 });
+
+test('government status distinguishes official filing from the CVKI package and opens its verified portal', async ({ page }) => {
+  let prepared = false;
+  const portal = 'https://jansunwai.up.nic.in/';
+  await page.route('**/api/**', async route => {
+    const path = new URL(route.request().url()).pathname;
+    if (path.endsWith('/auth/me')) return route.fulfill({ json: { user_id: 'gov-qa', email: 'gov@example.test', role: 'citizen', preferred_language: 'en' } });
+    if (path.endsWith('/cases/GOV-QA-001')) return route.fulfill({ json: {
+      reference_id: 'GOV-QA-001', user_id: 'gov-qa', status: 'submitted_to_cvki',
+      issue: { class_name: 'road_waterlogging', label: 'Road Waterlogging', severity: 'medium', confidence: 0.37, source: 'vision' },
+      location: { latitude: 28.75, longitude: 77.49, city: 'Modinagar' },
+      authority: { authority_status: 'verified', maintenance_authority: { name: 'Nagar Palika Parishad, Modinagar' } },
+      complaint: { language: 'en', title: 'Test', description: 'Test' },
+      follow_up: { guidance: 'Review the official filing steps.', external_submission_status: 'not_submitted', official_guidance: { recommended_channel: 'Uttar Pradesh Jansunwai', authority_basis: 'Verified official channel', official_portal_url: portal, steps: ['Review report', 'Submit on official portal', 'Save acknowledgment number'], what_to_attach: [], what_to_write: [], language: 'en' } },
+      priority_analysis: null, duplicate_analysis: null, nlp_analysis: null,
+      ...(prepared ? { government_submission: { submission_status: 'PREPARED', readiness_status: 'ready', prepared_at: '2026-12-21T00:00:00Z', package: { reference_id: 'GOV-QA-001', complaint_title: 'Test', complaint_description: 'Test', issue_category: 'road_waterlogging', detected_location: {}, created_at: '2026-12-21T00:00:00Z', prepared_at: '2026-12-21T00:00:00Z' }, limitations: [] } } : {}),
+    } });
+    if (path.endsWith('/submission-readiness')) return route.fulfill({ json: { readiness_status: 'ready', submission_status: prepared ? 'PREPARED' : 'NOT_PREPARED', authority_status: 'verified', reasons: [], missing_fields: [], official_sources: [] } });
+    if (path.endsWith('/prepare-submission')) {
+      prepared = true;
+      return route.fulfill({ json: { readiness_status: 'ready', submission_status: 'PREPARED', prepared_at: '2026-12-21T00:00:00Z', package: { reference_id: 'GOV-QA-001', complaint_title: 'Test', complaint_description: 'Test', issue_category: 'road_waterlogging', detected_location: {}, created_at: '2026-12-21T00:00:00Z', prepared_at: '2026-12-21T00:00:00Z' }, limitations: [] } });
+    }
+    return route.fulfill({ json: {} });
+  });
+  await page.goto('/report');
+  await page.locator('.website-language select').selectOption('en');
+  await page.evaluate(() => {
+    history.pushState(null, '', '/'); dispatchEvent(new PopStateEvent('popstate'));
+    history.pushState(null, '', '/reports/GOV-QA-001'); dispatchEvent(new PopStateEvent('popstate'));
+  });
+  await expect(page.getByText('Official portal submission: Not submitted')).toBeVisible();
+  const link = page.getByRole('link', { name: /jansunwai\.up\.nic\.in/ }).first();
+  await expect(link).toHaveAttribute('href', portal);
+  await page.getByRole('button', { name: 'Prepare Government Submission' }).click();
+  await expect(page.locator('.gov-package-card')).toBeVisible();
+  await expect(page.locator('.gov-package-card')).toContainText('PREPARED');
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Download complaint package' }).click();
+  const file = await download;
+  expect(file.suggestedFilename()).toBe('GOV-QA-001-government-complaint.json');
+  await expect(page.getByRole('link', { name: 'Open official portal' })).toHaveAttribute('href', portal);
+  await expect(page.getByText('Official portal submission: Not submitted')).toBeVisible();
+});

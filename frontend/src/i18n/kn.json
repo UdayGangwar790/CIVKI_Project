@@ -917,5 +917,9 @@
   "• Freshness:": "• ತಾಜಾತನ:",
   "← Submit Another Inspection for Case": "← ಪ್ರಕರಣಕ್ಕೆ ಮತ್ತೊಂದು ತಪಾಸಣೆ ಸಲ್ಲಿಸಿ",
   "⚖️ Epistemological Notice: Provenance establishes traceability of system claims to underlying data sources; it does not replace statutory ground inspection. Environmental observations are contextual and do not establish causation.": "⚖️ ಜ್ಞಾನಶಾಸ್ತ್ರದ ಸೂಚನೆ: ಆಧಾರವು ಆಧಾರವಾಗಿರುವ ಡೇಟಾ ಮೂಲಗಳಿಗೆ ಸಿಸ್ಟಮ್ ಹಕ್ಕುಗಳ ಪತ್ತೆಹಚ್ಚುವಿಕೆಯನ್ನು ಸ್ಥಾಪಿಸುತ್ತದೆ; ಇದು ಶಾಸನಬದ್ಧ ನೆಲದ ತಪಾಸಣೆಯನ್ನು ಬದಲಿಸುವುದಿಲ್ಲ. ಪರಿಸರದ ಅವಲೋಕನಗಳು ಸಂದರ್ಭೋಚಿತವಾಗಿವೆ ಮತ್ತು ಕಾರಣವನ್ನು ಸ್ಥಾಪಿಸುವುದಿಲ್ಲ.",
-  "📍 Incident location &": "📍 ಘಟನೆಯ ಸ್ಥಳ &"
+  "📍 Incident location &": "📍 ಘಟನೆಯ ಸ್ಥಳ &",
+  "Download complaint package": "Download complaint package",
+  "Official portal status:": "Official portal status:",
+  "Official portal submission: Not submitted": "Official portal submission: Not submitted",
+  "This package is ready for your review. Submit it on the official portal and save its acknowledgement number.": "This package is ready for your review. Submit it on the official portal and save its acknowledgement number."
 }

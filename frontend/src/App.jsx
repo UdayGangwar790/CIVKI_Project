@@ -80,6 +80,7 @@ import {
   getMyCvkiCases,
   getSubmissionReadiness,
   prepareGovernmentSubmission,
+  downloadGovernmentSubmissionPackage,
   ComplaintCaseApiError,
 } from './services/complaintCaseApi';
 import {
@@ -621,6 +622,12 @@ function CaseDetailModal({ referenceId, onClose }) {
     }
   }
 
+  function handleDownloadSubmission() {
+    const packageData = caseData?.government_submission?.package;
+    if (!packageData) return;
+    downloadGovernmentSubmissionPackage(caseData.reference_id, packageData);
+  }
+
   useEffect(() => {
     let isMounted = true;
     async function loadCase() {
@@ -734,7 +741,7 @@ function CaseDetailModal({ referenceId, onClose }) {
               <div className="detail-grid">
                 <p><span>{t("Responsible Authority:")}</span> <strong>{caseData.authority?.maintenance_authority?.name || caseData.authority?.road_owner?.name || 'Local Municipal Body'}</strong></p>
                 <p><span>{t("Authority Status:")}</span> <strong>{caseData.authority?.authority_status ? caseData.authority.authority_status.replaceAll('_', ' ') : t("Not Verified")}</strong></p>
-                <p><span>{t("Government Status:")}</span> <strong className="sub-status-text">{t("Government Submission: Not Submitted")}</strong></p>
+                <p><span>{t("Official portal status:")}</span> <strong className="sub-status-text">{t(caseData.government_submission ? caseData.government_submission.submission_status : "Not Submitted")}</strong></p>
               </div>
             </div>
 
@@ -751,7 +758,7 @@ function CaseDetailModal({ referenceId, onClose }) {
                       </a>
                     </p>
                   )}
-                  <p><span>{t("Government Status:")}</span> <strong className="sub-status-text">{t("Not Submitted")}</strong></p>
+                  <p><span>{t("Official portal status:")}</span> <strong className="sub-status-text">{t(caseData.government_submission ? caseData.government_submission.submission_status : "Not Submitted")}</strong></p>
                 </div>
                 {caseData.follow_up.official_guidance.steps.length > 0 && (
                   <div className="guidance-steps-box">
@@ -863,7 +870,7 @@ function CaseDetailModal({ referenceId, onClose }) {
                 <span className="gov-pill cvki-status">
                   <CheckCircle2 size={12} />{" " + t("CVKI Case: Submitted to CVKI")}</span>
                 <span className="gov-pill external-status">
-                  <AlertCircle size={12} />{" " + t("Government Submission: Not Submitted")}</span>
+                  <AlertCircle size={12} />{" " + t("Official portal submission: Not submitted")}</span>
                 <span className={`gov-pill readiness-${readiness?.readiness_status || caseData.government_submission?.readiness_status || 'idle'}`}>{t("Readiness:") + " "}{t(formatReadinessStatus(readiness?.readiness_status || caseData.government_submission?.readiness_status))}
                 </span>
               </div>
@@ -883,8 +890,8 @@ function CaseDetailModal({ referenceId, onClose }) {
                   </strong>
                 </p>
                 <p>
-                  <span>{t("Government Status:")}</span>
-                  <strong className="sub-status-text">{t("NOT_SUBMITTED")}</strong>
+                  <span>{t("Official portal status:")}</span>
+                  <strong className="sub-status-text">{t(caseData.government_submission?.submission_status || "Not Submitted")}</strong>
                 </p>
               </div>
 
@@ -955,6 +962,9 @@ function CaseDetailModal({ referenceId, onClose }) {
               {caseData.government_submission?.package && (
                 <div className="gov-package-card">
                   <h5>{t("Prepared Government Submission Package")}</h5>
+                  {caseData.follow_up?.official_guidance?.official_portal_url && (
+                    <p>{t("This package is ready for your review. Submit it on the official portal and save its acknowledgement number.")}</p>
+                  )}
                   <div className="detail-grid" style={{ fontSize: '11px' }}>
                     <p><span>{t("Prepared At:")}</span> <strong>{formatDate(caseData.government_submission.prepared_at)}</strong></p>
                     <p><span>{t("Dispatch Status:")}</span> <strong>{caseData.government_submission.submission_status || 'NOT_SUBMITTED'}</strong></p>
@@ -974,6 +984,16 @@ function CaseDetailModal({ referenceId, onClose }) {
                       </ul>
                     </div>
                   )}
+                  <div className="gov-action-buttons">
+                    <button type="button" className="gov-action-btn" onClick={handleDownloadSubmission}>
+                      <Download size={13} />{t("Download complaint package")}
+                    </button>
+                    {caseData.follow_up?.official_guidance?.official_portal_url && (
+                      <a className="gov-action-btn primary" href={caseData.follow_up.official_guidance.official_portal_url} target="_blank" rel="noopener noreferrer">
+                        <ExternalLink size={13} />{t("Open official portal")}
+                      </a>
+                    )}
+                  </div>
                 </div>
               )}
             </div>
@@ -1751,7 +1771,7 @@ function DetectionWorkspace({ currentUser, onOpenAuth }) {
                               <span className="eyebrow-accent">{t("M3.5 Citizen Guidance")}</span>
                               <h4>{t("Official Government Submission Process")}</h4>
                             </div>
-                            <span className="guidance-status-tag">{t("Government Submission: Not Submitted")}</span>
+                            <span className="guidance-status-tag">{t("Official portal submission: Not submitted")}</span>
                           </div>
                           <p className="guidance-channel">
                             <span>{t("Recommended Channel:")}</span>
@@ -1803,7 +1823,7 @@ function DetectionWorkspace({ currentUser, onOpenAuth }) {
                         <div className="case-summary">
                           <p><span>{t("CVKI Reference ID")}</span><strong>{cvkiCase.reference_id}</strong></p>
                           <p><span>{t("Status")}</span><strong>{t("Submitted to CVKI")}</strong></p>
-                          <p><span>{t("External Government Submission")}</span><strong>{t("Government Submission: Not Submitted")}</strong></p>
+                          <p><span>{t("Official portal status:")}</span><strong>{t(caseData.government_submission?.submission_status || "Not Submitted")}</strong></p>
                           <p><span>{t("Follow-up")}</span><strong>{cvkiCase.follow_up?.guidance || 'Track status in My Complaints'}</strong></p>
                           <button className="text-button" type="button" onClick={handleViewCaseStatus}>{t("View Case Status")}</button>
                           <Link className="civic-text-link" to={`/reports/${cvkiCase.reference_id}`}>{t("Open saved report") + " "}<ArrowRight size={15} /></Link>
